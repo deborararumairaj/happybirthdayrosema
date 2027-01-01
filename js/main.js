@@ -15,7 +15,8 @@
   Wd.injectDefs();
 
   /* ============================================================
-     Saved progress.  ?reset clears it · ?skip skips the code ·
+     Progress starts fresh on every page load (add ?keep to resume) ·
+     ?skip skips the code ·
      ?unlock opens every level (handy while you're editing)
      ============================================================ */
   var STORE = "rose21-game-v3";
@@ -23,7 +24,7 @@
     return { character: null, dogName: null, done: [], clues: [], gifts: [], wrong: 0, knowsAnswer: false,
              eggs: [], unread: 0, best: {}, seen: [], levelsSeen: [] };
   }
-  if (params.has("reset")) { try { localStorage.removeItem(STORE); } catch (e) {} }
+  if (!params.has("keep")) { try { localStorage.removeItem(STORE); } catch (e) {} }
   var state = (function () {
     try { var s = JSON.parse(localStorage.getItem(STORE)); if (s) return Object.assign(fresh(), s); } catch (e) {}
     return fresh();

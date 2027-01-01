@@ -42,6 +42,15 @@
     rg("gBlue", "#eef3f4", "#a9c1d3", "#6f8ea9") +
     rg("gMagenta", "#f8d9e0", "#d07596", "#9a4767") +
     rg("gPalm", "#c7d9a4", "#6b915a", "#3b5e3c") +
+    rg("gSage", "#e6ecd6", "#aebf98", "#76896a") +
+    rg("gOlive", "#e8e2b0", "#a8a45e", "#6d6b3a") +
+    rg("gTeal", "#d4e8df", "#7fae9c", "#4a7a6c") +
+    rg("gAutumn", "#fbe3b8", "#e3a05a", "#a9602f") +
+    rg("gCoral", "#fde0d2", "#ee9d88", "#b9604f") +
+    rg("gButter", "#fff6d2", "#f2d67f", "#c3a048") +
+    rg("gPlum", "#eedbe8", "#a9789c", "#6e4766") +
+    rg("gMintB", "#eef8ef", "#b7dcc0", "#7eab8c") +
+    rg("gWhite", "#ffffff", "#f7efe9", "#dccfc6") +
     rg("gGold", "#fff8d8", "#f6cd58", "#c48b22") +
     rg("gStone", "#ffffff", "#f1e7dc", "#d9c8b6") +
     rg("gLantR", "#ffd9c2", "#ef4f45", "#b3262a") +
@@ -157,7 +166,7 @@
     b.forEach(function (c) { o += C(c[0], c[1], c[2] + 1.4, "rgba(150,120,120,.35)"); f += C(c[0], c[1], c[2], "#fffaf3"); });
     return '<g opacity=".92">' + o + f + P("M" + n(x - 50 * s) + " " + n(y + 14 * s) + "H" + n(x + 56 * s), null, ' stroke="#fffaf3" stroke-width="' + n(10 * s) + '" stroke-linecap="round"') + "</g>";
   }
-  function blossomTree(x, y, h) {
+  function blossomTree(x, y, h, g) {
     var s = trunk("M" + n(x) + " " + n(y) + "C" + n(x - 8) + " " + n(y - h * .35) + " " + n(x + 10) + " " + n(y - h * .55) + " " + n(x + 2) + " " + n(y - h * .8), 10) +
       trunk("M" + n(x + 2) + " " + n(y - h * .5) + "Q" + n(x + 24) + " " + n(y - h * .66) + " " + n(x + 36) + " " + n(y - h * .8), 5) +
       trunk("M" + n(x) + " " + n(y - h * .6) + "Q" + n(x - 20) + " " + n(y - h * .7) + " " + n(x - 30) + " " + n(y - h * .84), 4);
@@ -165,14 +174,49 @@
     [[-.85, .1, .5], [-.5, -.35, .58], [0, -.55, .6], [.5, -.38, .58], [.88, .05, .5], [-.3, .15, .62], [.32, .12, .6], [0, -.1, .55]].forEach(function (k) {
       b.push([x + k[0] * r + R(-3, 3), cy + k[1] * r + R(-3, 3), k[2] * r * R(.9, 1.08)]);
     });
-    s += clump(b, "gBlossom");
+    s += clump(b, g || "gBlossom");
     for (var i = 0; i < 18; i++) s += C(x + R(-r, r), cy + R(-r * .7, r * .5), R(1.4, 2.6), i % 3 ? "#c97f93" : "#fff6ee", ' opacity=".75"');
     for (var j = 0; j < 5; j++) s += E(x + R(-r * 1.4, r * 1.4), y + R(-6, 8), 2.2, 1.2, "#e8b5bd", ' opacity=".8"');
     return s;
   }
-  function roundTree(x, y, h) {
-    var s = trunk("M" + n(x) + " " + n(y) + "Q" + n(x + 4) + " " + n(y - h * .3) + " " + n(x) + " " + n(y - h * .6), 9);
-    return s + bush(x, y - h * .58, h * .44, "gGreen");
+  function roundTree(x, y, h, g) {
+    var s = trunk("M" + n(x) + " " + n(y) + "Q" + n(x + 4) + " " + n(y - h * .3) + " " + n(x) + " " + n(y - h * .6), Math.max(4, h * .065));
+    s += bush(x, y - h * .58, h * .44, g || "gGreen");
+    if (g === "gGreen" || g === "gDeep" || g === "gOlive") for (var i = 0; i < 7; i++) if (rnd() < .5) s += C(x + R(-h * .32, h * .32), y - h * .58 + R(-h * .3, h * .05), R(2.5, 4), rnd() < .5 ? "#e8635a" : "#f4c35a", ' stroke="' + INK + '" stroke-width=".8"');
+    return s;
+  }
+  /* tall narrow cypress / poplar */
+  function cypress(x, y, h, g) {
+    var w = h * R(.15, .22), b = [];
+    for (var i = 0; i < 6; i++) { var t = i / 5; b.push([x + R(-2, 2), y - h * (.18 + t * .72), w * (1 - t * .55) * R(.9, 1.05)]); }
+    return trunk("M" + n(x) + " " + n(y) + "L" + n(x) + " " + n(y - h * .2), Math.max(3, h * .04)) + clump(b, g || "gDeep");
+  }
+  /* weeping willow: dome + hanging strands */
+  function willow(x, y, h, g) {
+    var s = trunk("M" + n(x) + " " + n(y) + "C" + n(x - 6) + " " + n(y - h * .3) + " " + n(x + 8) + " " + n(y - h * .5) + " " + n(x) + " " + n(y - h * .72), Math.max(5, h * .06));
+    var cy = y - h * .72, r = h * .4;
+    s += bush(x, cy, r * .85, g || "gSage");
+    for (var i = 0; i < 16; i++) {
+      var dx = -r * 1.05 + i * r * 2.1 / 15, len = R(h * .35, h * .6), top = cy - r * .1 + Math.abs(dx) * .15;
+      s += P("M" + n(x + dx) + " " + n(top) + "q" + n(R(-6, 6)) + " " + n(len * .5) + " " + n(R(-4, 4)) + " " + n(len), null, ' stroke="' + INK + '" stroke-width="5.5" stroke-linecap="round" opacity=".55"') +
+        P("M" + n(x + dx) + " " + n(top) + "q" + n(R(-6, 6)) + " " + n(len * .5) + " " + n(R(-4, 4)) + " " + n(len), null, ' stroke="url(#' + (g || "gSage") + ')" stroke-width="4" stroke-linecap="round"');
+    }
+    return s;
+  }
+  /* a lollipop topiary in a pot */
+  function topiary(x, y, h, g) {
+    var s = '<rect x="' + n(x - h * .11) + '" y="' + n(y - h * .16) + '" width="' + n(h * .22) + '" height="' + n(h * .16) + '" rx="3" fill="#c9875e" stroke="' + INK + '" stroke-width="1.4"/>';
+    s += trunk("M" + n(x) + " " + n(y - h * .16) + "L" + n(x) + " " + n(y - h * .62), 3);
+    return s + clump([[x, y - h * .74, h * .22], [x - h * .08, y - h * .68, h * .14], [x + h * .09, y - h * .7, h * .14]], g || "gGreen");
+  }
+  /* pine: stacked ink-outlined tiers */
+  function pine(x, y, h, g) {
+    var s = trunk("M" + n(x) + " " + n(y) + "L" + n(x) + " " + n(y - h * .2), Math.max(3, h * .05)), col = "url(#" + (g || "gTeal") + ")";
+    for (var i = 0; i < 4; i++) {
+      var ty = y - h * (.12 + i * .2), w = h * (.36 - i * .07), th = h * .34;
+      s += P("M" + n(x - w) + " " + n(ty) + "Q" + n(x) + " " + n(ty + 8) + " " + n(x + w) + " " + n(ty) + "L" + n(x) + " " + n(ty - th) + "Z", col, ' stroke="' + INK + '" stroke-width="1.6" stroke-linejoin="round"');
+    }
+    return s;
   }
   function wisteria(x, y, h) {
     var s = trunk("M" + n(x) + " " + n(y) + "C" + n(x + 8) + " " + n(y - h * .4) + " " + n(x - 10) + " " + n(y - h * .6) + " " + n(x) + " " + n(y - h * .85), 9);
@@ -292,21 +336,42 @@
     for (x = W - 700; x < W; x += R(120, 200)) bg += karst(x, HZ + 4, R(40, 80), R(60, 120), "#8fbdb5", ".9");
     bg += P(wave(0, W, 376, 16, 260, 9, 97), "url(#wMid)");
 
-    // Trees along the horizon
-    for (x = 40; x < W; x += R(150, 250)) {
-      var r0 = reg(x), by = HZ + R(8, 22);
+    // Back row: small, hazy trees for depth
+    var BACK = ["gSage", "gTeal", "gMintB", "gOlive", "gPlum", "gBlossom"];
+    bg += '<g opacity=".55" style="filter:saturate(.7)">';
+    for (x = 20; x < W - 760; x += R(40, 95)) {
+      var bk = R(0, 1), byb = HZ - R(2, 12), hb = R(55, 105), gb = BACK[Math.floor(rnd() * BACK.length)];
+      bg += bk < .35 ? cypress(x, byb, hb * 1.3, gb) : bk < .55 ? pine(x, byb, hb * 1.1, gb) : roundTree(x, byb, hb, gb);
+    }
+    bg += "</g>";
+    // Front row along the horizon: every kind, every size, every shade
+    var KINDS = [
+      [["blossom", "gBlossom"], ["blossom", "gWhite"], ["blossom", "gCoral"], ["round", "gGreen"], ["wis"], ["topiary", "gDeep"], ["cypress", "gDeep"], ["willow", "gSage"], ["round", "gButter"]],
+      [["wis"], ["round", "gGreen"], ["round", "gAutumn"], ["round", "gPlum"], ["willow", "gMintB"], ["pine", "gTeal"], ["cypress", "gOlive"], ["blossom", "gLilac"], ["round", "gOlive"], ["topiary", "gSage"]],
+      [["palm"], ["palm"], ["banana"], ["round", "gCoral"], ["round", "gTeal"], ["blossom", "gMagenta"], ["cypress", "gPalm"], ["round", "gButter"]]
+    ];
+    for (x = 30; x < W; x += R(70, 210)) {
+      var r0 = reg(x), by = HZ + R(6, 24);
       if (x > W - 760) continue;
-      if (r0 === 0) bg += blossomTree(x, by, R(120, 170));
-      else if (r0 === 1) bg += rnd() < .55 ? wisteria(x, by, R(130, 175)) : roundTree(x, by, R(120, 160));
-      else bg += rnd() < .65 ? palm(x, by, R(150, 210), R(-40, 40)) : banana(x, by, R(110, 150));
+      var k = KINDS[r0][Math.floor(rnd() * KINDS[r0].length)], sc = rnd() < .2 ? R(1.25, 1.5) : rnd() < .35 ? R(.55, .75) : R(.82, 1.12);
+      var hh = 150 * sc;
+      if (k[0] === "blossom") bg += blossomTree(x, by, hh, k[1]);
+      else if (k[0] === "round") bg += roundTree(x, by, hh * .95, k[1]);
+      else if (k[0] === "wis") bg += wisteria(x, by, hh);
+      else if (k[0] === "cypress") bg += cypress(x, by, hh * 1.25, k[1]);
+      else if (k[0] === "willow") bg += willow(x, by, hh * 1.05, k[1]);
+      else if (k[0] === "pine") bg += pine(x, by, hh * 1.1, k[1]);
+      else if (k[0] === "topiary") bg += topiary(x, by, hh * .6, k[1]);
+      else if (k[0] === "palm") bg += palm(x, by, hh * 1.2, R(-40, 40));
+      else bg += banana(x, by, hh * .85);
     }
     for (x = W - 740; x < W; x += R(190, 280)) bg += palm(x, HZ + 14, R(170, 230), R(-50, 20));
     // Hedges
     bg += P(wave(0, W, HZ + 14, 5, 80, 3, 33), "url(#wGround)");
     for (x = 0; x < W; x += R(46, 72)) {
-      var r1 = reg(x), g = [["gPink2", "gBlossom", "gGreen"], ["gGreen", "gLilac", "gDeep"], ["gPalm", "gMagenta", "gDeep"]][r1][rnd() < .6 ? 0 : rnd() < .5 ? 1 : 2];
+      var r1 = reg(x), HG = [["gPink2", "gBlossom", "gGreen", "gSage", "gCoral", "gDeep"], ["gGreen", "gLilac", "gDeep", "gOlive", "gAutumn", "gTeal"], ["gPalm", "gMagenta", "gDeep", "gButter", "gTeal", "gCoral"]][r1], g = HG[Math.floor(rnd() * HG.length)];
       if (x > W - 620 && rnd() < .7) continue;
-      bg += bush(x, HZ + R(22, 32), R(30, 48), g);
+      bg += bush(x, HZ + R(22, 32), R(22, 58), g);
     }
     bg += '<rect y="' + (HZ + 20) + '" width="' + W + '" height="' + (H - HZ) + '" fill="url(#gShade)"/>';
 
