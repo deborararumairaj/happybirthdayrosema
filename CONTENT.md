@@ -1,25 +1,27 @@
 # What to gather for Rose's birthday game
 
-All the words (quiz questions, letters, character names, gift text) live in `js/content.js`. Pictures just need to be dropped into the right folder with the right name. Anything missing falls back to a drawn icon or a soft pink placeholder, so the game always works.
+All the words (songs, trends, quizzes, Debi Debi's egg notes, letters, gifts) live in `js/content.js`. Pictures just need to be dropped into the right folder with the right name. Anything missing falls back to a drawn version, so the game always works.
 
-## How the game flows
-1. **Secret code** → "Welcome to adulthood. Nothing comes for free." Happy Birthday plays.
-2. **Choose your player:** Warrior, It Girl, Princess or Passenger Princess. Each one has a perk that changes one game.
-3. **The map:** three levels of nodes she unlocks one at a time.
-   - **Level 1 · Little Rose:** memory → paint by numbers (**wins her dog**, which she names) → quiz → video → **boss: memory match, 60s → shoes**
-   - **Level 2 · Growing up:** snakes & ladders vs her dog → memory → word scramble, 75s → quiz → **boss: catch the good stuff, dodge the bills → dress**
-   - **Level 3 · Officially an adult:** copy-the-pattern → memory → quiz → your letter → **boss: passport control (she must say Vietnam) → the trip**
-4. Most nodes give her a **clue** (9 in total) that points to Vietnam. They collect in her backpack.
-5. If she fails a timed game, she just tries again.
+## How it plays
+1. **Secret code** → "Are you ready to take on the challenge?" Happy Birthday plays. No levels shown yet.
+2. **Choose your player.** Full-body characters, and each does a move when picked.
+3. **The butterfly garden**, scrolling sideways. Every game whooshes into its own full-screen zone.
+   - **Level 1 · What will you wear?** Memory → paint by numbers (a butterfly; **wins her dog**) → Name that Song → quiz → **boss: memory match → the dress**
+   - **Level 2 · What will you walk in?** Snakes & ladders → Garden Town (farming) → memory → video → **boss: Target Range → the shoes**
+   - **Level 3 · Where will you wear it?** Name that Trend → Adult Life (catch) → memory → your letter → **boss: Passport Control → Vietnam**
+4. **Each clue makes something Vietnamese appear in the garden:** a lotus pond, a gardener in a conical hat, a cà phê stall, silk lanterns, a phở cart, a coral pond, a beach, a yellow house, and a plane trailing "PQC". The last level turns tropical.
+5. **12 golden eggs:** 6 hidden in the garden and 6 that pop up inside games. Each one opens a note from Debi Debi and adds 150 points.
+6. **Stars and high scores:** one star per level. Points for every win, a time bonus, and eggs. She can replay games to beat her best.
+7. **Guessing early:** once she has 3 clues, she can guess from her backpack. If she says Vietnam, she chooses between unlocking it now and carrying on.
 
 ## 1. Character caricatures → `photos/characters/`
-Square images, ideally 600×600 or larger, with the face centred:
-- `warrior.png`
-- `itgirl.png`
-- `princess.png`
-- `passenger.png`
+**Full-body, head to toe, standing, transparent background (PNG).** Tall, about 1000×1900.
+- `warrior.png` · `itgirl.png` · `princess.png` · `passenger.png`
 
-Until these exist, each character shows a glossy pink icon (sword, sunglasses, crown, car).
+When you've picked your 3, delete the fourth from `characters` in `js/content.js`. The layout adjusts by itself.
+
+**Prompt to try in Gemini** (attach a clear photo of her):
+> Create a cute, polished 3D caricature of the woman in this photo as "[The Warrior / The It Girl / The Princess / The Passenger Princess]". Full body, head to toe, standing, facing forward, friendly expression, big expressive eyes, keep her face recognisable. Outfit: [warrior: plum outfit, gold belt, holding a small sword / it girl: hot pink mini dress, sunglasses, handbag / princess: soft pink ballgown, gold crown / passenger princess: lilac co-ord, headphones, phone in hand]. Soft pink pastel palette, Pixar-like style, plain transparent background, no text.
 
 ## 2. Memory photos → `photos/`
 | Node | Files |
@@ -28,34 +30,21 @@ Until these exist, each character shows a glossy pink icon (sword, sunglasses, c
 | Level 2 · "The in-between years" | `age-08-1.jpg`, `age-11-1.jpg`, `age-13-1.jpg`, `age-15-1.jpg` |
 | Level 3 · "Look at you now" | `age-18-1.jpg`, `age-20-1.jpg`, `age-21-1.jpg` |
 
-Want different photos or more of them? Change the `photos: [...]` list on that node. Any file names work.
-
-**Optional:** 6 photos for the memory-match cards (`photos/match-1.jpg` … `match-6.jpg`). Add them to the match node's `photos` list. Without them, the cards use icons.
+Optional: 6 photos for the memory-match cards (`photos/match-1.jpg` … `match-6.jpg`, added to the match node's `photos`).
 
 ## 3. Prize pictures → `photos/gifts/`
-- `shoes.jpg`: the Puma ballerina flats
-- `dress.jpg`: the Tommy Hilfiger dress
-- `vietnam.jpg`: optional, a Phu Quoc beach photo
+`dress.jpg` (Tommy Hilfiger) · `shoes.jpg` (Puma ballerina flats) · `vietnam.jpg` (optional, Phu Quoc)
 
-## 4. Videos → `videos/`
-- `age-03.mp4` (optional cover image: `age-03.jpg`)
+## 4. Video → `videos/`
+`age-03.mp4` (optional cover image: `age-03.jpg`). Under a minute, about 30 MB.
 
-Keep it under a minute and about 30 MB. To add more videos, add another `{ type: "video", ... }` node.
-
-## 5. Audio (optional)
-- `audio/happy-birthday.mp3`: the family singing. Set `song.file` to it.
-
-## 6. Words to write in `js/content.js`
-- **Quiz questions:** there are three quizzes of three questions each. The ones there now are fun and answerable, but real inside jokes will land better.
-- **Memory captions** (`text` on each memory node).
-- **The letter** in Level 3.
-- **Dog default name** (`dog.defaultName`). She can type her own.
-- **Trip details:** dates and hotel, once you know them.
+## 5. Words to check in `js/content.js`
+- **Songs and trends:** emoji plus a hint, no lyrics. Swap in the ones she'd know best. Each needs `answer`, some `accept` spellings and 4 `options`.
+- **Debi Debi's 12 egg notes** (`eggs.notes`). They're shown in the order she finds the eggs.
+- **Quizzes, memory captions, the letter, trip details.**
 
 ## Handy while editing
-- `?skip`: skip the secret code
-- `?reset`: wipe her progress and start fresh
-- `?unlock`: open every level so you can jump around
+- `?skip`: skip the secret code · `?reset`: wipe her progress · `?unlock`: open every level
 - Combine them: `index.html?skip&reset&unlock`
-- The secret code is `Rose at 21`. Change it in `codes`.
+- The secret code is `Rose at 21`.
 - **Before sending:** set `countdown.enabled: true`. The code box then stays locked until midnight on 3 January, India time.
