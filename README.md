@@ -1,6 +1,6 @@
 # happybirthdayrosema
 
-A scrollytelling birthday site for Rose's 21st: a countdown and secret word, Happy Birthday, a walk through every year from 0 to 21, a hidden key and a treasure chest, a wrapped gift, and a collect-the-clues game that ends with the big reveal.
+A birthday adventure game for Rose's 21st: pick a character, win a virtual dog, play through three levels of mini-games and memories, and earn the shoes, the dress and the trip.
 
 Plain HTML, CSS and JS with no build step, so it can be hosted on GitHub Pages as-is.
 

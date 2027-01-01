@@ -1,10 +1,9 @@
 /* ============================================================
    EVERYTHING YOU'LL WANT TO EDIT LIVES IN THIS FILE.
-   Text, captions, clues, gifts, the secret word and the countdown.
+   Words, quiz questions, characters, gifts, the secret word.
 
-   Photos don't need to be listed: drop them into /photos using the
-   names in CONTENT.md (e.g. photos/age-07-2.jpg) and they appear.
-   Anything missing shows a soft placeholder with the file name it wants.
+   Images: drop files into /photos with the names below. Anything
+   missing falls back to a drawn icon or a soft placeholder.
    ============================================================ */
 
 window.SITE = {
@@ -12,235 +11,217 @@ window.SITE = {
   age: 21,
   from: "Debora",
 
-  /* The secret word that opens the site. Capitals, spaces and symbols are
-     ignored, so "Rose at 21", "roseat21" and "ROSE @ 21" all work.
-     Add more to the list if you like. */
+  /* The secret word. Capitals, spaces and symbols are ignored. */
   codes: ["Rose at 21"],
 
-  /* The countdown. While it's switched off, the code box is always open.
-     Switch it on and the code box stays locked until midnight in India
-     (IST, +05:30) on her birthday. */
-  countdown: {
-    enabled: false,
-    unlockAt: "2027-01-03T00:00:00+05:30"
-  },
+  /* Switch on before sending: the code box stays locked until
+     midnight on her birthday, India time (+05:30). */
+  countdown: { enabled: false, unlockAt: "2027-01-03T00:00:00+05:30" },
 
-  /* Happy Birthday. Leave file empty to use the built-in music box.
-     Even better: record the family singing it and put it at
-     audio/happy-birthday.mp3, then set file to that path.
-     lineTimes (seconds) syncs the on-screen lyrics to your recording. */
-  song: {
-    file: "",
-    lineTimes: [0, 4, 8, 12.5]
-  },
+  /* Leave file empty for the built-in music box, or record the family
+     singing and put it at audio/happy-birthday.mp3 */
+  song: { file: "", lineTimes: [0, 4, 8, 12.5] },
 
-  /* The "Open me first" card at the very top */
-  firstLetter: {
-    label: "Open me first",
-    greeting: "My dearest Rose,",
-    paragraphs: [
-      "Happy twenty-first birthday! I've been planning this for a long time, so get comfortable and take it slowly.",
-      "I've known you since the very first day you were here, and I wanted to walk back through all of it with you: every year, every phase, every slightly questionable haircut.",
-      "Scroll gently. Keep your eyes open. You never know what might turn up along the way."
-    ],
-    signoff: "With all my love,"
-  },
-
-  journeyIntro: {
-    eyebrow: "Twenty-one years of you",
-    title: "I've known you since day one",
-    text: "So let's start right at the beginning."
+  intro: {
+    kicker: "Level 21 unlocked",
+    title: "Welcome to adulthood, Rose.",
+    text: "You're officially a grown-up now, and grown-ups know one thing: nothing comes for free. Your birthday presents are hidden somewhere in this game. If you want them, you'll have to earn them.",
+    button: "Choose your player"
   },
 
   /* ----------------------------------------------------------
-     The journey, one entry per age.
-     layout:  "single" (one photo), "pair" (two) or "collage" (3–4)
-     photos:  how many photos you have for that age (photos/age-NN-1.jpg …)
-              or a list of exact paths, e.g. ["photos/beach.jpg"]
-     moments: the interactive bits that live in that year.
-       { type: "collectible", item: "lotus" }   a clue she can pick up
-       { type: "key" }                          the hidden chest key (on the first photo)
-       { type: "video", src, poster, label, date }
-       { type: "envelope", label, greeting, paragraphs, signoff }
-       { type: "guess" }                        a "any guesses yet?" pause
+     Characters. Add caricature images at the paths below
+     (square PNGs with a transparent or plain background work best).
+     Each one has a small perk that changes one of the games.
      ---------------------------------------------------------- */
-  ages: [
-    { age: 0,  title: "Hello, world",          layout: "single",  photos: 1,
-      text: "The day you arrived. Tiny, loud, and instantly the centre of everyone's world, mine included." },
-
-    { age: 1,  title: "First steps",           layout: "pair",    photos: 2,
-      text: "Wobbly, determined, and always heading straight for whatever you weren't allowed to touch." },
-
-    { age: 2,  title: "The little explorer",   layout: "single",  photos: 1,
-      text: "Everything was a discovery. Everything was also, briefly, a snack.",
-      moments: [{ type: "collectible", item: "lotus" }] },
-
-    { age: 3,  title: "Three and fearless",    layout: "single",  photos: 1,
-      text: "No fear, lots of opinions, and a laugh you could hear from the next room.",
-      moments: [{ type: "video", src: "videos/age-03.mp4", poster: "videos/age-03.jpg",
-                  label: "Press play", date: "03 · 01 · 2009" }] },
-
-    { age: 4,  title: "The year of 'why?'",    layout: "pair",    photos: 2,
-      text: "Why is the sky blue? Why do I have to sleep? Why can't I have another biscuit? Why, why, why." },
-
-    { age: 5,  title: "Big school",            layout: "single",  photos: 1,
-      text: "New shoes, a bag nearly as big as you, and the bravest little face at the gate.",
-      moments: [{ type: "collectible", item: "hat" }] },
-
-    { age: 6,  title: "Gap-toothed and glorious", layout: "single", photos: 1,
-      text: "Missing teeth, scraped knees and absolutely no regrets." },
-
-    { age: 7,  title: "Seven",                 layout: "collage", photos: 4,
-      text: "A whole year of adventures, one photo at a time." },
-
-    { age: 8,  title: "Eight",                 layout: "pair",    photos: 2,
-      text: "Old enough to have hobbies, young enough to change them every week.",
-      moments: [{ type: "collectible", item: "phin" }] },
-
-    { age: 9,  title: "Nine",                  layout: "single",  photos: 1,
-      text: "The last year of single digits, and you made the most of it.",
-      moments: [{ type: "guess" }] },
-
-    { age: 10, title: "Double digits",         layout: "single",  photos: 1,
-      text: "Ten whole years. You were so proud of that second number.",
-      moments: [{ type: "key" }] },
-
-    { age: 11, title: "Eleven",                layout: "pair",    photos: 2,
-      text: "Secrets with friends, big plans and even bigger dreams.",
-      moments: [{ type: "collectible", item: "lantern" }] },
-
-    { age: 12, title: "Twelve",                layout: "single",  photos: 1,
-      text: "Almost a teenager, and making sure everyone knew it." },
-
-    { age: 13, title: "Officially a teenager", layout: "collage", photos: 3,
-      text: "Eye-rolls, music on loud, and a door that was suddenly always closed.",
-      moments: [{ type: "collectible", item: "pho" }] },
-
-    { age: 14, title: "Fourteen",              layout: "single",  photos: 1,
-      text: "Some of my favourite memories of us are from around now.",
-      moments: [{ type: "video", src: "videos/age-14.mp4", poster: "videos/age-14.jpg",
-                  label: "Us, being us", date: "2020" }] },
-
-    { age: 15, title: "Fifteen",               layout: "pair",    photos: 2,
-      text: "Finding your style, your people, and your voice.",
-      moments: [{ type: "guess" }] },
-
-    { age: 16, title: "Sweet sixteen",         layout: "single",  photos: 1,
-      text: "The year you started becoming exactly who you are.",
-      moments: [{ type: "envelope", label: "A note for sixteen-year-old you",
-                  greeting: "Dear sixteen-year-old Rose,",
-                  paragraphs: [
-                    "You're going to worry about a lot of things that won't matter at all.",
-                    "And the things that really matter? You're going to get those exactly right. I'm so proud of the person you turned out to be."
-                  ],
-                  signoff: "From the future, with love," }] },
-
-    { age: 17, title: "Seventeen",             layout: "single",  photos: 1,
-      text: "Big exams, big decisions and big feelings. You handled all of it.",
-      moments: [{ type: "collectible", item: "mask" }] },
-
-    { age: 18, title: "Eighteen",              layout: "collage", photos: 4,
-      text: "All grown up. Apparently." },
-
-    { age: 19, title: "Nineteen",              layout: "pair",    photos: 2,
-      text: "New places, new people, and the same old you underneath.",
-      moments: [{ type: "collectible", item: "shell" }] },
-
-    { age: 20, title: "Twenty",                layout: "single",  photos: 1,
-      text: "The last year of being 'not quite'.",
-      moments: [{ type: "collectible", item: "passport" }] },
-
-    { age: 21, title: "Twenty-one",            layout: "single",  photos: 1,
-      text: "And here you are. Twenty-one, and still one of my favourite people in the whole world.",
-      moments: [{ type: "collectible", item: "ticket" }] }
+  characters: [
+    { id: "warrior",   name: "The Warrior",            image: "photos/characters/warrior.png",
+      tagline: "Fights for the last slice of cake. Wins.",
+      perk: "+5 seconds on every timed challenge" },
+    { id: "itgirl",    name: "The It Girl",            image: "photos/characters/itgirl.png",
+      tagline: "Main character energy. Always.",
+      perk: "Hearts are worth double in the catch game" },
+    { id: "princess",  name: "The Princess",           image: "photos/characters/princess.png",
+      tagline: "Born royal. Acts accordingly.",
+      perk: "A free sneak peek in the memory game" },
+    { id: "passenger", name: "The Passenger Princess", image: "photos/characters/passenger.png",
+      tagline: "Controls the aux. Never the wheel.",
+      perk: "Snakes can't bite you in Snakes & Ladders" }
   ],
 
+  /* The dog she wins after her first game. She gets to name it;
+     this is the name used if she leaves it blank. */
+  dog: { defaultName: "Mochi" },
+
   /* ----------------------------------------------------------
-     The collectibles. Each one is a clue to the big gift.
-     She doesn't know they're clues until she's found three.
-     (The pictures for each id are drawn in main.js.)
+     The adventure. Three levels, played in order.
+     Node types:
+       memory   photos to look through      photos: [...]
+       video    a home video                src, poster
+       letter   a note from you             greeting, paragraphs, signoff
+       paint    paint by numbers (wins the dog)
+       quiz     questions                   questions: [{ q, options, answer }]
+                answer is the index of the right option (0 = first), or
+                "any" if every option is right
+       scramble unscramble words against the clock
+       snakes   snakes & ladders against the dog
+       simon    repeat the pattern
+       match    memory card match against the clock  (photos optional)
+       catch    catch the good stuff, dodge the bills
+       final    passport control: guess the big present
+     clue: which clue she earns (see "clues" below)
+     gift: which gift a boss unlocks
      ---------------------------------------------------------- */
-  items: {
-    lotus:    { name: "A lotus flower",
-                clue: "It blooms clean out of muddy water, and a whole country calls it its national flower." },
-    hat:      { name: "A woven hat",
-                clue: "Palm leaves, a perfect cone, made for long days under a bright sun." },
-    phin:     { name: "A tiny coffee filter",
-                clue: "Drip… drip… drip. Strong, slow, and sweetened with condensed milk over ice." },
-    lantern:  { name: "A silk lantern",
-                clue: "Picture an old river town where silk lanterns glow every night." },
-    pho:      { name: "A steaming bowl",
-                clue: "Broth, rice noodles, a pile of fresh herbs. Slurping here is a compliment." },
-    mask:     { name: "A snorkel mask",
-                clue: "You'll want to see what's under the water. It's very, very blue." },
-    shell:    { name: "A seashell",
-                clue: "An island of white sand, warm sea and pink sunsets." },
-    passport: { name: "A passport",
-                clue: "You'll need this. The visa? Already sorted. Don't lift a finger." },
-    ticket:   { name: "A ticket stub",
-                clue: "Three letters: P · Q · C. Already paid for. All you have to do is say yes." }
+  levels: [
+    {
+      title: "Little Rose",
+      subtitle: "Ages 0 to 7",
+      gift: "shoes",
+      nodes: [
+        { type: "memory", title: "Day one",
+          text: "The day you arrived and instantly became everyone's favourite person. Mine included.",
+          photos: ["photos/age-00-1.jpg", "photos/age-01-1.jpg", "photos/age-02-1.jpg"] },
+
+        { type: "paint", title: "Paint by numbers",
+          text: "Pick a colour, then tap every square with its number. Something's waiting underneath." },
+
+        { type: "quiz", title: "Pop quiz: tiny you", clue: "lotus",
+          questions: [
+            { q: "What have you asked for on almost every single birthday?",
+              options: ["A pony", "A dog", "A castle", "A drum kit"], answer: 1 },
+            { q: "Who is your favourite sibling?",
+              options: ["Debora", "Debora", "Debora", "All of the above"], answer: "any" },
+            { q: "What colour has always been your colour?",
+              options: ["Black", "Pink", "Neon green", "Beige"], answer: 1 }
+          ] },
+
+        { type: "video", title: "Press play", clue: "hat",
+          text: "Tiny you, causing chaos.",
+          src: "videos/age-03.mp4", poster: "videos/age-03.jpg" },
+
+        { type: "match", title: "Boss: memory match", boss: true, gift: "shoes", time: 60,
+          text: "Find all the pairs before the clock runs out.",
+          photos: [] /* optional: 6 photos, e.g. "photos/match-1.jpg" … "photos/match-6.jpg" */ }
+      ]
+    },
+    {
+      title: "Growing up",
+      subtitle: "Ages 8 to 15",
+      gift: "dress",
+      nodes: [
+        { type: "snakes", title: "Snakes & ladders", clue: "phin",
+          text: "First to square 25 wins. You versus your dog." },
+
+        { type: "memory", title: "The in-between years", clue: "lantern",
+          text: "Braces, phases and at least one questionable haircut. Still iconic.",
+          photos: ["photos/age-08-1.jpg", "photos/age-11-1.jpg", "photos/age-13-1.jpg", "photos/age-15-1.jpg"] },
+
+        { type: "scramble", title: "Word scramble", clue: "pho", time: 75,
+          text: "Unscramble all four words before time's up.",
+          words: ["CAKE", "PUPPY", "SISTER", "ISLAND"] },
+
+        { type: "quiz", title: "Pop quiz: the teenage years", clue: "mask",
+          questions: [
+            { q: "How long does it take to get ready?",
+              options: ["5 minutes", "20 minutes", "As long as it takes", "Whatever Debora says"], answer: 2 },
+            { q: "What does a teenager say when asked to tidy their room?",
+              options: ["Sure!", "In a minute", "Already done", "I love cleaning"], answer: 1 },
+            { q: "How many selfies is too many?",
+              options: ["One", "Ten", "A hundred", "There's no such thing"], answer: 3 }
+          ] },
+
+        { type: "catch", title: "Boss: adult life", boss: true, gift: "dress", time: 30, target: 15,
+          text: "Catch the good things. Dodge the bills. Score 15 before time runs out." }
+      ]
+    },
+    {
+      title: "Officially an adult",
+      subtitle: "Ages 16 to 21",
+      gift: "trip",
+      nodes: [
+        { type: "simon", title: "Copy me", clue: "shell", length: 5,
+          text: "Watch the pattern, then repeat it. Five in a row wins." },
+
+        { type: "memory", title: "Look at you now",
+          text: "Somewhere along the way you became this incredible person.",
+          photos: ["photos/age-18-1.jpg", "photos/age-20-1.jpg", "photos/age-21-1.jpg"] },
+
+        { type: "quiz", title: "Adulting 101", clue: "passport",
+          questions: [
+            { q: "What is rent?",
+              options: ["A fun surprise", "Money that leaves you every month", "A type of pasta", "Optional"], answer: 1 },
+            { q: "Who pays for dinner when you're out with your older sibling?",
+              options: ["You", "Split it", "The sibling, obviously", "The dog"], answer: 2 },
+            { q: "What's the best thing about being 21?",
+              options: ["Taxes", "Early nights", "Everything", "Back pain"], answer: 2 }
+          ] },
+
+        { type: "letter", title: "A note from me", clue: "ticket",
+          greeting: "Rose,",
+          paragraphs: [
+            "I've known you since the very first day you were here, and watching you grow up has been one of the best parts of my life.",
+            "You're funny, you're kind, and you're braver than you think. Twenty-one looks really good on you.",
+            "Now go and win your last present. You've earned it (almost)."
+          ],
+          signoff: "Love always," },
+
+        { type: "final", title: "Passport control", boss: true, gift: "trip",
+          text: "One question stands between you and your biggest present." }
+      ]
+    }
+  ],
+
+  /* The clues she collects. Each one points at the big present. */
+  clues: {
+    lotus:    { name: "A lotus flower",  clue: "It blooms clean out of muddy water, and a whole country calls it its national flower." },
+    hat:      { name: "A woven hat",     clue: "Palm leaves, a perfect cone, made for long days under a bright sun." },
+    phin:     { name: "A coffee filter", clue: "Drip… drip… drip. Strong, slow, sweetened with condensed milk over ice." },
+    lantern:  { name: "A silk lantern",  clue: "Picture an old river town where silk lanterns glow every night." },
+    pho:      { name: "A steaming bowl", clue: "Broth, rice noodles, a pile of fresh herbs. Slurping is a compliment here." },
+    mask:     { name: "A snorkel mask",  clue: "You'll want to see what's under the water. It's very, very blue." },
+    shell:    { name: "A seashell",      clue: "An island of white sand, warm sea and pink sunsets." },
+    passport: { name: "A passport",      clue: "You'll need this. The visa? Already sorted." },
+    ticket:   { name: "A ticket stub",   clue: "Three letters: P · Q · C. Already paid for." }
   },
 
-  /* What counts as the right answer: the guess has to mention one of these.
-     (So "trip to Vietnam", "a holiday in Vietnam" and "Phu Quoc" all work.) */
+  /* A guess must mention one of these to count. */
   answers: ["vietnam", "phu quoc", "phuquoc"],
 
-  /* ---------------------------------------------------------- */
-  presentsIntro: {
-    eyebrow: "Now, about your presents",
-    title: "There are three",
-    text: "The first one is locked away. I hope you were paying attention."
-  },
-
   gifts: {
-    shoes: {
-      eyebrow: "Gift one",
-      title: "The ballerina flats",
-      text: "The Puma ballerina flats you've had your eye on. They're yours. Go and twirl.",
-      image: "photos/gifts/shoes.jpg"
-    },
-    dress: {
-      eyebrow: "Gift two",
-      title: "A Tommy Hilfiger dress",
-      text: "Something beautiful to wear somewhere beautiful. (That's a hint, by the way.)",
-      image: "photos/gifts/dress.jpg"
-    }
+    shoes: { level: "Level 1 prize", title: "Something to walk in",
+             name: "Puma ballerina flats",
+             text: "The ones you've had your eye on. They're yours.",
+             image: "photos/gifts/shoes.jpg" },
+    dress: { level: "Level 2 prize", title: "Something to wear",
+             name: "A Tommy Hilfiger dress",
+             text: "Something beautiful. You'll need somewhere beautiful to wear it…",
+             image: "photos/gifts/dress.jpg" },
+    trip:  { level: "Level 3 prize", title: "Somewhere to wear it",
+             name: "A trip to Vietnam",
+             text: "Flights, visa, hotel, every plan: all taken care of.",
+             image: "photos/gifts/vietnam.jpg" }
   },
 
-  /* ----------------------------------------------------------
-     The big one
-     ---------------------------------------------------------- */
   trip: {
-    lead: "Rose, you're going to",
     destination: "Vietnam",
     place: "Phu Quoc, Vietnam",
     code: "PQC",
     date: "Coming soon",
     checklist: [
-      ["Flights", "booked"],
-      ["Visa", "handled"],
-      ["Hotel", "hand-picked (reveal soon)"],
-      ["Every day", "planned"],
-      ["What you pay", "absolutely nothing"]
+      ["Flights", "Booked"],
+      ["Visa", "Handled"],
+      ["Hotel", "Hand-picked, reveal soon"],
+      ["Every day", "Planned"],
+      ["What you pay", "Absolutely nothing"]
     ],
     experiences: [
-      { icon: "mask",    title: "Snorkelling",          text: "Coral reefs and clear water around the islands off the south coast." },
-      { icon: "shell",   title: "White-sand beaches",    text: "Long, lazy days on the softest sand you've ever stood on." },
-      { icon: "hat",     title: "Island hopping",        text: "Boat days between little islands, with nothing to do but swim." },
-      { icon: "lantern", title: "Pink sunsets",          text: "Evening walks as the sky turns the exact colour of this website." },
-      { icon: "pho",     title: "Night markets",         text: "Fresh seafood, street food and far too many snacks." },
-      { icon: "phin",    title: "Vietnamese coffee",     text: "Slow mornings with iced coffee and a sea view." }
-    ]
-  },
-
-  closingLetter: {
-    eyebrow: "One last thing",
-    greeting: "Rose,",
-    paragraphs: [
-      "Thank you for twenty-one years of laughing, arguing, sharing and growing up alongside each other.",
-      "I can't wait to see what you do next, and I can't wait to hear every single detail of this trip.",
-      "Happy birthday. I love you more than words (or websites) can say."
+      { icon: "mask",    title: "Snorkelling",        text: "Coral reefs and clear blue water around the islands." },
+      { icon: "shell",   title: "White-sand beaches", text: "Long, lazy days on the softest sand." },
+      { icon: "hat",     title: "Island hopping",     text: "Boat days with nothing to do but swim." },
+      { icon: "lantern", title: "Pink sunsets",       text: "Evening walks as the sky turns pink." },
+      { icon: "pho",     title: "Night markets",      text: "Street food and far too many snacks." },
+      { icon: "phin",    title: "Vietnamese coffee",  text: "Slow mornings with iced coffee by the sea." }
     ],
-    signoff: "Always,"
+    note: "Happy 21st, Rose. You played the game, you won the prize. I can't wait to hear about every second of it."
   }
 };

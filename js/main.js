@@ -2,6 +2,8 @@
   "use strict";
 
   var S = window.SITE;
+  var A = window.GameArt;
+  var icon = A.icon, esc = A.esc;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var params = new URLSearchParams(location.search);
 
@@ -9,287 +11,129 @@
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function get(path) { return path.split(".").reduce(function (o, k) { return o && o[k]; }, S); }
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduceMotion ? Math.min(ms, 120) : ms); }); }
+  function sfx(k) { try { BirthdaySong.sfx(k); } catch (e) {} }
 
   /* ============================================================
-     Saved progress (so a refresh doesn't lose what she's found)
-     ?reset clears it, ?skip jumps past the gate while you're editing
+     Saved progress.  ?reset clears it · ?skip skips the code ·
+     ?unlock opens every level (handy while you're editing)
      ============================================================ */
-  var STORE = "rose21-progress-v1";
-  function fresh() { return { items: [], key: false, chest: false, chestTried: false, box: false, guessed: false, wrong: 0 }; }
+  var STORE = "rose21-game-v2";
+  function fresh() { return { character: null, dogName: null, done: [], clues: [], gifts: [], wrong: 0, knowsAnswer: false }; }
   if (params.has("reset")) { try { localStorage.removeItem(STORE); } catch (e) {} }
   var state = (function () {
     try { var s = JSON.parse(localStorage.getItem(STORE)); if (s) return Object.assign(fresh(), s); } catch (e) {}
     return fresh();
   })();
   function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  var unlockAll = params.has("unlock");
 
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  window.scrollTo(0, 0);
-
-  /* ============================================================
-     Little line drawings for the collectibles
-     ============================================================ */
-  var ICONS = {
-    lotus: '<path d="M24 37c-6.5-2.6-10-7.6-10-14 4.3 1 7.6 3.9 10 8 2.4-4.1 5.7-7 10-8 0 6.4-3.5 11.4-10 14z"/><path d="M24 31c-2.6-5.4-2.6-11.6 0-18 2.6 6.4 2.6 12.6 0 18z"/><path d="M14.4 25c-4-1.2-7.2-.6-9.4 1.4 2.4 5.6 8.6 9.6 19 10.6"/><path d="M33.6 25c4-1.2 7.2-.6 9.4 1.4-2.4 5.6-8.6 9.6-19 10.6"/><path d="M13 41.5h22"/>',
-    hat: '<path d="M5.5 30.5 24 9.5l18.5 21z"/><path d="M5.5 30.5c5 3.2 32 3.2 37 0"/><path d="M11.8 23.5h24.4M17.5 17h13"/><path d="M16 32c2 7.5 14 7.5 16 0"/>',
-    phin: '<path d="M18 7.5h12M24 7.5V5"/><path d="M14 11h20"/><path d="M15.5 11h17l-2 12.5h-13z"/><path d="M10.5 23.5h27"/><path d="M24 25v2.4"/><path d="M16.5 28h15l-1.6 14.5H18.1z"/><path d="M18 35h12"/>',
-    lantern: '<path d="M24 4v4.5"/><path d="M19 8.5h10"/><path d="M19 8.5c-6 4-8.5 9-8.5 14.5S13 33 19 37h10c6-4 8.5-8.5 8.5-14s-2.5-10.5-8.5-14.5"/><path d="M24 8.5c-3 4-4.3 9-4.3 14.3S21 33 24 37c3-4 4.3-9 4.3-14.2S27 12.5 24 8.5z"/><path d="M19 37h10"/><path d="M22 37v6M24 37v7.5M26 37v6"/>',
-    pho: '<path d="M6.5 24.5h35c0 9-7.3 15-17.5 15S6.5 33.5 6.5 24.5z"/><path d="M17 39.5h14"/><path d="M28 20.5 40.5 6M31.5 21.5 43.5 9.5"/><path d="M16 20c-2.2-2.2 2.2-4 0-7.5M21.5 20c-2.2-2.2 2.2-4 0-7.5"/><path d="M11.5 29c4 2 8.3-2 12.5 0s8.3-2 12.5 0"/>',
-    mask: '<path d="M7 19c0-3.3 2.2-5.5 5.5-5.5h20c3.3 0 5.5 2.2 5.5 5.5v6.5c0 3.3-2.2 5.5-5.5 5.5h-5.3l-2.8-3h-4.8l-2.8 3h-4.3C9.2 31 7 28.8 7 25.5z"/><path d="M11 19.5c0-1.5 1-2.5 2.5-2.5h8M42 10v24c0 5-3 8.5-8.5 8.5H29"/><path d="M40 10h4"/>',
-    shell: '<path d="M24 38.5 7.5 20.5C10.6 13.6 16.8 9.5 24 9.5s13.4 4.1 16.5 11z"/><path d="M24 38.5 14.6 12.6M24 38.5v-29M24 38.5l9.4-25.9M24 38.5 8.8 18.8M24 38.5l15.2-19.7"/><path d="M19 38.5h10l-2 4h-6z"/>',
-    passport: '<rect x="12" y="5.5" width="24" height="37" rx="2.6"/><circle cx="24" cy="20.5" r="6.2"/><path d="M17.8 20.5h12.4M24 14.3c-2.2 2-2.2 10.4 0 12.4M24 14.3c2.2 2 2.2 10.4 0 12.4"/><path d="M18 33h12M20.5 37h7"/>',
-    ticket: '<path d="M5.5 15h37v6.2a2.8 2.8 0 0 0 0 5.6V33h-37v-6.2a2.8 2.8 0 0 0 0-5.6z"/><path d="M32 15v18" stroke-dasharray="2 2.6"/><path d="M11 24h14M21 20l4 4-4 4"/>',
-    key: '<circle cx="14" cy="24" r="7.5"/><circle cx="14" cy="24" r="2.6"/><path d="M21.5 24H42M35.5 24v5.5M40.5 24v6.5"/>',
-    check: '<path d="M10 24.5 19.5 34 38 14.5"/>',
-    play: '<path d="M17 12.5v23l19-11.5z" fill="currentColor" stroke="none"/>',
-    plane: '<path d="M44 26.5v-3L27 14V6.5a3 3 0 0 0-6 0V14L4 23.5v3l17-4.5v10l-4.5 3V38l7.5-2 7.5 2v-3l-4.5-3V22z" fill="currentColor" stroke="none"/>'
-  };
-  function icon(name, cls) {
-    return '<svg class="' + (cls || "ico") + '" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>";
-  }
-
-  // The order she'll meet the clues in, taken from the journey
-  var ITEM_ORDER = [];
-  S.ages.forEach(function (a) {
-    (a.moments || []).forEach(function (m) { if (m.type === "collectible") ITEM_ORDER.push(m.item); });
+  /* Every node in play order */
+  var NODES = [];
+  S.levels.forEach(function (lv, li) {
+    lv.nodes.forEach(function (n, ni) {
+      NODES.push(Object.assign({}, n, { id: (li + 1) + "-" + (ni + 1), level: li, index: NODES.length }));
+    });
   });
-  var TOTAL = ITEM_ORDER.length;
+  function isDone(n) { return state.done.indexOf(n.id) !== -1; }
+  function isOpen(n) { return unlockAll || n.index === 0 || isDone(NODES[n.index - 1]); }
+  function currentNode() {
+    for (var i = 0; i < NODES.length; i++) if (!isDone(NODES[i])) return NODES[i];
+    return NODES[NODES.length - 1];
+  }
+  function character() { return S.characters.filter(function (c) { return c.id === state.character; })[0] || S.characters[0]; }
+  function dogName() { return state.dogName || S.dog.defaultName; }
+  var CLUE_IDS = Object.keys(S.clues);
 
-  /* ============================================================
-     Placeholders for photos that haven't been added yet
-     ============================================================ */
+  /* ---------- Placeholders for missing pictures ---------- */
   function toPlaceholder(img) {
     if (img.hasAttribute("data-hide-on-error")) { img.remove(); return; }
-    var label = img.getAttribute("data-ph") || "Photo";
-    var parts = label.split(" · ");
+    var parts = (img.getAttribute("data-ph") || "Photo").split(" · ");
     var ph = document.createElement("div");
     ph.className = "ph";
     ph.innerHTML = "<span>" + parts[0] + "</span>" + (parts[1] ? "<small>" + parts[1] + "</small>" : "");
     img.replaceWith(ph);
   }
-  document.addEventListener("error", function (e) {
-    if (e.target.tagName === "IMG") toPlaceholder(e.target);
-  }, true);
+  document.addEventListener("error", function (e) { if (e.target.tagName === "IMG") toPlaceholder(e.target); }, true);
+
+  $$("[data-text]").forEach(function (el) { el.textContent = get(el.getAttribute("data-text")) || ""; });
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
   /* ============================================================
-     Render everything from content.js
+     Screens
      ============================================================ */
-  $$("[data-text]").forEach(function (el) { el.textContent = get(el.getAttribute("data-text")) || ""; });
-  $$("[data-name]").forEach(function (el) { el.textContent = S.name; });
-  $(".tracker__of").textContent = "of " + S.age;
-
-  function envelopeHTML(d, opts) {
-    opts = opts || {};
-    return '<div class="env-moment' + (opts.big ? " env-moment--big" : "") + '" data-reveal>' +
-      '<p class="script env-moment__label">' + d.label + "</p>" +
-      '<button class="env" type="button" aria-expanded="false" aria-label="Open the envelope">' +
-        '<span class="env__back"></span>' +
-        '<span class="env__letter"><span class="env__letter-name script">' + S.name + "</span></span>" +
-        '<span class="env__pocket"></span>' +
-        '<span class="env__flap"></span>' +
-        '<svg class="env__seal" viewBox="0 0 100 100" aria-hidden="true"><use href="#seal"/></svg>' +
-      "</button>" +
-      '<p class="env-moment__hint">Tap to open</p>' +
-      '<div class="reveal-wrap"><div class="reveal-inner"><article class="letter">' +
-        '<p class="letter__greeting script">' + d.greeting + "</p>" +
-        d.paragraphs.map(function (p) { return "<p>" + p + "</p>"; }).join("") +
-        '<p class="letter__signoff">' + d.signoff + "</p>" +
-        '<p class="letter__signature script">' + S.from + "</p>" +
-      "</article></div></div>" +
-    "</div>";
-  }
-
-  function photoList(a) {
-    if (Array.isArray(a.photos)) return a.photos;
-    var n = a.photos || 1, out = [];
-    for (var i = 1; i <= n; i++) out.push("photos/age-" + pad(a.age) + "-" + i + ".jpg");
-    return out;
-  }
-
-  var ROT = [-2.4, 1.8, -1.2, 2.6];
-  var CHECKPOINT_COPY = [
-    { title: "Any guesses yet?", text: "There's something much bigger than anything you're expecting waiting at the end of all this. Want to take a wild guess?" },
-    { title: "Still thinking?", text: "Look at the little things you've collected so far. What do they have in common?" }
-  ];
-  var checkpointCount = 0;
-
-  function momentHTML(m, a) {
-    if (m.type === "video") {
-      return '<div class="film-moment" data-reveal>' +
-        '<button class="film" type="button" data-src="' + m.src + '" aria-label="Play the video: ' + (m.label || "") + '">' +
-          '<span class="film__screen">' +
-            (m.poster ? '<img class="film__poster" src="' + m.poster + '" alt="" data-hide-on-error>' : "") +
-            '<span class="film__grain"></span>' +
-            '<span class="film__rec"><i></i>PLAY</span>' +
-            '<span class="film__date">' + (m.date || "") + "</span>" +
-            '<span class="film__btn">' + icon("play") + "</span>" +
-          "</span>" +
-        "</button>" +
-        '<p class="film-moment__label">' + (m.label || "Press play") + "</p>" +
-      "</div>";
+  function show(id) {
+    $$(".screen").forEach(function (s) { s.classList.toggle("is-active", s.id === id); });
+    window.scrollTo(0, 0);
+    if (id === "game") {
+      refreshHud();
+      renderMap();
+      setTimeout(function () { placeToken(false); scrollToToken(false); }, 30);
     }
-    if (m.type === "envelope") return envelopeHTML(m);
-    if (m.type === "guess") {
-      var c = CHECKPOINT_COPY[Math.min(checkpointCount++, CHECKPOINT_COPY.length - 1)];
-      return '<div class="checkpoint" data-reveal>' +
-        '<p class="eyebrow">A little pause</p>' +
-        '<h4 class="checkpoint__title">' + c.title + "</h4>" +
-        '<p class="checkpoint__text">' + c.text + "</p>" +
-        '<form class="guess-form" data-context="inline" autocomplete="off">' +
-          '<input type="text" name="guess" placeholder="Hmm, is it…" aria-label="Your guess" spellcheck="false">' +
-          '<button type="submit" class="btn btn--rose">Guess</button>' +
-        "</form>" +
-        '<p class="guess-feedback" aria-live="polite"></p>' +
-      "</div>";
-    }
-    return "";
   }
-
-  var chaptersEl = $(".chapters");
-  chaptersEl.innerHTML = S.ages.map(function (a, idx) {
-    var moments = a.moments || [];
-    var hasKey = moments.some(function (m) { return m.type === "key"; });
-    var collectible = moments.filter(function (m) { return m.type === "collectible"; })[0];
-    var photos = photoList(a).map(function (src, i) {
-      return '<figure class="frame" style="--r:' + ROT[(i + idx) % ROT.length] + "deg;--d:" + (i * 140) + 'ms" data-reveal data-parallax="' + (i % 2 ? 0.05 : -0.04) + '">' +
-        '<img src="' + src + '" alt="' + S.name + " at " + a.age + '" loading="lazy" data-ph="Age ' + a.age + " · " + src + '">' +
-        (hasKey && i === 0 && !state.key ? '<button class="hidden-key" type="button" aria-label="A tiny golden key">' + icon("key") + "</button>" : "") +
-      "</figure>";
-    }).join("");
-    var item = collectible && state.items.indexOf(collectible.item) === -1
-      ? '<button class="collectible" type="button" data-item="' + collectible.item + '" aria-label="Something sparkly. Pick it up">' +
-          '<span class="collectible__ring"></span>' + icon(collectible.item) + "</button>"
-      : "";
-    var rest = moments.filter(function (m) { return m.type !== "collectible" && m.type !== "key"; }).map(function (m) { return momentHTML(m, a); }).join("");
-
-    return '<article class="chapter chapter--' + (a.layout || "single") + " chapter--" + (idx % 2 ? "odd" : "even") + '" id="age-' + a.age + '" data-age="' + a.age + '">' +
-      '<header class="chapter__head" data-reveal>' +
-        '<p class="chapter__age">Age ' + a.age + "</p>" +
-        '<h3 class="chapter__title">' + a.title + "</h3>" +
-        '<p class="chapter__text">' + a.text + "</p>" +
-      "</header>" +
-      '<div class="chapter__photos">' + photos + item + "</div>" +
-      (rest ? '<div class="chapter__moments">' + rest + "</div>" : "") +
-    "</article>";
-  }).join("");
-
-  $('[data-slot="first-letter"]').innerHTML = envelopeHTML(S.firstLetter, { big: true });
-
-  $$("[data-gift]").forEach(function (el) {
-    var g = S.gifts[el.getAttribute("data-gift")];
-    el.innerHTML =
-      '<figure class="gift-card__img"><img src="' + g.image + '" alt="' + g.title + '" data-ph="' + g.title + " · " + g.image + '"></figure>' +
-      '<div class="gift-card__body"><p class="eyebrow">' + g.eyebrow + "</p>" +
-      '<h3 class="gift-card__title">' + g.title + "</h3>" +
-      '<p class="gift-card__text">' + g.text + "</p></div>";
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-go]");
+    if (b) { sfx("tap"); show(b.getAttribute("data-go")); }
   });
 
-  var cl = S.closingLetter;
-  $(".closing__letter").innerHTML =
-    '<p class="eyebrow">' + cl.eyebrow + "</p>" +
-    '<p class="letter__greeting script">' + cl.greeting + "</p>" +
-    cl.paragraphs.map(function (p) { return "<p>" + p + "</p>"; }).join("") +
-    '<p class="letter__signoff">' + cl.signoff + "</p>" +
-    '<p class="letter__signature script">' + S.from + "</p>";
-
-  // Images that failed before the error listener was attached (the hero)
-  $$("img").forEach(function (img) { if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) toPlaceholder(img); });
-
   /* ============================================================
-     The gate: countdown, then the secret word
+     Gate: countdown + secret code
      ============================================================ */
-  var gate = $(".gate");
-  var gateForm = $(".gate__form");
-  var gateInput = $("#code");
-  var gateMsg = $(".gate__msg");
+  var gateForm = $(".gate__form"), gateInput = $("#code"), gateMsg = $(".gate__msg");
   function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
   var codes = S.codes.map(norm);
-
   var target = Date.parse(S.countdown.unlockAt);
-  var waiting = S.countdown.enabled && Date.now() < target;
-  if (waiting) {
-    var cd = $(".countdown");
-    cd.hidden = false;
+  var cdTimer = null;
+  function tick() {
+    var diff = Math.max(0, target - Date.now()), s = Math.floor(diff / 1000);
+    $('[data-cd="d"]').textContent = pad(Math.floor(s / 86400));
+    $('[data-cd="h"]').textContent = pad(Math.floor(s / 3600) % 24);
+    $('[data-cd="m"]').textContent = pad(Math.floor(s / 60) % 60);
+    $('[data-cd="s"]').textContent = pad(s % 60);
+    if (diff <= 0) {
+      clearInterval(cdTimer);
+      $(".countdown__label").textContent = "It's time. Happy birthday!";
+      gateInput.disabled = false; $("button", gateForm).disabled = false;
+      gateMsg.textContent = ""; gateInput.focus();
+    }
+  }
+  if (S.countdown.enabled && Date.now() < target) {
+    $(".countdown").hidden = false;
     gateInput.disabled = true;
-    gateForm.querySelector("button").disabled = true;
-    gateForm.classList.add("is-waiting");
-    gateMsg.textContent = "The secret word works from midnight.";
-    var tick = function () {
-      var diff = Math.max(0, target - Date.now());
-      var s = Math.floor(diff / 1000);
-      $('[data-cd="d"]').textContent = pad(Math.floor(s / 86400));
-      $('[data-cd="h"]').textContent = pad(Math.floor(s / 3600) % 24);
-      $('[data-cd="m"]').textContent = pad(Math.floor(s / 60) % 60);
-      $('[data-cd="s"]').textContent = pad(s % 60);
-      if (diff <= 0) {
-        clearInterval(timer);
-        cd.classList.add("is-done");
-        $(".countdown__label").textContent = "It's time. Happy birthday.";
-        gateInput.disabled = false;
-        gateForm.querySelector("button").disabled = false;
-        gateForm.classList.remove("is-waiting");
-        gateMsg.textContent = "";
-        gateInput.focus();
-      }
-    };
-    var timer = setInterval(tick, 1000);
+    $("button", gateForm).disabled = true;
+    gateMsg.textContent = "Patience, player. The code works from midnight.";
+    cdTimer = setInterval(tick, 1000);
     tick();
   }
-
   gateForm.addEventListener("submit", function (e) {
     e.preventDefault();
     if (gateInput.disabled) return;
-    if (codes.indexOf(norm(gateInput.value)) !== -1) {
-      openSite(true);
-    } else {
-      gateForm.classList.remove("is-wrong");
-      void gateForm.offsetWidth;
-      gateForm.classList.add("is-wrong");
-      gateMsg.textContent = gateInput.value.trim() ? "Not quite. Try again." : "You'll need the secret word.";
-    }
+    if (codes.indexOf(norm(gateInput.value)) !== -1) { enter(true); return; }
+    gateForm.classList.remove("is-wrong"); void gateForm.offsetWidth; gateForm.classList.add("is-wrong");
+    gateMsg.textContent = gateInput.value.trim() ? "Wrong code. Try again." : "You'll need the code.";
+    sfx("wrong");
   });
 
-  var opened = false;
-  function openSite(withSong) {
-    if (opened) return;
-    opened = true;
-    if (withSong) BirthdaySong.unlock(); // must happen inside the tap
-    gate.classList.add("is-leaving");
-    document.body.classList.remove("is-gated");
-    window.scrollTo(0, 0);
-    $(".sound-toggle").classList.add("is-visible");
-    setTimeout(function () { gate.hidden = true; }, 1600);
-    setTimeout(function () {
-      $(".hero").classList.add("is-live");
-      Petals.burst(reduceMotion ? 0 : 80);
-    }, 350);
-    if (withSong) setTimeout(playSong, 700);
-    refreshTray();
+  function enter(withSong) {
+    if (withSong) BirthdaySong.unlock();
+    if (state.character) {
+      show("game");
+      setTimeout(function () { toast("Welcome back, " + character().name.replace(/^The /, "") + "!"); }, 600);
+    } else {
+      show("intro");
+      Confetti.burst(reduceMotion ? 0 : 140);
+    }
+    if (withSong) setTimeout(playSong, 500);
   }
 
   /* ============================================================
-     Happy Birthday + lyrics
+     Happy Birthday, with lyrics on the intro screen
      ============================================================ */
-  var soundBtn = $(".sound-toggle");
-  var soundLabel = $(".sound-toggle__label");
-  var lyric = $(".hero__lyric");
-  var LYRICS = ["Happy birthday to you", "Happy birthday to you", "Happy birthday, dear " + S.name, "Happy birthday to you"];
-
-  function updateSound() {
-    var on = BirthdaySong.isPlaying();
-    soundBtn.classList.toggle("is-playing", on);
-    soundLabel.textContent = on ? "Playing" : "Play the song";
-    soundBtn.setAttribute("aria-label", on ? "Stop the song" : "Play Happy Birthday");
-  }
+  var soundBtn = $(".hud__sound"), lyric = $(".intro__lyric");
+  var LYRICS = ["Happy birthday to you ♪", "Happy birthday to you ♪", "Happy birthday, dear " + S.name + " ♪", "Happy birthday to you ♪"];
+  function updateSound() { soundBtn.classList.toggle("is-playing", BirthdaySong.isPlaying()); }
   function playSong() {
     BirthdaySong.play({
-      onLine: function (i) {
-        lyric.classList.remove("is-on");
-        void lyric.offsetWidth;
-        lyric.textContent = LYRICS[i];
-        lyric.classList.add("is-on");
-      },
+      onLine: function (i) { lyric.classList.remove("is-on"); void lyric.offsetWidth; lyric.textContent = LYRICS[i]; lyric.classList.add("is-on"); },
       onEnd: function () { lyric.classList.remove("is-on"); updateSound(); }
     });
     updateSound();
@@ -299,285 +143,376 @@
     if (BirthdaySong.isPlaying()) BirthdaySong.stop(); else playSong();
     updateSound();
   });
-  $(".closing__replay").addEventListener("click", function () {
-    BirthdaySong.unlock(); playSong(); Petals.burst(50);
-  });
 
   /* ============================================================
-     Scrollytelling: reveals, the age tracker, gentle parallax
+     Character select
      ============================================================ */
-  var revealObs = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) { en.target.classList.add("is-in"); revealObs.unobserve(en.target); }
-    });
-  }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
-  $$("[data-reveal]").forEach(function (el) { revealObs.observe(el); });
-
-  var trackerNum = $(".tracker__num span");
-  var tracker = $(".tracker");
-  var currentAge = null;
-  function setAge(age) {
-    if (age === currentAge) return;
-    currentAge = age;
-    trackerNum.classList.remove("is-flip");
-    void trackerNum.offsetWidth;
-    trackerNum.textContent = age;
-    trackerNum.classList.add("is-flip");
-  }
-  var ageObs = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) setAge(Number(en.target.getAttribute("data-age")));
-    });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  $$(".chapter").forEach(function (c) { ageObs.observe(c); });
-
-  var journey = $(".journey__body");
-  var fill = $(".tracker__fill");
-  var parallaxEls = $$("[data-parallax]");
-  var ticking = false;
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () {
-      ticking = false;
-      var vh = window.innerHeight;
-      var r = journey.getBoundingClientRect();
-      var p = Math.min(1, Math.max(0, (vh * 0.5 - r.top) / r.height));
-      fill.style.transform = "scaleY(" + p + ")";
-      fill.style.setProperty("--p", p);
-      tracker.classList.toggle("is-active", r.top < vh * 0.5 && r.bottom > vh * 0.5);
-      if (reduceMotion) return;
-      parallaxEls.forEach(function (el) {
-        var b = el.getBoundingClientRect();
-        if (b.bottom < -100 || b.top > vh + 100) return;
-        var off = (b.top + b.height / 2 - vh / 2) * Number(el.getAttribute("data-parallax"));
-        el.style.translate = "0 " + off.toFixed(1) + "px";
-      });
-    });
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
-  onScroll();
-
-  /* ============================================================
-     Envelopes
-     ============================================================ */
-  document.addEventListener("click", function (e) {
-    var env = e.target.closest(".env");
-    if (!env) return;
-    var wrap = env.closest(".env-moment");
-    if (wrap.classList.contains("is-open")) return;
-    wrap.classList.add("is-opening");
-    env.setAttribute("aria-expanded", "true");
-    setTimeout(function () {
-      wrap.classList.add("is-open");
-      Petals.burst(18, { from: env });
-    }, reduceMotion ? 0 : 1100);
-  });
-
-  /* ============================================================
-     Home videos
-     ============================================================ */
-  var videoModal = $("#video-modal");
-  var video = $("video", videoModal);
-  var videoMissing = $(".modal__video-missing", videoModal);
-  document.addEventListener("click", function (e) {
-    var f = e.target.closest(".film");
-    if (!f) return;
-    if (BirthdaySong.isPlaying()) { BirthdaySong.stop(); updateSound(); }
-    var src = f.getAttribute("data-src");
-    videoMissing.hidden = true;
-    video.hidden = false;
-    video.src = src;
-    showModal(videoModal);
-    var p = video.play();
-    if (p && p.catch) p.catch(function () {});
-  });
-  video.addEventListener("error", function () {
-    video.hidden = true;
-    videoMissing.hidden = false;
-    videoMissing.innerHTML = "This video is still on its way.<small>" + video.getAttribute("src") + "</small>";
-  });
-  videoModal.addEventListener("close", function () { video.pause(); video.removeAttribute("src"); video.load(); });
-
-  function showModal(d) {
-    if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
-  }
-  // Click on the backdrop closes a dialog
-  $$("dialog").forEach(function (d) {
-    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
-  });
-
-  /* ============================================================
-     Toasts
-     ============================================================ */
-  var toastEl = $(".toast");
-  var toastQ = [], toastBusy = false, toastTimer;
-  function toast(o) {
-    toastQ.push(o);
-    if (!toastBusy) nextToast();
-    else { clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 1400); }
-  }
-  function nextToast() {
-    var o = toastQ.shift();
-    if (!o) { toastBusy = false; return; }
-    toastBusy = true;
-    $(".toast__icon", toastEl).innerHTML = o.icon ? icon(o.icon) : "";
-    $(".toast__title", toastEl).textContent = o.title || "";
-    $(".toast__text", toastEl).textContent = o.text || "";
-    var act = $(".toast__action", toastEl);
-    act.hidden = !o.action;
-    act.textContent = o.action ? o.action.label : "";
-    act.onclick = o.action ? function () { hideToast(); o.action.run(); } : null;
-    toastEl.classList.toggle("toast--gold", !!o.gold);
-    toastEl.classList.add("is-on");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, o.ms || 5200);
-  }
-  function hideToast() {
-    clearTimeout(toastTimer);
-    toastEl.classList.remove("is-on");
-    setTimeout(nextToast, 450);
-  }
-  toastEl.addEventListener("mouseenter", function () { clearTimeout(toastTimer); });
-  toastEl.addEventListener("mouseleave", function () { if (toastEl.classList.contains("is-on")) toastTimer = setTimeout(hideToast, 2500); });
-
-  /* ============================================================
-     The collection tray
-     ============================================================ */
-  var tray = $(".tray");
-  var trayBar = $(".tray__bar");
-  var trayPanel = $("#tray-panel");
-  var slotsEl = $(".tray__slots");
-  slotsEl.innerHTML = ITEM_ORDER.map(function (id) {
-    return '<span class="slot" data-slot="' + id + '">' + icon(id) + "</span>";
+  var charsEl = $(".chars"), goBtn = $(".select__go"), picked = null;
+  charsEl.innerHTML = S.characters.map(function (c) {
+    return '<button class="char" type="button" role="radio" aria-checked="false" data-id="' + c.id + '">' +
+      '<span class="avatar avatar--lg">' + A.avatarInner(c) + "</span>" +
+      '<span class="char__name">' + c.name + "</span>" +
+      '<span class="char__tag">' + c.tagline + "</span>" +
+      '<span class="char__perk">' + icon("star") + "<span>" + c.perk + "</span></span>" +
+      "</button>";
   }).join("");
-
-  function gameRevealed() { return state.items.length >= 3 || state.guessed; }
-
-  function refreshTray() {
-    var n = state.items.length;
-    tray.hidden = !(n || state.key) || !opened;
-    $$(".slot", slotsEl).forEach(function (s) {
-      s.classList.toggle("is-filled", state.items.indexOf(s.getAttribute("data-slot")) !== -1);
+  $$(".char", charsEl).forEach(function (b) {
+    b.addEventListener("click", function () {
+      picked = b.getAttribute("data-id");
+      $$(".char", charsEl).forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-checked", String(x === b)); });
+      var c = S.characters.filter(function (x) { return x.id === picked; })[0];
+      goBtn.disabled = false;
+      goBtn.textContent = "Play as " + c.name.replace(/^The /, "");
+      sfx("good");
     });
-    $(".tray__key").hidden = !state.key;
-    $(".tray__key").innerHTML = icon("key");
-    $(".tray__count").textContent = n + " / " + TOTAL;
-    $(".tray__intro").textContent = state.guessed
-      ? "You worked it out. These were all clues to your big present."
-      : n >= TOTAL ? "You've found every one. You know what it is… don't you?"
-      : gameRevealed() ? "These aren't random. Every one is a clue to your big present."
-      : "Some curious little things you've picked up along the way.";
-    $(".tray__list").innerHTML = ITEM_ORDER.map(function (id, i) {
-      var have = state.items.indexOf(id) !== -1, it = S.items[id];
-      if (!have) return '<li class="tray__item is-missing"><span class="tray__ico">?</span><span><strong>Still hiding</strong><em>Somewhere in your story…</em></span></li>';
-      return '<li class="tray__item"><span class="tray__ico">' + icon(id) + "</span><span><strong>" + it.name + "</strong>" +
-        (gameRevealed() ? "<em>" + it.clue + "</em>" : "<em>A strange little thing.</em>") + "</span></li>";
-    }).join("") + (state.key ? '<li class="tray__item tray__item--key"><span class="tray__ico">' + icon("key") + '</span><span><strong>A little golden key</strong><em>' + (state.chest ? "It opened your first present." : "It must open something…") + "</em></span></li>" : "");
-    var gb = $(".tray__guess");
-    gb.hidden = !gameRevealed();
-    gb.textContent = state.guessed ? "Go to your big present" : "Make a guess";
-    $(".finale__progress").textContent = "You've found " + n + " of " + TOTAL + " clues." + (n < TOTAL ? " Some are still hiding further up." : "");
-  }
-
-  function setTray(open) {
-    trayPanel.hidden = !open;
-    trayBar.setAttribute("aria-expanded", String(open));
-    tray.classList.toggle("is-open", open);
-  }
-  trayBar.addEventListener("click", function () { setTray(trayPanel.hidden); });
-  document.addEventListener("click", function (e) {
-    if (!trayPanel.hidden && !e.target.closest(".tray") && !e.target.closest("[data-open-tray]") && !e.target.closest(".toast")) setTray(false);
   });
-  $$("[data-open-tray]").forEach(function (b) { b.addEventListener("click", function () { tray.hidden = false; setTray(true); }); });
-  $(".tray__guess").addEventListener("click", function () {
-    setTray(false);
-    if (state.guessed) return goTo("finale");
-    openGuess();
+  goBtn.addEventListener("click", function () {
+    if (!picked) return;
+    state.character = picked; save();
+    sfx("win");
+    show("game");
+    setTimeout(function () { bubble(TIPS[currentNode().type]); }, 700);
   });
 
-  // Fly a picked-up thing from where it was into its slot in the tray
-  function fly(fromEl, toEl, html, cb) {
-    var a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
-    if (reduceMotion || !a.width || !b.width) { cb(); return; }
-    var f = document.createElement("div");
-    f.className = "flyer";
-    f.innerHTML = html;
-    f.style.cssText = "left:" + a.left + "px;top:" + a.top + "px;width:" + a.width + "px;height:" + a.height + "px";
-    document.body.appendChild(f);
-    var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-    var s = b.width / a.width;
-    var anim = f.animate([
-      { transform: "translate(0,0) scale(1)", opacity: 1 },
-      { transform: "translate(" + dx * 0.35 + "px," + (dy * 0.35 - 90) + "px) scale(1.5)", opacity: 1, offset: 0.35 },
-      { transform: "translate(" + dx + "px," + dy + "px) scale(" + s + ")", opacity: 0.9 }
-    ], { duration: 1000, easing: "cubic-bezier(.5,0,.3,1)" });
-    anim.onfinish = function () { f.remove(); cb(); };
+  /* ============================================================
+     The map
+     ============================================================ */
+  var mapEl = $("#map"), nodesEl = $(".map__nodes"), pathEl = $(".map__path");
+  var token = $(".token");
+  var XS = [50, 74, 56, 26, 46];
+  var TYPE_ICON = { memory: "photo", video: "play", letter: "letter", paint: "brush", quiz: "quiz", scramble: "letters", snakes: "ladder", simon: "pattern", match: "cards", catch: "bills", final: "plane" };
+  var GIFT_ICON = { shoes: "shoe", dress: "dress", trip: "plane" };
+  var coords = {};
+
+  function renderMap() {
+    var html = "", y = 30;
+    S.levels.forEach(function (lv, li) {
+      var first = NODES.filter(function (n) { return n.level === li; })[0];
+      var locked = !isOpen(first);
+      var won = state.gifts.indexOf(lv.gift) !== -1;
+      html += '<div class="level-banner' + (locked ? " is-locked" : "") + (won ? " is-won" : "") + '" style="top:' + y + 'px">' +
+        '<span class="level-banner__num">' + (locked ? icon("lock") : "") + "Level " + (li + 1) + "</span>" +
+        '<span class="level-banner__title">' + lv.title + "</span>" +
+        '<span class="level-banner__sub">' + lv.subtitle + " · Prize: " + (won ? S.gifts[lv.gift].name : "???") + "</span>" +
+      "</div>";
+      y += 190;
+      NODES.filter(function (n) { return n.level === li; }).forEach(function (n, k) {
+        var x = n.boss ? 50 : XS[k % XS.length];
+        coords[n.id] = { x: x, y: y + 40 };
+        var cur = n === currentNode() && !isDone(n);
+        var cls = "node node--" + n.type + (n.boss ? " is-boss" : "") + (isDone(n) ? " is-done" : isOpen(n) ? " is-open" : " is-locked") + (cur ? " is-current" : "");
+        var ico = isDone(n) ? icon("check") : !isOpen(n) ? icon("lock") : n.boss && n.gift ? icon(GIFT_ICON[n.gift] || "gift") : icon(TYPE_ICON[n.type] || "star");
+        html += '<button class="' + cls + '" type="button" data-node="' + n.index + '" style="left:' + x + "%;top:" + y + 'px" aria-label="' + esc(n.title) + (isOpen(n) ? "" : " (locked)") + '">' +
+          '<span class="node__orb">' + ico + "</span>" +
+          '<span class="node__label">' + (n.boss ? "<em>Boss level</em>" : "") + n.title.replace(/^Boss: /, "") + "</span>" +
+        "</button>";
+        y += n.boss ? 170 : 140;
+      });
+      y += 30;
+    });
+    nodesEl.innerHTML = html;
+    mapEl.style.height = (y + 80) + "px";
+    drawPath();
   }
 
-  function pop(el) { el.classList.remove("is-pop"); void el.offsetWidth; el.classList.add("is-pop"); }
+  function drawPath() {
+    var w = nodesEl.clientWidth || 360;
+    var pts = NODES.map(function (n) { return { x: coords[n.id].x / 100 * w, y: coords[n.id].y, done: isDone(n) }; });
+    var d = "M" + pts[0].x + " " + pts[0].y, dDone = "";
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2;
+      var seg = " C" + a.x + " " + my + " " + b.x + " " + my + " " + b.x + " " + b.y;
+      d += seg;
+      if (a.done) dDone += (dDone ? "" : "M" + a.x + " " + a.y) + seg;
+    }
+    pathEl.setAttribute("viewBox", "0 0 " + w + " " + mapEl.offsetHeight);
+    pathEl.style.width = w + "px";
+    pathEl.style.height = mapEl.offsetHeight + "px";
+    pathEl.innerHTML = '<path class="map__road" d="' + d + '"/><path class="map__dash" d="' + d + '"/>' + (dDone ? '<path class="map__done" d="' + dDone + '"/>' : "");
+  }
+  window.addEventListener("resize", function () { if ($("#game").classList.contains("is-active")) { drawPath(); placeToken(false); } });
 
-  document.addEventListener("click", function (e) {
-    var c = e.target.closest(".collectible");
-    if (!c || c.classList.contains("is-taken")) return;
-    var id = c.getAttribute("data-item");
-    if (state.items.indexOf(id) === -1) state.items.push(id);
+  nodesEl.addEventListener("click", function (e) {
+    var b = e.target.closest(".node");
+    if (!b) return;
+    var n = NODES[Number(b.getAttribute("data-node"))];
+    if (!isOpen(n)) {
+      b.classList.remove("is-shake"); void b.offsetWidth; b.classList.add("is-shake");
+      sfx("wrong");
+      bubble("That one's locked. Finish the glowing one first!");
+      return;
+    }
+    sfx("tap");
+    openStage(n);
+  });
+
+  function placeToken(animate) {
+    var n = currentNode(), c = coords[n.id];
+    if (!c) return;
+    var w = nodesEl.clientWidth;
+    token.classList.toggle("no-anim", !animate);
+    token.style.left = (c.x / 100 * w + nodesEl.offsetLeft) + "px";
+    token.style.top = (c.y - (n.boss ? 86 : 74)) + "px";
+    $(".token__avatar").innerHTML = A.avatarInner(character());
+    var dog = $(".token__dog");
+    dog.hidden = !state.dogName;
+    dog.innerHTML = A.DOG;
+    token.classList.toggle("is-left", c.x > 60);
+  }
+  function scrollToToken(smooth) {
+    var r = token.getBoundingClientRect();
+    window.scrollTo({ top: window.scrollY + r.top - window.innerHeight * 0.4, behavior: smooth && !reduceMotion ? "smooth" : "auto" });
+  }
+
+  var TIPS = {
+    memory: "A memory! Tap it to take a look.",
+    video: "Ooh, a video. Press play!",
+    letter: "There's a letter here for you.",
+    paint: "Tap the glowing circle to start your adventure.",
+    quiz: "Pop quiz time. I believe in you!",
+    scramble: "Words! Be quick, the clock's ticking.",
+    snakes: "Snakes & ladders? I'm totally going to win.",
+    simon: "Watch closely, then copy me.",
+    match: "Boss level! Beat the clock to win your first prize.",
+    catch: "Boss level! Catch the good stuff, dodge the bills.",
+    final: "Last one. Where do you think we're going?"
+  };
+  var bubbleTimer;
+  function bubble(text) {
+    var b = $(".token__bubble");
+    if (!text) { b.classList.remove("is-on"); return; }
+    b.innerHTML = (state.dogName ? "<b>" + esc(dogName()) + ":</b> " : "") + text;
+    b.classList.add("is-on");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () { b.classList.remove("is-on"); }, 7000);
+  }
+
+  /* ============================================================
+     HUD
+     ============================================================ */
+  function refreshHud() {
+    var c = character();
+    $(".hud__avatar").innerHTML = A.avatarInner(c);
+    $(".hud__name").textContent = c.name.replace(/^The /, "");
+    var n = currentNode();
+    var allDone = state.done.length === NODES.length;
+    $(".hud__level").textContent = allDone ? "All levels complete" : "Level " + (n.level + 1) + " · " + S.levels[n.level].title;
+    $$(".hud__gift").forEach(function (g) {
+      var id = g.getAttribute("data-gift"), have = state.gifts.indexOf(id) !== -1;
+      g.classList.toggle("is-won", have);
+      g.innerHTML = have ? icon(GIFT_ICON[id]) : icon("lock");
+    });
+    $(".hud__bag-count").textContent = state.clues.length;
+  }
+
+  /* ============================================================
+     A level, opened
+     ============================================================ */
+  var stage = $("#stage"), stageBody = $(".stage__body"), stageTimer = $(".stage__timer");
+  var cleanup = null, activeTimer = null;
+
+  function makeTimer(sec, onEnd) {
+    stopTimer();
+    var left = sec, el = $("span", stageTimer);
+    stageTimer.hidden = false;
+    el.textContent = left;
+    stageTimer.classList.remove("is-low");
+    var iv = setInterval(function () {
+      left--;
+      el.textContent = Math.max(0, left);
+      stageTimer.classList.toggle("is-low", left <= 10);
+      if (left <= 5 && left > 0) sfx("tap");
+      if (left <= 0) { clearInterval(iv); activeTimer = null; onEnd(); }
+    }, 1000);
+    activeTimer = { stop: function () { clearInterval(iv); stageTimer.classList.remove("is-low"); } };
+    return activeTimer;
+  }
+  function stopTimer() { if (activeTimer) { activeTimer.stop(); activeTimer = null; } }
+
+  function openStage(n) {
+    $(".stage__title").textContent = n.title;
+    stage.hidden = false;
+    document.body.classList.add("is-staged");
+    requestAnimationFrame(function () { stage.classList.add("is-on"); });
+    bubble("");
+    mount(n);
+  }
+  function mount(n) {
+    teardown();
+    stageBody.innerHTML = "";
+    stageBody.scrollTop = 0;
+    var box = document.createElement("div");
+    box.className = "stage__inner";
+    stageBody.appendChild(box);
+    var api = {
+      node: n, character: character(), dogName: dogName(), clueCount: state.clues.length,
+      sfx: sfx, judge: judge, openBag: openBag,
+      timer: makeTimer,
+      win: function () { stopTimer(); complete(n); },
+      lose: function (msg) { stopTimer(); showLose(n, msg); }
+    };
+    var fn = window.Games[n.type];
+    cleanup = fn ? fn(box, api) : null;
+  }
+  function teardown() {
+    stopTimer();
+    stageTimer.hidden = true;
+    if (typeof cleanup === "function") cleanup();
+    cleanup = null;
+  }
+  function closeStage() {
+    teardown();
+    stage.classList.remove("is-on");
+    document.body.classList.remove("is-staged");
+    setTimeout(function () { stage.hidden = true; stageBody.innerHTML = ""; }, 350);
+  }
+  $(".stage__back").addEventListener("click", function () { sfx("tap"); closeStage(); });
+
+  function showLose(n, msg) {
+    if (typeof cleanup === "function") cleanup();
+    cleanup = null;
+    stageTimer.hidden = true;
+    sfx("wrong");
+    stageBody.innerHTML =
+      '<div class="stage__inner"><div class="lose card">' +
+        '<p class="kicker">Not this time</p>' +
+        '<h3 class="lose__title">' + esc(msg || "Try again?") + "</h3>" +
+        '<p class="sub">Nobody said adulthood would be easy. Your prize is still waiting.</p>' +
+        '<div class="lose__btns"><button class="btn btn--lg" type="button" data-retry>Try again</button>' +
+        '<button class="btn btn--ghost" type="button" data-leave>Back to the map</button></div>' +
+      "</div></div>";
+    $("[data-retry]", stageBody).addEventListener("click", function () { sfx("tap"); mount(n); });
+    $("[data-leave]", stageBody).addEventListener("click", function () { closeStage(); });
+  }
+
+  /* ============================================================
+     Finishing a node: the dog, clues, prizes
+     ============================================================ */
+  var rewardEl = $("#reward");
+  function reward(o) {
+    return new Promise(function (resolve) {
+      var art = $(".modal__art", rewardEl);
+      art.innerHTML = o.art || "";
+      art.className = "modal__art" + (o.artClass ? " " + o.artClass : "");
+      $(".modal__kicker", rewardEl).textContent = o.kicker || "";
+      $(".modal__title", rewardEl).textContent = o.title || "";
+      $(".modal__text", rewardEl).innerHTML = o.text || "";
+      $(".modal__extra", rewardEl).innerHTML = o.extra || "";
+      var btn = $(".modal__btn", rewardEl);
+      btn.textContent = o.button || "Continue";
+      function done(e) {
+        if (e) e.preventDefault();
+        btn.removeEventListener("click", done);
+        rewardEl.removeEventListener("cancel", done);
+        if (o.onDone) o.onDone(rewardEl);
+        rewardEl.close();
+        sfx("tap");
+        resolve();
+      }
+      btn.addEventListener("click", done);
+      rewardEl.addEventListener("cancel", done);
+      var nameInput = null;
+      rewardEl.showModal();
+      if (o.focus) setTimeout(function () {
+        nameInput = $(o.focus, rewardEl);
+        if (nameInput) {
+          nameInput.focus();
+          nameInput.addEventListener("keydown", function (e) { if (e.key === "Enter") done(e); });
+        }
+      }, 80);
+    });
+  }
+
+  function giftArt(id) {
+    var g = S.gifts[id];
+    return '<figure class="gift-art">' + icon(GIFT_ICON[id], "gift-art__ico") + '<img src="' + g.image + '" alt="' + esc(g.name) + '" data-hide-on-error></figure>';
+  }
+
+  function complete(n) {
+    if (!isDone(n)) state.done.push(n.id);
+    var steps = Promise.resolve();
+    sfx("win");
+    Confetti.burst(reduceMotion ? 0 : (n.boss ? 160 : 60));
+
+    if (n.type === "paint" && !state.dogName) {
+      steps = steps.then(function () {
+        return reward({
+          art: A.DOG, artClass: "modal__art--dog",
+          kicker: "You won your first present",
+          title: "It's a dog!",
+          text: "You've asked for one every birthday for as long as I can remember. So here it is: your very own (virtual) puppy. It'll come with you for the rest of the adventure.",
+          extra: '<label class="name-label" for="dog-name">What will you call your dog?</label><input id="dog-name" class="name-input" type="text" maxlength="18" placeholder="' + esc(S.dog.defaultName) + '" autocomplete="off">',
+          button: "Adopt",
+          focus: "#dog-name",
+          onDone: function (m) {
+            var v = $("#dog-name", m).value.trim();
+            state.dogName = v || S.dog.defaultName;
+            save();
+          }
+        });
+      });
+    }
+    if (n.clue && state.clues.indexOf(n.clue) === -1) {
+      state.clues.push(n.clue);
+      steps = steps.then(function () {
+        var c = S.clues[n.clue], count = state.clues.indexOf(n.clue) + 1;
+        return reward({
+          art: icon(n.clue), artClass: "modal__art--clue",
+          kicker: "Clue " + count + " of " + CLUE_IDS.length,
+          title: c.name,
+          text: c.clue + (count === 1 ? "<br><br><b>Clues point to your biggest present.</b> Collect them, and you might just work out what it is. They're all in your backpack." : ""),
+          button: "Into the backpack"
+        });
+      });
+    }
+    if (n.gift && n.gift !== "trip" && state.gifts.indexOf(n.gift) === -1) {
+      state.gifts.push(n.gift);
+      steps = steps.then(function () {
+        var g = S.gifts[n.gift];
+        return reward({
+          art: giftArt(n.gift), artClass: "modal__art--gift",
+          kicker: g.level + " unlocked",
+          title: g.title,
+          text: "<b>" + g.name + ".</b> " + g.text,
+          button: "Claim it"
+        });
+      }).then(function () {
+        var more = n.level + 1 < S.levels.length;
+        return reward({
+          art: icon("star"), artClass: "modal__art--clue",
+          kicker: "Level " + (n.level + 1) + " complete",
+          title: more ? "Level " + (n.level + 2) + " unlocked" : "All done!",
+          text: more ? "<b>" + S.levels[n.level + 1].title + "</b> is open. The prizes only get bigger from here." : "",
+          button: "Let's go"
+        });
+      });
+    }
     save();
-    c.classList.add("is-taken");
-    tray.hidden = false;
-    var slot = $('[data-slot="' + id + '"]', slotsEl);
-    Petals.burst(10, { from: c, gold: true });
-    fly($("svg", c), slot, icon(id), function () {
-      refreshTray();
-      pop(slot);
-      announceItem(id);
-    });
-    setTimeout(function () { c.remove(); }, 400);
-  });
 
-  function announceItem(id) {
-    var n = state.items.length, it = S.items[id];
-    if (n === 1) toast({ icon: id, title: "Oh? What's this?", text: it.name + ". Keep hold of it for now." });
-    else if (n === 2) toast({ icon: id, title: "Another one.", text: it.name + ". Funny, that." });
-    else if (n === 3 && !state.guessed) toast({ icon: id, title: "These aren't random.", ms: 9000,
-      text: "Every little thing you find is a clue to your big present. Collect them all, and see if you can guess it.",
-      action: { label: "Read the clues", run: function () { setTray(true); } } });
-    else if (n === TOTAL && !state.guessed) toast({ icon: id, title: "That's all " + TOTAL + ".", ms: 9000,
-      text: it.clue + " You know what it is… don't you?",
-      action: { label: "Make a guess", run: openGuess } });
-    else toast({ icon: id, title: "Clue " + n + " of " + TOTAL, text: it.clue, ms: 7500 });
+    steps.then(function () {
+      if (n.gift === "trip") {
+        if (state.gifts.indexOf("trip") === -1) state.gifts.push("trip");
+        save();
+        closeStage();
+        refreshHud();
+        openTrip(true);
+        return;
+      }
+      closeStage();
+      refreshHud();
+      renderMap();
+      placeToken(true);
+      setTimeout(function () { scrollToToken(true); }, 250);
+      var next = currentNode();
+      setTimeout(function () { if (!isDone(next)) bubble(TIPS[next.type]); }, 1000);
+    });
   }
-
-  /* ---------- The hidden key ---------- */
-  document.addEventListener("click", function (e) {
-    var k = e.target.closest(".hidden-key");
-    if (!k) return;
-    state.key = true; save();
-    k.classList.add("is-taken");
-    tray.hidden = false;
-    refreshTray();
-    Petals.burst(14, { from: k, gold: true });
-    fly($("svg", k), $(".tray__key"), icon("key"), function () {
-      pop($(".tray__key"));
-      toast({ icon: "key", gold: true, title: "A little golden key", ms: 8000,
-        text: state.chestTried ? "That's what the chest needed." : "How tiny. I wonder what it opens…",
-        action: state.chestTried ? { label: "Back to the chest", run: function () { goTo("chest"); } } : null });
-    });
-    setTimeout(function () { k.remove(); }, 300);
-  });
 
   /* ============================================================
      Guessing the big present
      ============================================================ */
   function has(g, words) { return words.some(function (w) { return g.indexOf(" " + w + " ") !== -1; }); }
-  var DEFAULT_NOS = [
-    "Not quite. Keep collecting.",
-    "Nope! Take another look at your clues.",
-    "Good guess… but no.",
-    "Hmm, no. Think about the little things you've found.",
-    "Warmer than last time? Honestly, no."
-  ];
+  var NOS = ["Nope. Keep playing, keep collecting.", "Not quite! Read your clues again.", "Good guess… but no.", "Hmm, no. Think about what you've found."];
   function judge(raw) {
     var g = " " + String(raw).toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim() + " ";
     var flat = g.replace(/\s/g, "");
@@ -588,205 +523,156 @@
     if (has(g, ["thailand", "phuket", "bangkok", "bali", "indonesia", "malaysia", "singapore", "cambodia", "laos", "philippines", "sri lanka", "maldives", "myanmar", "krabi"]))
       return { ok: false, msg: "Right part of the world… wrong country." };
     if (has(g, ["japan", "korea", "china", "paris", "france", "europe", "london", "dubai", "america", "usa", "italy", "australia", "switzerland"]))
-      return { ok: false, msg: "Ooh, I like the ambition. But think south-east." };
+      return { ok: false, msg: "Love the ambition. But think south-east." };
     if (has(g, ["trip", "travel", "holiday", "vacation", "flight", "flights", "journey", "beach", "island", "abroad", "getaway", "tour", "cruise", "adventure", "asia"]))
-      return { ok: false, msg: "Warm. Very warm. But where?" };
+      return { ok: false, msg: "Warm. Very warm. But where exactly?" };
     if (has(g, ["phone", "iphone", "laptop", "car", "money", "cash", "bag", "watch", "ring", "necklace", "jewellery", "jewelry", "makeup", "perfume", "shoes", "dress", "puppy", "dog", "cat"]))
       return { ok: false, msg: "Lovely… but no. Think bigger. Think further away." };
     if (has(g, ["idk", "no idea", "dont know", "don t know", "not sure", "help", "hint"]))
-      return { ok: false, msg: "Look at what you've collected. Food, a hat, a lantern… where would you find all of them?" };
+      return { ok: false, msg: "Look at your clues: a hat, a lantern, noodles… where would you find all of them?" };
     state.wrong++; save();
-    if (state.wrong >= 6) return { ok: false, msg: "Here's a big hint: the ticket stub says PQC. Look it up if you have to!" };
-    return { ok: false, msg: DEFAULT_NOS[state.wrong % DEFAULT_NOS.length] };
+    if (state.wrong >= 6) return { ok: false, msg: "Big hint: the ticket stub says PQC. Look it up if you have to!" };
+    return { ok: false, msg: NOS[state.wrong % NOS.length] };
   }
 
-  var guessModal = $("#guess-modal");
-  var winModal = $("#win-modal");
-  function openGuess() {
-    var f = $(".guess-feedback", guessModal);
-    f.textContent = ""; f.className = "guess-feedback";
-    $("input", guessModal).value = "";
-    showModal(guessModal);
-    setTimeout(function () { $("input", guessModal).focus(); }, 60);
+  /* ---------- Backpack ---------- */
+  var bag = $("#bag");
+  function openBag() {
+    var n = state.clues.length;
+    $(".bag__intro", bag).textContent = n
+      ? "You've found " + n + " of " + CLUE_IDS.length + ". Every clue points to your biggest present."
+      : "Empty for now. Play the levels to find clues.";
+    $(".bag__list", bag).innerHTML = CLUE_IDS.map(function (id) {
+      var have = state.clues.indexOf(id) !== -1, c = S.clues[id];
+      return have
+        ? '<li class="bag__item"><span class="bag__ico">' + icon(id) + "</span><span><b>" + c.name + "</b><em>" + c.clue + "</em></span></li>"
+        : '<li class="bag__item is-missing"><span class="bag__ico">?</span><span><b>Not found yet</b><em>Keep playing.</em></span></li>';
+    }).join("");
+    var fb = $(".guess-feedback", bag); fb.textContent = ""; fb.className = "msg guess-feedback";
+    $("input", bag).value = "";
+    $(".bag__guess", bag).hidden = n < 3;
+    bag.showModal();
   }
-
-  document.addEventListener("submit", function (e) {
-    var form = e.target.closest(".guess-form");
-    if (!form) return;
+  $(".hud__bag").addEventListener("click", function () { sfx("tap"); openBag(); });
+  $(".guess-form", bag).addEventListener("submit", function (e) {
     e.preventDefault();
-    var input = $("input", form);
-    var fb = form.nextElementSibling;
-    var r = judge(input.value);
-    fb.className = "guess-feedback";
-    if (!r.ok) {
-      void fb.offsetWidth;
-      fb.textContent = r.msg;
-      fb.classList.add("is-no");
-      form.classList.remove("is-wrong"); void form.offsetWidth; form.classList.add("is-wrong");
+    var r = judge($("input", bag).value), fb = $(".guess-feedback", bag), f = e.target;
+    if (r.ok) {
+      state.knowsAnswer = true; save();
+      fb.className = "msg guess-feedback is-good";
+      fb.textContent = "You got it! But you still have to reach Passport control to claim it. Nothing's free, remember?";
+      sfx("good");
       return;
     }
-    var ctx = form.getAttribute("data-context");
-    state.guessed = true; save();
-    refreshTray();
-    markSolved();
-    if (ctx === "finale") { openFinale(true); return; }
-    if (guessModal.open) guessModal.close();
-    Petals.burst(90);
-    showModal(winModal);
+    fb.className = "msg guess-feedback";
+    fb.textContent = r.msg;
+    f.classList.remove("is-wrong"); void f.offsetWidth; f.classList.add("is-wrong");
+    sfx("wrong");
   });
 
-  function markSolved() {
-    $$(".checkpoint").forEach(function (c) {
-      c.classList.add("is-solved");
-      $(".guess-form", c).hidden = true;
-      var fb = $(".guess-feedback", c);
-      fb.className = "guess-feedback is-yes";
-      fb.textContent = "You got it! It's waiting for you at the very end.";
-    });
-  }
-
-  function goTo(id) {
-    $$("dialog[open]").forEach(function (d) { d.close(); });
-    var el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-  }
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-goto]");
-    if (b) goTo(b.getAttribute("data-goto"));
-  });
-
-  /* ============================================================
-     Gift one: the chest
-     ============================================================ */
-  var chestSec = $("#chest");
-  var chestBtn = $(".chest");
-  var chestMsg = $(".chest__msg");
-  var chestBack = $(".chest__back");
-  var keyAge = (S.ages.filter(function (a) { return (a.moments || []).some(function (m) { return m.type === "key"; }); })[0] || {}).age;
-  chestBack.textContent = "Take me back to when you were " + (keyAge != null ? keyAge : "little");
-
-  chestBtn.addEventListener("click", function () {
-    if (state.chest || chestSec.classList.contains("is-unlocking")) return;
-    if (!state.key) {
-      state.chestTried = true; save();
-      chestBtn.classList.remove("is-shake"); void chestBtn.offsetWidth; chestBtn.classList.add("is-shake");
-      chestMsg.innerHTML = "It's locked.<br>Somewhere back in your childhood, something small and golden is hiding. Around the time you hit double digits, perhaps…";
-      chestBack.hidden = false;
-      return;
-    }
-    openChest(true);
-  });
-  chestBack.addEventListener("click", function () { if (keyAge != null) goTo("age-" + keyAge); });
-
-  function openChest(animate) {
-    state.chest = true; save(); refreshTray();
-    chestBack.hidden = true;
-    if (!animate) { chestSec.classList.add("is-unlocking", "is-open", "is-revealed"); chestMsg.textContent = ""; return; }
-    chestMsg.textContent = "Click.";
-    chestSec.classList.add("is-unlocking");
-    wait(1000).then(function () {
-      chestSec.classList.add("is-open");
-      chestMsg.textContent = "";
-      Petals.burst(40, { from: chestBtn, gold: true });
-      return wait(700);
-    }).then(function () { chestSec.classList.add("is-revealed"); });
-  }
-
-  /* ============================================================
-     Gift two: the wrapped box
-     ============================================================ */
-  var boxSec = $("#box");
-  $(".giftbox").addEventListener("click", function () {
-    if (state.box) return;
-    openBox(true);
-  });
-  function openBox(animate) {
-    state.box = true; save();
-    boxSec.classList.add("is-open");
-    $(".box__msg").textContent = "";
-    if (!animate) { boxSec.classList.add("is-revealed"); return; }
-    wait(1200).then(function () {
-      boxSec.classList.add("is-revealed");
-      Petals.burst(40, { from: $(".giftbox") });
-    });
-  }
-
-  /* ============================================================
-     Gift three: the big reveal
-     ============================================================ */
-  function openFinale(animate) {
-    var T = S.trip, fin = $("#finale");
-    $(".finale__lead").textContent = T.lead;
-    $(".finale__dest").innerHTML = T.destination.split("").map(function (ch, i) {
-      return '<span style="--i:' + i + '">' + ch + "</span>";
+  /* ---------- Prizes ---------- */
+  var prizes = $("#prizes");
+  $(".hud__gifts").addEventListener("click", function () {
+    sfx("tap");
+    $(".prizes__list", prizes).innerHTML = S.levels.map(function (lv, li) {
+      var id = lv.gift, g = S.gifts[id], have = state.gifts.indexOf(id) !== -1;
+      return '<div class="prize' + (have ? " is-won" : "") + '">' +
+        (have ? giftArt(id) : '<div class="prize__lock">' + icon("lock") + "</div>") +
+        '<div class="prize__body"><p class="kicker">' + g.level + "</p><h4>" + (have ? g.name : "Locked") + "</h4><p>" + (have ? g.text : "Beat Level " + (li + 1) + " to unlock.") + "</p>" +
+        (have && id === "trip" ? '<button class="btn btn--sm" type="button" data-trip>See it again</button>' : "") +
+        "</div></div>";
     }).join("");
-    $(".pass").innerHTML =
-      '<div class="pass__main">' +
-        '<div class="pass__head"><span>Boarding pass</span><span>A birthday adventure</span></div>' +
-        '<div class="pass__route">' +
-          '<div class="pass__city"><small>From</small><strong>HOME</strong><span>Wherever you are</span></div>' +
-          '<div class="pass__plane"><i></i>' + icon("plane", "pass__plane-ico") + "<i></i></div>" +
-          '<div class="pass__city pass__city--to"><small>To</small><strong>' + T.code + "</strong><span>" + T.place + "</span></div>" +
+    var t = $("[data-trip]", prizes);
+    if (t) t.addEventListener("click", function () { prizes.close(); openTrip(false); });
+    prizes.showModal();
+  });
+
+  $$("dialog").forEach(function (d) {
+    d.addEventListener("click", function (e) { if (e.target === d && d.id !== "reward") d.close(); });
+  });
+
+  /* ============================================================
+     The big reveal
+     ============================================================ */
+  var trip = $("#trip");
+  function openTrip(animate) {
+    var T = S.trip, g = S.gifts.trip;
+    $(".trip__inner", trip).innerHTML =
+      '<p class="kicker">' + g.level + " · " + g.title + "</p>" +
+      '<p class="trip__lead">' + esc(S.name) + ", you're going to</p>" +
+      '<h2 class="trip__dest">' + T.destination.split("").map(function (ch, i) { return '<span style="--i:' + i + '">' + ch + "</span>"; }).join("") + "</h2>" +
+      '<div class="pass">' +
+        '<div class="pass__main">' +
+          '<div class="pass__head"><span>Boarding pass</span><span>Birthday Air</span></div>' +
+          '<div class="pass__route">' +
+            '<div class="pass__city"><small>From</small><strong>HOME</strong><span>Wherever you are</span></div>' +
+            '<div class="pass__plane"><i></i>' + icon("plane", "pass__plane-ico") + "<i></i></div>" +
+            '<div class="pass__city pass__city--to"><small>To</small><strong>' + T.code + "</strong><span>" + T.place + "</span></div>" +
+          "</div>" +
+          '<dl class="pass__meta">' +
+            "<div><dt>Passenger</dt><dd>" + esc(S.name.toUpperCase()) + "</dd></div>" +
+            "<div><dt>Player</dt><dd>" + esc(character().name.replace(/^The /, "")) + "</dd></div>" +
+            "<div><dt>Date</dt><dd>" + T.date + "</dd></div>" +
+            "<div><dt>Fare</dt><dd>Paid in full</dd></div>" +
+          "</dl>" +
         "</div>" +
-        '<dl class="pass__meta">' +
-          "<div><dt>Passenger</dt><dd>" + S.name.toUpperCase() + "</dd></div>" +
-          "<div><dt>Date</dt><dd>" + T.date + "</dd></div>" +
-          "<div><dt>Seat</dt><dd>Window, obviously</dd></div>" +
-          "<div><dt>Fare</dt><dd>Paid in full, with love</dd></div>" +
-        "</dl>" +
+        '<div class="pass__stub"><div><small>Gate</small><strong>' + S.age + '</strong></div><div><small>Seat</small><strong>Window</strong></div><div class="pass__barcode"></div></div>' +
       "</div>" +
-      '<div class="pass__stub">' +
-        "<div><small>Gate</small><strong>" + S.age + "</strong></div>" +
-        "<div><small>Class</small><strong>Birthday</strong></div>" +
-        '<div class="pass__barcode"></div>' +
-      "</div>";
-    $(".checklist").innerHTML = T.checklist.map(function (c, i) {
-      return '<li style="--i:' + i + '">' + icon("check", "checklist__tick") + "<span>" + c[0] + "</span><em>" + c[1] + "</em></li>";
-    }).join("");
-    $(".experiences").innerHTML = T.experiences.map(function (x, i) {
-      return '<div class="exp" style="--i:' + i + '" data-reveal>' + icon(x.icon, "exp__ico") + "<h5>" + x.title + "</h5><p>" + x.text + "</p></div>";
-    }).join("");
-    $$(".exp").forEach(function (el) { revealObs.observe(el); });
+      '<h3 class="trip__h">Everything is taken care of</h3>' +
+      '<ul class="checklist">' + T.checklist.map(function (c, i) {
+        return '<li style="--i:' + i + '">' + icon("check", "checklist__tick") + "<span>" + c[0] + "</span><em>" + c[1] + "</em></li>";
+      }).join("") + "</ul>" +
+      '<h3 class="trip__h">What\'s waiting for you</h3>' +
+      '<div class="exps">' + T.experiences.map(function (x) {
+        return '<div class="exp"><span class="exp__ico">' + icon(x.icon) + "</span><h4>" + x.title + "</h4><p>" + x.text + "</p></div>";
+      }).join("") + "</div>" +
+      '<div class="trip__note card"><div class="trip__dog">' + A.DOG + "</div><p>" + T.note + '</p><p class="trip__sign">Love, ' + esc(S.from) + "</p></div>" +
+      '<button class="btn btn--lg trip__song" type="button">Play the song again</button>';
+    trip.hidden = false;
+    trip.scrollTop = 0;
+    document.body.classList.add("is-staged");
+    trip.classList.toggle("is-animate", !!animate);
+    requestAnimationFrame(function () { trip.classList.add("is-on"); });
+    $(".trip__song", trip).addEventListener("click", function () { BirthdaySong.unlock(); playSong(); Confetti.burst(80); });
+    if (animate) {
+      setTimeout(function () { Confetti.burst(reduceMotion ? 0 : 220); }, 400);
+      setTimeout(function () { Confetti.burst(reduceMotion ? 0 : 120); }, 2200);
+      setTimeout(playSong, 1200);
+    }
+  }
+  $(".trip__close").addEventListener("click", function () {
+    trip.classList.remove("is-on");
+    document.body.classList.remove("is-staged");
+    setTimeout(function () { trip.hidden = true; }, 350);
+    renderMap(); placeToken(false);
+  });
 
-    $(".finale__locked").hidden = true;
-    var open = $(".finale__open");
-    open.hidden = false;
-    if (!animate) { fin.classList.add("is-unlocked", "is-settled"); return; }
-    fin.classList.add("is-unlocked");
-    open.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-    setTimeout(function () { Petals.burst(reduceMotion ? 0 : 120); }, 500);
-    setTimeout(function () { Petals.burst(reduceMotion ? 0 : 50); }, 2400);
+  /* ============================================================
+     Toast
+     ============================================================ */
+  var toastEl = $(".toast"), toastTimer;
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 3200);
   }
 
   /* ============================================================
-     Petals: a light canvas flurry for the big moments
+     Confetti
      ============================================================ */
-  var Petals = (function () {
-    var cv = $(".petals"), cx = cv.getContext("2d"), list = [], raf = null, dpr = 1;
-    var PINKS = ["#f2c9cc", "#e9b0b5", "#f7dcdc", "#dca0a7", "#fbeee6"];
-    var GOLDS = ["#e8cf9a", "#d9b574", "#f4e4bf"];
-    function size() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-    }
-    size();
-    window.addEventListener("resize", size);
-    function burst(n, o) {
-      o = o || {};
-      var origin = null;
-      if (o.from) { var r = o.from.getBoundingClientRect(); origin = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  var Confetti = (function () {
+    var cv = $(".confetti"), cx = cv.getContext("2d"), list = [], raf = null, dpr = 1;
+    var COLS = ["#ef6fa8", "#f7b1cd", "#e8559a", "#ffffff", "#f6c667", "#1e1a1f", "#fbd0e2"];
+    function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
+    size(); window.addEventListener("resize", size);
+    function burst(n) {
       for (var i = 0; i < n; i++) {
-        var cols = o.gold ? (Math.random() < .6 ? GOLDS : PINKS) : (Math.random() < .12 ? GOLDS : PINKS);
-        list.push(origin ? {
-          x: origin.x, y: origin.y,
-          vx: (Math.random() - .5) * 7, vy: -Math.random() * 6 - 2,
-          s: 4 + Math.random() * 5, r: Math.random() * 6.28, vr: (Math.random() - .5) * .2,
-          f: Math.random() * 6.28, c: cols[(Math.random() * cols.length) | 0], t: 0, life: 110 + Math.random() * 60, g: .14
-        } : {
-          x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6,
-          vx: (Math.random() - .5) * 1.2, vy: 1 + Math.random() * 1.6,
-          s: 6 + Math.random() * 8, r: Math.random() * 6.28, vr: (Math.random() - .5) * .06,
-          f: Math.random() * 6.28, c: cols[(Math.random() * cols.length) | 0], t: 0, life: 900, g: 0
+        list.push({
+          x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .3, y: innerHeight * .4,
+          vx: (Math.random() - .5) * 18, vy: -Math.random() * 15 - 5,
+          w: 6 + Math.random() * 7, h: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+          c: COLS[(Math.random() * COLS.length) | 0], t: 0, round: Math.random() < .3
         });
       }
       if (!raf) raf = requestAnimationFrame(step);
@@ -795,39 +681,25 @@
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cx.clearRect(0, 0, innerWidth, innerHeight);
       list = list.filter(function (p) {
-        p.t++;
-        if (p.g) { p.vy += p.g; p.vx *= .98; } else { p.x += Math.sin(p.t / 30 + p.f) * .7; }
-        p.x += p.vx; p.y += p.vy; p.r += p.vr; p.f += .05;
-        var alpha = p.g ? Math.max(0, 1 - p.t / p.life) : 1;
-        if (p.y > innerHeight + 30 || alpha <= 0 || p.t > p.life) return false;
-        cx.save();
-        cx.translate(p.x, p.y);
-        cx.rotate(p.r);
-        cx.scale(Math.cos(p.f) * .9 + .1, 1);
-        cx.globalAlpha = alpha * .95;
+        p.t++; p.vy += .32; p.vx *= .985; p.vy *= .99;
+        p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        if (p.y > innerHeight + 20) return false;
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.scale(1, Math.cos(p.t / 6));
         cx.fillStyle = p.c;
-        cx.beginPath();
-        cx.moveTo(0, -p.s);
-        cx.bezierCurveTo(p.s * .9, -p.s * .6, p.s * .7, p.s * .7, 0, p.s);
-        cx.bezierCurveTo(-p.s * .7, p.s * .7, -p.s * .9, -p.s * .6, 0, -p.s);
-        cx.fill();
+        if (p.round) { cx.beginPath(); cx.arc(0, 0, p.w / 2.4, 0, 7); cx.fill(); } else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         cx.restore();
         return true;
       });
       raf = list.length ? requestAnimationFrame(step) : null;
       if (!raf) cx.clearRect(0, 0, innerWidth, innerHeight);
     }
-    return { burst: function (n, o) { if (n > 0) burst(n, o); } };
+    return { burst: function (n) { if (n > 0) burst(n); } };
   })();
 
   /* ============================================================
-     Put back anything she's already done on an earlier visit
+     Start
      ============================================================ */
-  if (state.chest) openChest(false);
-  if (state.box) openBox(false);
-  if (state.guessed) { markSolved(); openFinale(false); }
-  refreshTray();
-
-  if (params.has("skip")) openSite(false);
-  else setTimeout(function () { if (!gateInput.disabled) gateInput.focus(); }, 400);
+  refreshHud();
+  if (params.has("skip")) enter(false);
+  else setTimeout(function () { if (!gateInput.disabled) gateInput.focus(); }, 300);
 })();

@@ -21,7 +21,7 @@
   var BARS = [[1, C], [4, G7], [7, G7], [10, C], [13, C], [16, F], [20.6, [C, G7]], [23.6, C]];
 
   var ctx = null, master = null, reverb = null;
-  var audioEl = null, playing = false, timers = [], endTimer = null;
+  var sfxGain = null, audioEl = null, playing = false, timers = [], endTimer = null;
 
   function freq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
@@ -156,6 +156,34 @@
       var cb = current.onEnd; current = {};
       if (!silent && was && cb) cb();
     },
-    isPlaying: function () { return playing; }
+    isPlaying: function () { return playing; },
+
+    // Little game sounds: tap, good, wrong, coin, win
+    sfx: function (kind) {
+      if (window.SFX_OFF) return;
+      setup();
+      if (!ctx) return;
+      if (ctx.state === "suspended") ctx.resume();
+      if (!sfxGain) { sfxGain = ctx.createGain(); sfxGain.gain.value = 0.5; sfxGain.connect(ctx.destination); }
+      var seqs = {
+        tap: [[84, 0]],
+        good: [[76, 0], [84, .09]],
+        coin: [[88, 0], [95, .07]],
+        wrong: [[55, 0], [50, .13]],
+        win: [[72, 0], [76, .11], [79, .22], [84, .33], [88, .5]],
+        pad0: [[72, 0]], pad1: [[76, 0]], pad2: [[79, 0]], pad3: [[84, 0]]
+      };
+      var t0 = ctx.currentTime + 0.01;
+      (seqs[kind] || []).forEach(function (n) {
+        var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[1];
+        o.type = kind === "wrong" ? "triangle" : "sine";
+        o.frequency.value = freq(n[0]);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(kind === "wrong" ? 0.25 : 0.3, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === "win" ? 0.6 : 0.28));
+        o.connect(g); g.connect(sfxGain);
+        o.start(t); o.stop(t + 0.7);
+      });
+    }
   };
 })();
