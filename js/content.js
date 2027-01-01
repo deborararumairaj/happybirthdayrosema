@@ -39,19 +39,83 @@ window.SITE = {
      motion: what she does when picked. twirl · strut · power · drive · hop
      ---------------------------------------------------------- */
   characters: [
-    { id: "warrior",   name: "The Warrior",            image: "photos/characters/warrior.png",   motion: "power",
-      tagline: "Fights for the last slice of cake. Wins.",
-      perk: "+5 seconds on every timed challenge" },
-    { id: "itgirl",    name: "The It Girl",            image: "photos/characters/itgirl.png",    motion: "strut",
-      tagline: "Main character energy. Always.",
-      perk: "Free answer options in Name that Song and Name that Trend" },
-    { id: "princess",  name: "The Princess",           image: "photos/characters/princess.png",  motion: "twirl",
-      tagline: "Born royal. Acts accordingly.",
+    { id: "queen",    name: "The Queen",        image: "photos/characters/queen.png",    motion: "twirl",
+      tagline: "Lehenga on, crown implied. Bow accordingly.",
       perk: "A royal sneak peek in the memory match" },
-    { id: "passenger", name: "The Passenger Princess", image: "photos/characters/passenger.png", motion: "drive",
-      tagline: "Controls the aux. Never the wheel.",
-      perk: "Snakes can't bite you in Snakes & Ladders" }
+    { id: "crafty",   name: "The Crafty Queen", image: "photos/characters/crafty.png",   motion: "power",
+      tagline: "Glue gun in one hand, glitter in the other. Somehow finishes on time.",
+      perk: "+5 seconds on every timed challenge" },
+    { id: "original", name: "The Original",     image: "photos/characters/original.png", motion: "hop",
+      tagline: "Carrot in each hand. Iconic since day one.",
+      perk: "Free answer options in Name that Song and Name that Trend" }
   ],
+
+
+  /* ----------------------------------------------------------
+     The Vault: funny clips she unlocks as she plays.
+     Every finished game and every golden egg unlocks the next 2.
+     Files live in videos/clips/<id>.mp4 (+ .jpg cover).
+     Change any title or note below. The order is the unlock order.
+     ---------------------------------------------------------- */
+  vault: {
+    title: "The Vault",
+    perUnlock: 2,
+    clips: [
+      { id: "20181209_144158", title: "Palace day", year: "2018", note: "Tourist mode: activated." },
+      { id: "20181209_164407", title: "Palace day, the director's cut", year: "2018", note: "Nearly two minutes of pure tour-guide energy." },
+      { id: "20190822_104619", title: "Cap on, attitude on", year: "2019", note: "Backwards cap. No notes." },
+      { id: "img_8589", title: "Selfie o'clock", year: "2019", note: "The light was good. That's the whole story." },
+      { id: "img_8762", title: "Sightseeing, sort of", year: "2019", note: "The landmark is back there somewhere." },
+      { id: "img_2530", title: "New Year's Day cameo", year: "2020", note: "Window seat, best seat." },
+      { id: "img_3518", title: "Family interview", year: "2020", note: "The hard-hitting questions nobody asked for." },
+      { id: "img_6164", title: "Lockdown selfie chaos", year: "2020", note: "Stuck indoors, zero chill." },
+      { id: "img_1151", title: "Lockdown faces", year: "2020", note: "Bored? Us? Never." },
+      { id: "img_1155", title: "Chapati factory, part 1", year: "2020", note: "Quality control was… flexible." },
+      { id: "img_1159", title: "Chapati factory, part 2", year: "2020", note: "The rolling pin has seen things." },
+      { id: "img_5618", title: "Debsther Studios: take 1", year: "2020", note: "The set was ready. The stars were not." },
+      { id: "img_5714", title: "Debsther Studios: the show", year: "2020", note: "Live, unscripted and very serious." },
+      { id: "img_6089", title: "Exhibit A", year: "2020", note: "We will not be explaining this one." },
+      { id: "img_4587", title: "Captain Rose", year: "2020", note: "Paddle, splash, complain, repeat." },
+      { id: "5eb96c54", title: "The snack thief", year: "2020", note: "Caught red-handed. Still chewing." },
+      { id: "rpreplay_final1586956608", title: "Centre stage", year: "2020", note: "Born for the spotlight." },
+      { id: "img_1329", title: "Birthday night, 2021", year: "2021", note: "Birthday energy: 100%." },
+      { id: "img_1624", title: "The birthday dinner review", year: "2021", note: "Five stars, would eat again." },
+      { id: "img_0835", title: "The Crafty Queen at work", year: "2021", note: "Two whole minutes of concentration. A record." },
+      { id: "img_0752", title: "Hair appointment at home", year: "2022", note: "The salon is open. Tips appreciated." },
+      { id: "img_4777", title: "Study break", year: "2022", note: "Studying was happening. Just not right now." },
+      { id: "img_2268", title: "Art class chaos", year: "2022", note: "Picasso could never." },
+      { id: "img_3159", title: "The pink hair era", year: "2022", note: "Bold choice. Correct choice." },
+      { id: "img_3447", title: "Midnight masterpiece", year: "2022", note: "The artist at work. Do not disturb." },
+      { id: "img_3976", title: "Confetti everywhere", year: "2022", note: "Someone has to clean that up. Not us." },
+      { id: "img_4688", title: "Upside-down interview", year: "2022", note: "The camera angle is a choice." },
+      { id: "img_5037", title: "Living room laughing fit", year: "2022", note: "Nobody can remember what was funny. Still laughing." },
+      { id: "img_5059", title: "The dramatic exit", year: "2022", note: "She came, she spoke, she left." },
+      { id: "img_6461", title: "The froyo run", year: "2022", note: "Toppings: all of them." },
+      { id: "img_6965", title: "Caught snacking", year: "2022", note: "It's not stealing if it's family." },
+      { id: "img_7100", title: "Car karaoke", year: "2022", note: "The neighbours heard. Everyone heard." },
+      { id: "img_7129", title: "Caught on camera", year: "2022", note: "Act natural. Too late." },
+      { id: "img_8883", title: "The school run", year: "2022", note: "Half awake, fully iconic." },
+      { id: "img_0143", title: "Under the spotlights", year: "2022", note: "Lighting: professional. Poses: questionable." },
+      { id: "img_0293", title: "Beach day", year: "2022", note: "Sand everywhere. Worth it." },
+      { id: "1c5cb9aa", title: "Face-off", year: "", note: "Who pulled the better face? Discuss." },
+      { id: "clip-75a6", title: "Who's more likely to…", year: "", note: "The filter knows the truth." },
+      { id: "septentrio_export", title: "The ad campaign", year: "", note: "Would you buy it? She'd make you." },
+      { id: "img_4125", title: "Mirror, mirror", year: "2023", note: "Outfit check: passed." },
+      { id: "img_4462", title: "Storytime, part 1", year: "2023", note: "Grab a snack. This takes a while." },
+      { id: "img_4463", title: "Storytime, part 2", year: "2023", note: "It gets better. Probably." },
+      { id: "img_4565", title: "The pose", year: "2023", note: "Three seconds. That's all it took." },
+      { id: "img_4808", title: "The Queen's entrance", year: "2023", note: "Lehenga, bangles, a rose in the hair. Bow." },
+      { id: "img_7110", title: "Hug attack", year: "2023", note: "Resistance is futile." },
+      { id: "img_7189", title: "Stationery shop spree", year: "2023", note: "Needed? No. Bought? Yes." },
+      { id: "img_7392", title: "Back-seat vibes", year: "2023", note: "Aux cord privileges: revoked." },
+      { id: "img_7411", title: "Kitchen inspector", year: "2023", note: "Inspecting. Definitely not eating." },
+      { id: "img_7448", title: "Snack delivery", year: "2023", note: "Service with a smile (and crumbs)." },
+      { id: "img_7555", title: "House tour", year: "2023", note: "MTV Cribs, but make it ours." },
+      { id: "img_7935", title: "Pyjama dance party", year: "2023", note: "Choreography: improvised." },
+      { id: "img_9886", title: "Road trip warm-up", year: "2024", note: "The calm before the singalong." },
+      { id: "img_9884", title: "The great road-trip singalong", year: "2024", note: "Three and a half minutes. Every word. Every note. Kind of." }
+    ]
+  },
 
   /* The dog she wins after her first game. She names it herself. */
   dog: { defaultName: "Mochi" },
@@ -62,6 +126,7 @@ window.SITE = {
      ---------------------------------------------------------- */
   eggs: {
     from: "Debi Debi",
+    title: "Notes from Debi Debi",
     points: 150,
     notes: [
       "You found one! Little tip: every clue in your backpack points to the same place.",
@@ -103,15 +168,12 @@ window.SITE = {
      ---------------------------------------------------------- */
   levels: [
     {
-      title: "What will you wear?",
+      title: "Level 1",
       subtitle: "Level 1 · The pink garden",
-      question: "Your first prize is something to wear. Beat this part of the garden to find out what.",
+      cleared: "Wow, look at you growing so fast.",
+      question: "Five challenges stand between you and your first prize. Let's see what you've got.",
       gift: "dress",
       nodes: [
-        { type: "memory", title: "Day one",
-          text: "The day you arrived and instantly became everyone's favourite person. Mine included.",
-          photos: ["photos/age-00-1.jpg", "photos/age-01-1.jpg", "photos/age-02-1.jpg"] },
-
         { type: "paint", title: "Paint by numbers", egg: true,
           text: "Pick a colour, then paint every patch with its number. Something's waiting in the picture." },
 
@@ -134,6 +196,17 @@ window.SITE = {
               accept: ["toosie slide", "toosie"], options: ["Toosie Slide", "In My Feelings", "Nonstop", "Laugh Now Cry Later"] }
           ] },
 
+        { type: "match", title: "Memory match", time: 60,
+          text: "Find all the pairs before the clock runs out.",
+          photos: ["photos/memories/img_7683.jpg", "photos/memories/img_1435.jpg", "photos/memories/img_0887.jpg", "photos/memories/2.jpg", "photos/memories/img_7231.jpg", "photos/memories/img_4905.jpg"] },
+
+        { type: "whatwas", title: "Guess the memory", clip: "img_5714",
+          text: "A clip from the vault. Watch it, then tell me: what was this about?",
+          question: "What was this about?",
+          /* PLACEHOLDER: Debi Debi will supply the real story + options */
+          options: ["A very serious news broadcast", "Our own talk show", "Practising for a school play", "Selling something on TV"], answer: 1,
+          story: "The Debsther show! (Replace this with the real story.)" },
+
         { type: "quiz", title: "Pop quiz: tiny you", clue: "hat", egg: true,
           questions: [
             { q: "What have you asked for on almost every single birthday?",
@@ -144,39 +217,48 @@ window.SITE = {
               options: ["Black", "Pink", "Neon green", "Beige"], answer: 1 }
           ] },
 
-        { type: "match", title: "Memory match", boss: true, gift: "dress", time: 60,
-          text: "Find all the pairs before the clock runs out.",
-          photos: [] /* optional: 6 photos, e.g. "photos/match-1.jpg" … "photos/match-6.jpg" */ }
+        { type: "memory", title: "Day one",
+          text: "The day you arrived and instantly became everyone's favourite person. Mine included.",
+          photos: ["photos/memories/img_4522.jpg", "photos/memories/img_4221.jpg", "photos/memories/img_7856.jpg", "photos/memories/img_6773.jpg", "photos/memories/img_5984.jpg", "photos/memories/img_5990.jpg", "photos/memories/img_6298.jpg", "photos/memories/img_0022.jpg", "photos/memories/img_0021.jpg", "photos/memories/img_5980.jpg"] },
+
+        { type: "cakes", title: "Cake Palace", boss: true, gift: "dress", time: 90, need: 4,
+          text: "The palace bakery is open. Bake 4 cakes exactly like the orders. Pan, sponge, icing, topping." }
       ]
     },
     {
-      title: "What will you walk in?",
+      title: "Level 2",
       subtitle: "Level 2 · Deeper into the garden",
-      question: "A dress needs the right shoes. Get through this part of the garden to win them.",
+      cleared: "Okay, show-off. Who taught you to play like that?",
+      question: "Five more challenges. You know what happens when you finish them.",
       gift: "shoes",
       nodes: [
+        { type: "origami", title: "Grandma's paper boat",
+          text: "Remember how Grandma taught us? Crease the paper, then fold it, one step at a time, until it's a boat." },
+
+        { type: "solitaire", title: "Solitaire", clue: "mask", need: 12,
+          text: "The classic. Get 12 cards up onto the aces. Tap the deck to draw, tap a card to move it." },
+
         { type: "snakes", title: "Snakes & ladders", clue: "phin", egg: true,
           text: "First to square 25 wins. You versus your dog." },
 
         { type: "farm", title: "Garden Town", clue: "lantern", egg: true, time: 110,
           text: "Plant, grow, harvest and fill 3 orders before the clock runs out." },
 
-        { type: "memory", title: "The in-between years", clue: "pho",
-          text: "Braces, phases and at least one questionable haircut. Still iconic.",
-          photos: ["photos/age-08-1.jpg", "photos/age-11-1.jpg", "photos/age-13-1.jpg", "photos/age-15-1.jpg"] },
+        { type: "sus", title: "Sus on the ship", clue: "pho", time: 120,
+          text: "Do your tasks, then call a meeting. One of the crew is the impostor. Find them." },
 
-        { type: "video", title: "Press play", clue: "mask",
-          text: "Tiny you, causing chaos.",
-          src: "videos/age-03.mp4", poster: "videos/age-03.jpg" },
+        { type: "blocks", title: "Block Quest", time: 90, need: 3,
+          text: "Dig down through the blocks and find 3 diamonds. Mind the lava. TNT goes boom." },
 
-        { type: "shooter", title: "Target range", boss: true, gift: "shoes", time: 35, shots: 7, hits: 4,
-          text: "You're on the run. Hit 4 targets before you run out of shots or time." }
+        { type: "shooter", title: "Firing range", boss: true, gift: "shoes", time: 35, shots: 7, hits: 4,
+          text: "Operation Birthday. Drop 4 targets before you run out of ammo or time." }
       ]
     },
     {
-      title: "Where will you wear it?",
+      title: "Level 3",
       subtitle: "Level 3 · Somewhere warm…",
-      question: "You've got the outfit. Now you need somewhere to wear it. Have you worked it out yet?",
+      cleared: "Every single one. Of course you did.",
+      question: "The last stretch, and the biggest prize. Have you worked it out yet?",
       gift: "trip",
       nodes: [
         { type: "guess", title: "Name that trend", kind: "trend", clue: "shell", egg: true, time: 100, need: 4,
@@ -196,12 +278,18 @@ window.SITE = {
               accept: ["girl dinner"], options: ["Girl math", "Snack plate", "Girl dinner", "Butter board"] }
           ] },
 
+        { type: "diner", title: "Rosie's Diner", time: 100, goal: 120,
+          text: "Lunch rush! Seat the guests, take their orders, serve the food and collect $120 in tips before closing." },
+
+        { type: "race", title: "Rose Rally", time: 70, length: 7000,
+          text: "Four cars, one finish line. Beat Debi Debi, the dog and the boys to win." },
+
         { type: "catch", title: "Adult life", clue: "passport", time: 30, target: 15,
           text: "Catch the good things. Dodge the bills. Score 15 before time runs out." },
 
         { type: "memory", title: "Look at you now",
           text: "Somewhere along the way you became this incredible person.",
-          photos: ["photos/age-18-1.jpg", "photos/age-20-1.jpg", "photos/age-21-1.jpg"] },
+          photos: ["photos/memories/img_7028.jpg", "photos/memories/img_0335.jpg", "photos/memories/img_3422.jpg", "photos/memories/img_5442.jpg", "photos/memories/img_0928.jpg", "photos/memories/img_1431.jpg", "photos/memories/img_5966.jpg", "photos/memories/img_3239.jpg", "photos/memories/img_6053.jpg", "photos/memories/img_3519.jpg", "photos/memories/img_7231.jpg", "photos/memories/img_0737.jpg", "photos/memories/img_3921.jpg", "photos/memories/img_5794.jpg", "photos/memories/img_7614.jpg"] },
 
         { type: "letter", title: "A note from me", clue: "ticket",
           greeting: "Rose,",
@@ -236,14 +324,12 @@ window.SITE = {
   answers: ["vietnam", "phu quoc", "phuquoc"],
 
   gifts: {
-    dress: { level: "Level 1 prize", title: "Something to wear",
-             name: "A Tommy Hilfiger dress",
-             text: "Something beautiful. You'll need the right shoes… and somewhere beautiful to wear it.",
-             image: "photos/gifts/dress.jpg" },
-    shoes: { level: "Level 2 prize", title: "Something to walk in",
-             name: "Puma ballerina flats",
-             text: "The ones you've had your eye on. Now, where will you walk in them?",
-             image: "photos/gifts/shoes.jpg" },
+    dress: { level: "Level 1 prize", title: "Your birthday dress",
+             name: "Your birthday dress", reveal: "It's yours.",
+             text: "", image: "photos/gifts/dress.png" },
+    shoes: { level: "Level 2 prize", title: "Your birthday shoes",
+             name: "Puma Speedcat ballet flats", reveal: "These too.",
+             text: "", image: "photos/gifts/shoes.png" },
     trip:  { level: "Level 3 prize", title: "Somewhere to wear them",
              name: "A trip to Vietnam",
              text: "Flights, visa, hotel, every plan: all taken care of.",

@@ -238,7 +238,7 @@
     return { W: W, levels: levels, pos: pos, path: smooth(pts), nodeXs: NODES.map(function (n) { return pos[n.id].x; }), fountainX: pos["1-1"].x + 127 };
   })();
 
-  var TYPE_ICON = { memory: "photo", video: "play", letter: "letter", paint: "brush", quiz: "quiz", scramble: "letters", snakes: "ladder", simon: "pattern", match: "cards", catch: "bills", final: "plane", farm: "sprout", shooter: "target", guess: "note" };
+  var TYPE_ICON = { memory: "photo", video: "play", letter: "letter", paint: "brush", quiz: "quiz", scramble: "letters", snakes: "ladder", simon: "pattern", match: "cards", catch: "bills", final: "plane", farm: "sprout", shooter: "target", guess: "note", race: "race", blocks: "pick", whatwas: "play", cakes: "cake", origami: "boat", solitaire: "cards", sus: "sus", diner: "diner" };
   var GIFT_ICON = { shoes: "shoe", dress: "dress", trip: "plane" };
   var FEATURE_NAMES = { lotus: "a lotus pond", hat: "someone gardening in a conical hat", phin: "a little coffee stall", lantern: "silk lanterns", pho: "a noodle cart", mask: "a coral pond", shell: "a beach", passport: "a little yellow house", ticket: "a plane" };
 
@@ -250,6 +250,10 @@
     for (var i = 0; i < 24; i++) {
       var x = 120 + (LAY.W - 240) * ((i + Math.random() * .8) / 24), y = 150 + Math.random() * 250;
       h += '<div class="bfly" style="left:' + Math.round(x) + "px;top:" + Math.round(y) + 'px"><div class="bfly__fly" style="offset-path:path(\'' + Wd.flightPath(i * 31 + 7) + "');animation-duration:" + (14 + Math.random() * 12).toFixed(1) + "s;animation-delay:-" + (Math.random() * 20).toFixed(1) + 's">' + Wd.butterfly(i) + "</div></div>";
+    }
+    for (var j = 0; j < 46; j++) {
+      var fx2 = Math.round(80 + (LAY.W - 160) * Math.random()), fy2 = Math.round(300 + Math.random() * 360);
+      h += '<i class="mote" style="left:' + fx2 + "px;top:" + fy2 + "px;animation-duration:" + (5 + Math.random() * 6).toFixed(1) + "s," + (2 + Math.random() * 3).toFixed(1) + "s;animation-delay:-" + (Math.random() * 8).toFixed(1) + 's"></i>';
     }
     return (bfHTML = h);
   }
@@ -295,7 +299,7 @@
       var anchor = NODES[e.after];
       if (hasEgg(e.id) || !isOpen(anchor)) return;
       var p = LAY.pos[anchor.id];
-      h += '<button class="wegg" type="button" data-egg="' + e.id + '" style="left:' + (p.x + e.dx) + "px;top:" + e.y + 'px" aria-label="A golden egg">' + Wd.EGG + "</button>";
+      h += '<button class="wegg" type="button" data-egg="' + e.id + '" style="left:' + (p.x + e.dx) + "px;top:" + e.y + 'px" aria-label="A note from Debi Debi">' + Wd.EGG + "</button>";
     });
     h += "</div>";
 
@@ -396,7 +400,15 @@
     farm: "Garden Town! Plant, harvest, deliver. Go go go.",
     simon: "Watch closely, then copy me.",
     match: "Boss level! Beat the clock to win your first prize.",
-    shooter: "Boss level! Steady hands. Aim, then shoot.",
+    shooter: "Boss level! Lock and load. Every round counts.",
+    race: "A race! Arrow keys or the buttons. Don't let the dog win.",
+    blocks: "Block Quest! Dig for diamonds. Stay away from the lava.",
+    whatwas: "A clip from the vault. Do you remember what this was about?",
+    cakes: "Boss level! Bake the cakes exactly like the orders.",
+    origami: "Grandma's paper boat. Crease first, then fold.",
+    solitaire: "Solitaire, like the old days. No rush.",
+    sus: "Something's sus on the ship. Do your tasks, then find the impostor.",
+    diner: "Lunch rush at the diner. Keep the guests happy!",
     catch: "Catch the good stuff, dodge the bills.",
     final: "Last one. Where do you think we're going?"
   };
@@ -428,6 +440,7 @@
     $(".hud__eggs-count").textContent = state.eggs.length + "/" + EGG_TOTAL;
     $(".hud__eggs").classList.toggle("has-unread", state.unread > 0);
     $(".hud__bag-count").textContent = state.clues.length;
+    checkVault();
   }
   function countUp(el, from, to) {
     var t0 = performance.now();
@@ -453,7 +466,7 @@
      ============================================================ */
   var ZONES = {
     memory: "Memory Lane", video: "The Cinema", letter: "The Writing Desk", paint: "The Studio", song: "The Stage", trend: "The Feed",
-    quiz: "The Quiz Show", match: "The Card Room", snakes: "The Game Room", farm: "Garden Town", shooter: "The Target Range",
+    quiz: "The Quiz Show", match: "The Card Room", snakes: "The Game Room", farm: "Garden Town", shooter: "The Firing Range", race: "The Racetrack", blocks: "The Mines", whatwas: "The Screening Room", cakes: "The Palace Bakery", origami: "Grandma's Table", solitaire: "The Card Table", sus: "The Space Station", diner: "Rosie's Diner",
     "catch": "The Real World", final: "Passport Control", scramble: "The Word Lab", simon: "The Light Room"
   };
   function zoneKey(n) { return n.type === "guess" ? (n.kind === "trend" ? "trend" : "song") : n.type; }
@@ -565,7 +578,7 @@
     var b = document.createElement("button");
     b.type = "button";
     b.className = "zegg";
-    b.setAttribute("aria-label", "A golden egg");
+    b.setAttribute("aria-label", "A note from Debi Debi");
     b.innerHTML = Wd.EGG;
     var side = Math.random();
     b.style.left = (side < .5 ? 3 + Math.random() * 10 : 84 + Math.random() * 10) + "%";
@@ -587,15 +600,15 @@
     if (showNow) { save(); refreshHud(); showEggNote(state.eggs.length - 1); }
     else {
       state.unread++; save(); refreshHud();
-      toast("Golden egg! " + S.eggs.from + " left you a note. It's in your basket.");
+      toast("You found a note from " + S.eggs.from + "! Read it back in the garden.");
     }
   }
   function eggNote(k) { return S.eggs.notes[k] || "Another one! You're unstoppable."; }
   function showEggNote(k) {
     return reward({
       art: Wd.EGG, artClass: "modal__art--egg",
-      kicker: "Golden egg " + (k + 1) + " of " + EGG_TOTAL,
-      title: "A little help from " + S.eggs.from,
+      kicker: "Note " + (k + 1) + " of " + EGG_TOTAL,
+      title: "A note from " + S.eggs.from,
       text: esc(eggNote(k)),
       extra: '<p class="egg-points">+' + S.eggs.points + " points</p>",
       button: "Thanks, " + S.eggs.from
@@ -607,13 +620,157 @@
     var n = state.eggs.length;
     state.unread = 0; save(); refreshHud();
     $(".eggs__intro", eggsDlg).textContent = n
-      ? "You've found " + n + " of " + EGG_TOTAL + ". Some are hidden in the garden, some pop up inside the games."
-      : "None yet. Some are hidden in the garden, some pop up inside the games. Keep your eyes open.";
+      ? S.eggs.from + " has left notes all around. You've found " + n + " of " + EGG_TOTAL + ". Some are tucked into the garden, some pop up inside the games."
+      : S.eggs.from + " has left notes all around. Find them! Some are tucked into the garden, some pop up inside the games.";
     $(".eggs__list", eggsDlg).innerHTML = state.eggs.map(function (_, k) {
-      return '<li class="eggs__item"><span class="eggs__ico">' + Wd.EGG + "</span><span><b>Egg " + (k + 1) + "</b><em>" + esc(eggNote(k)) + "</em></span></li>";
-    }).join("") + (n < EGG_TOTAL ? '<li class="eggs__item is-missing"><span class="eggs__ico">?</span><span><b>' + (EGG_TOTAL - n) + " still hidden</b><em>Keep exploring.</em></span></li>" : "");
+      return '<li class="eggs__item"><span class="eggs__ico">' + Wd.EGG + "</span><span><b>Note " + (k + 1) + "</b><em>" + esc(eggNote(k)) + "</em></span></li>";
+    }).join("") + (n < EGG_TOTAL ? '<li class="eggs__item is-missing"><span class="eggs__ico">?</span><span><b>' + (EGG_TOTAL - n) + " still hidden</b><em>Keep looking.</em></span></li>" : "");
     eggsDlg.showModal();
   });
+
+
+  /* ============================================================
+     The Vault: funny clips unlocked by wins and golden eggs
+     ============================================================ */
+  var V = S.vault, vaultDlg = $("#vault"), vaultAt = -1, vaultPrevSeen = 0;
+  function vaultOpen() { return Math.min(V.clips.length, V.perUnlock * (state.done.length + state.eggs.length)); }
+  function clipSrc(c, ext) { return "videos/clips/" + c.id + "." + ext; }
+  function checkVault() {
+    var n = vaultOpen(), known = state.vaultKnown || 0;
+    $(".hud__vault-count").textContent = n;
+    $(".hud__vault").classList.toggle("has-unread", n > (state.vaultSeen || 0));
+    if (n > known) {
+      state.vaultKnown = n; save();
+      if (known > 0) setTimeout(function () { toast((n - known) + " new clips unlocked in " + V.title + "!"); }, 900);
+    }
+  }
+  function vaultIntroIfNew() {
+    if (state.vaultIntro || vaultOpen() === 0) return null;
+    state.vaultIntro = true; save();
+    return reward({
+      art: '<span class="vault-art">' + icon("play") + "</span>", artClass: "modal__art--vault",
+      kicker: "Special memory unlocked",
+      title: "You found " + V.title,
+      text: "Every game you win and every note you find unlocks more clips. Embarrassing ones. You've been warned.",
+      button: "Watch now", alt: "Later"
+    }).then(function (w) { if (w === "main") openVault(0); });
+  }
+  function renderVaultGrid() {
+    var n = vaultOpen();
+    $(".vault__title", vaultDlg).textContent = V.title;
+    $(".vault__intro", vaultDlg).textContent = n
+      ? n + " of " + V.clips.length + " clips unlocked. Win games and find Debi Debi's notes to open the rest."
+      : "Locked tight. Win a game or find one of Debi Debi's notes to open the first clips.";
+    $(".vault__grid", vaultDlg).innerHTML = V.clips.map(function (c, i) {
+      var open = i < n;
+      return '<li><button class="vclip' + (open ? "" : " is-locked") + (open && i >= vaultPrevSeen ? " is-new" : "") + '" type="button" data-clip="' + i + '"' + (open ? "" : " disabled") + ">" +
+        '<span class="vclip__img"' + (open ? ' style="background-image:url(' + clipSrc(c, "jpg") + ')"' : "") + ">" + (open ? icon("play") : icon("lock")) + "</span>" +
+        '<span class="vclip__t">' + (open ? esc(c.title) : "Locked") + "</span>" + (open && c.year ? "<small>" + esc(c.year) + "</small>" : "") + "</button></li>";
+    }).join("");
+  }
+  function playClip(i) {
+    var c = V.clips[i], n = vaultOpen(); vaultAt = i;
+    var v = $(".vault__video", vaultDlg);
+    v.poster = clipSrc(c, "jpg"); v.src = clipSrc(c, "mp4");
+    $(".vault__year", vaultDlg).textContent = (c.year ? c.year + " · " : "") + "Clip " + (i + 1) + " of " + V.clips.length;
+    $(".vault__name", vaultDlg).textContent = c.title;
+    $(".vault__note", vaultDlg).textContent = c.note || "";
+    $(".vault__prev", vaultDlg).disabled = i === 0;
+    $(".vault__next", vaultDlg).disabled = i + 1 >= n;
+    $(".vault__next", vaultDlg).textContent = i + 1 >= n ? (n < V.clips.length ? "Next one's locked" : "That's all of them") : "Next clip";
+    $(".vault__grid-view", vaultDlg).hidden = true;
+    $(".vault__player", vaultDlg).hidden = false;
+    BirthdaySong.stop && BirthdaySong.stop(); updateSound();
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+  }
+  function showVaultGrid() {
+    var v = $(".vault__video", vaultDlg); v.pause();
+    renderVaultGrid();
+    $(".vault__player", vaultDlg).hidden = true;
+    $(".vault__grid-view", vaultDlg).hidden = false;
+  }
+  function openVault(playIndex) {
+    sfx("tap");
+    var n = vaultOpen();
+    vaultPrevSeen = state.vaultSeen || 0;
+    state.vaultSeen = n; save(); refreshHud();
+    renderVaultGrid();
+    if (typeof playIndex === "number" && playIndex < n) playClip(playIndex); else showVaultGrid();
+    if (!vaultDlg.open) vaultDlg.showModal();
+    // previously-unseen markers clear next time
+  }
+  $(".hud__vault").addEventListener("click", function () { openVault(); });
+  $(".vault__grid", vaultDlg).addEventListener("click", function (e) {
+    var b = e.target.closest("[data-clip]"); if (b && !b.disabled) playClip(+b.getAttribute("data-clip"));
+  });
+  $(".vault__back", vaultDlg).addEventListener("click", showVaultGrid);
+  $(".vault__prev", vaultDlg).addEventListener("click", function () { if (vaultAt > 0) playClip(vaultAt - 1); });
+  $(".vault__next", vaultDlg).addEventListener("click", function () { if (vaultAt + 1 < vaultOpen()) playClip(vaultAt + 1); });
+  vaultDlg.addEventListener("close", function () { var v = $(".vault__video", vaultDlg); v.pause(); v.removeAttribute("src"); v.load(); });
+
+
+  /* ---------- The dog needs to pee: watch a clip on the phone meanwhile ---------- */
+  var pendingPee = false, peeEl = $(".pee");
+  function nextUnwatched() {
+    var w = state.watched || [], n = vaultOpen();
+    for (var i = 0; i < n; i++) if (w.indexOf(i) === -1) return i;
+    return -1;
+  }
+  function peeBreak() {
+    var i = nextUnwatched();
+    if (i < 0 || !state.dogName) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var c = V.clips[i], d = dogName(), first = !(state.watched && state.watched.length);
+      state.watched = (state.watched || []).concat(i); state.vaultSeen = Math.max(state.vaultSeen || 0, i + 1); save(); refreshHud();
+      var say = $(".pee__say", peeEl), v = $(".phone__video", peeEl), tap = $(".phone__tap", peeEl), btn = $(".pee__btn", peeEl), tip = $(".pee__tip", peeEl);
+      var timers = [];
+      function later(f, ms) { timers.push(setTimeout(f, ms)); }
+      function line(t) { say.classList.remove("is-on"); void say.offsetWidth; say.textContent = t; say.classList.add("is-on"); }
+      $(".pee__dog", peeEl).innerHTML = A.DOG;
+      $(".phone__title", peeEl).textContent = c.title;
+      peeEl.className = "pee"; peeEl.hidden = false;
+      tip.hidden = !first; tip.textContent = "Every clip you watch is saved in the Vault (the play button at the top), so you can watch it again.";
+      btn.textContent = "Skip";
+      line("Hold on… " + d + " needs to pee.");
+      try { if (BirthdaySong.isPlaying()) { BirthdaySong.stop(); updateSound(); } } catch (e) {}
+      requestAnimationFrame(function () { peeEl.classList.add("is-on"); });
+      later(function () { peeEl.classList.add("is-peeing"); line(PEE_WAIT[Math.floor(Math.random() * PEE_WAIT.length)]); }, 1500);
+      later(function () {
+        peeEl.classList.add("has-phone");
+        v.poster = clipSrc(c, "jpg"); v.src = clipSrc(c, "mp4");
+        v.onloadedmetadata = function () { $(".phone", peeEl).classList.toggle("phone--land", v.videoWidth > v.videoHeight); };
+        var pr = v.play();
+        if (pr && pr.catch) pr.catch(function () { tap.hidden = false; });
+      }, 3000);
+      tap.onclick = function () { tap.hidden = true; v.play(); };
+      v.onclick = function () { if (v.paused) v.play(); else v.pause(); };
+      v.onended = function () { finish(true); };
+      var finished = false;
+      function finish(natural) {
+        if (finished) return; finished = true;
+        peeEl.classList.remove("is-peeing"); peeEl.classList.add("is-done");
+        line(natural ? PEE_DONE[Math.floor(Math.random() * PEE_DONE.length)].replace("{dog}", d) : d + " is done. Finally.");
+        btn.textContent = "Back to the garden";
+      }
+      btn.onclick = function () {
+        if (!finished) { v.pause(); finish(false); later(close, 900); return; }
+        close();
+      };
+      function close() {
+        timers.forEach(clearTimeout);
+        v.pause(); v.removeAttribute("src"); v.load();
+        peeEl.classList.remove("is-on");
+        setTimeout(function () { peeEl.hidden = true; peeEl.className = "pee"; $(".phone", peeEl).classList.remove("phone--land"); resolve(); }, 400);
+      }
+    });
+  }
+  var PEE_WAIT = [
+    "This could take a while. Might as well check my phone…",
+    "Still going. How much water did this dog drink?",
+    "Don't look. Give the dog some privacy. Look at this instead…",
+    "We're going to be here a minute. Phone time."
+  ];
+  var PEE_DONE = ["All done! {dog} feels much better.", "{dog} is finished. Back to winning.", "Finally! {dog} says thanks for waiting."];
 
   /* ============================================================
      Finishing a node: the dog, clues, prizes, stars
@@ -658,12 +815,17 @@
     var g = S.gifts[id];
     return '<figure class="gift-art">' + icon(GIFT_ICON[id], "gift-art__ico") + '<img src="' + g.image + '" alt="' + esc(g.name) + '" data-hide-on-error></figure>';
   }
+  function giftReveal(id) {
+    var g = S.gifts[id];
+    return '<figure class="reveal"><span class="reveal__glow"></span><span class="reveal__spark s1"></span><span class="reveal__spark s2"></span><span class="reveal__spark s3"></span><img class="reveal__img reveal__img--' + id + '" src="' + g.image + '" alt="' + esc(g.title) + '"></figure>';
+  }
   function starsArt(filled) {
     return '<span class="stars-art">' + [0, 1, 2].map(function (i) { return '<span class="' + (i < filled ? "is-won" : "") + '">' + icon("star") + "</span>"; }).join("") + "</span>";
   }
 
   function complete(n, pts) {
     var first = !isDone(n);
+    if (first && n.gift !== "trip") pendingPee = true;
     if (first) state.done.push(n.id);
     var prev = state.best[n.id] || 0, newHigh = false;
     if (pts > prev) { state.best[n.id] = pts; newHigh = prev > 0; }
@@ -701,27 +863,25 @@
       });
     }
     if (n.boss && first) {
-      var lvNum = n.level + 1;
-      if (n.gift && n.gift !== "trip" && state.gifts.indexOf(n.gift) === -1) {
-        state.gifts.push(n.gift);
-        steps = steps.then(function () {
-          var g = S.gifts[n.gift];
-          return reward({ art: giftArt(n.gift), artClass: "modal__art--gift", kicker: g.level + " unlocked", title: g.title, text: "<b>" + g.name + ".</b> " + g.text, button: "Claim it" });
-        });
-      }
+      var lvNum = n.level + 1, lv = S.levels[n.level], total = lv.nodes.length;
       steps = steps.then(function () {
         var more = lvNum < S.levels.length;
         return reward({
           art: starsArt(lvNum), artClass: "modal__art--stars",
-          kicker: "Star " + lvNum + " of " + S.levels.length,
-          title: more ? "Level " + lvNum + " complete!" : "Every star is yours",
-          text: more ? "The garden goes deeper from here. " + (S.levels.length - lvNum) + (S.levels.length - lvNum === 1 ? " star" : " stars") + " to go, and the prizes only get bigger." : "",
-          button: more ? "Keep going" : "Claim the big one"
+          kicker: total + " out of " + total + " · Level " + lvNum,
+          title: lv.cleared || (more ? "Level " + lvNum + " complete!" : "Every star is yours"),
+          text: "Star " + lvNum + " of " + S.levels.length + " is yours.",
+          button: more ? "What did I win?" : "Claim the big one"
         });
       });
+      if (n.gift && n.gift !== "trip" && state.gifts.indexOf(n.gift) === -1) {
+        state.gifts.push(n.gift);
+        steps = steps.then(function () {
+          var g = S.gifts[n.gift];
+          return reward({ art: giftReveal(n.gift), artClass: "modal__art--reveal", kicker: g.level, title: g.reveal || g.title, text: "", button: "Keep playing" });
+        });
+      }
     }
-    save();
-
     steps.then(function () {
       if (n.gift === "trip") {
         if (state.gifts.indexOf("trip") === -1) state.gifts.push("trip");
@@ -764,7 +924,7 @@
           art: starsArt(stars()), artClass: "modal__art--stars",
           kicker: "Level " + (li + 1) + " of " + S.levels.length,
           title: lv.title,
-          text: lv.question + (li === 0 ? "<br><br><b>Win a level, earn a star.</b> Every star comes with a prize. Golden eggs are hidden everywhere too." : ""),
+          text: lv.question + (li === 0 ? "<br><br><b>Win a level, earn a star.</b> Every star comes with a prize. And " + S.eggs.from + " has left notes all around the garden. Find them." : ""),
           button: "Let's go"
         });
       });
@@ -774,6 +934,7 @@
       state.unread = 0; save();
       for (var k = state.eggs.length - unread; k < state.eggs.length; k++) (function (k) { chain = chain.then(function () { return showEggNote(k); }); })(k);
     }
+    if (pendingPee) { pendingPee = false; chain = chain.then(peeBreak); }
     chain.then(function () {
       returning = false;
       refreshHud();

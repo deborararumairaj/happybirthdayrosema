@@ -46,6 +46,12 @@
     sprout: '<path d="M24 42V22"/><path d="M24 24c-10 0-14-6-14-13 8 0 14 5 14 13zM24 21c0-8 6-13 14-13 0 7-4 13-14 13z"/><path d="M14 42h20"/>',
     target: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3" fill="currentColor"/>',
     trend: '<path d="M7 35l11-11 7 7 15-15"/><path d="M31 16h9v9"/>',
+    cake: '<path d="M8 40h32V26H8z"/><path d="M8 30c4 3 8-3 12 0s8-3 12 0 6-2 8 0"/><path d="M14 26v-6M24 26v-8M34 26v-6"/><path d="M14 17q2-3 0-5M24 15q2-3 0-5M34 17q2-3 0-5"/>',
+    boat: '<path d="M6 30h36l-6 10H12z"/><path d="M24 30V8l12 22"/><path d="M24 12 14 30"/><path d="M4 44q5-3 10 0t10 0 10 0 10 0"/>',
+    sus: '<path d="M14 24c0-8 4-14 10-14s10 6 10 14v12c0 3-2 5-4 5h-2c-2 0-2-2-2-4v-2h-4v2c0 2 0 4-2 4h-2c-2 0-4-2-4-5z"/><circle cx="24" cy="18" r="6"/><path d="M10 24v10"/>',
+    diner: '<path d="M8 30a16 16 0 0 1 32 0z"/><path d="M4 34h40"/><path d="M24 14v-4M20 10h8"/>',
+    pick: '<path d="M8 16c9-9 23-9 32 0"/><path d="M24 12 38 42"/><path d="M21 14l6-3"/>',
+    race: '<path d="M10 42V7"/><path d="M10 8h26l-5 7 5 7H10"/><path d="M16 8v14M22 8v14M28 8v14" stroke-dasharray="3 3"/>',
     car: '<path d="M5 33v-7l5-8h21l8 8h4v7z"/><circle cx="14" cy="34" r="4"/><circle cx="35" cy="34" r="4"/><path d="M13 18l-2 8h26l-6-8M17 11l2-4 3 3 2-4 2 4 3-3 2 4"/>'
   };
   function icon(name, cls) {
@@ -66,7 +72,7 @@
     '<path d="M18 50.5c8.5 5.5 19.5 5.5 28 0" stroke="#e8559a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
     '<circle cx="32" cy="56" r="3" fill="#f6c667"/></svg>';
 
-  var CHAR_ICON = { warrior: "sword", itgirl: "glasses", princess: "crown", passenger: "car" };
+  var CHAR_ICON = { crafty: "sword", original: "glasses", queen: "crown", warrior: "sword", itgirl: "glasses", princess: "crown", passenger: "car" };
 
   function avatarInner(ch) {
     if (!ch) return "";
@@ -347,9 +353,9 @@
      ============================================================ */
   Games.match = function (el, api) {
     var n = api.node;
-    var bonus = api.character.id === "warrior" ? 5 : 0;
-    var peek = api.character.id === "princess";
-    var perk = bonus ? "Warrior power: +5 seconds" : peek ? "Princess power: a sneak peek at every card" : "";
+    var bonus = api.character.id === "crafty" ? 5 : 0;
+    var peek = api.character.id === "queen";
+    var perk = bonus ? "Crafty Queen power: +5 seconds" : peek ? "Queen power: a royal sneak peek at every card" : "";
     var time = (n.time || 60) + bonus;
 
     ready(el, api, { icon: "cards", meta: "6 pairs · " + time + " seconds", perk: perk, button: "Start the clock" }, start);
@@ -533,10 +539,10 @@
      ============================================================ */
   Games.scramble = function (el, api) {
     var n = api.node, words = n.words.map(function (w) { return w.toUpperCase(); });
-    var bonus = api.character.id === "warrior" ? 5 : 0;
+    var bonus = api.character.id === "crafty" ? 5 : 0;
     var time = (n.time || 60) + bonus;
     var t = null;
-    ready(el, api, { icon: "letters", meta: words.length + " words · " + time + " seconds", perk: bonus ? "Warrior power: +5 seconds" : "", button: "Start the clock" }, function () {
+    ready(el, api, { icon: "letters", meta: words.length + " words · " + time + " seconds", perk: bonus ? "Crafty Queen power: +5 seconds" : "", button: "Start the clock" }, function () {
       t = api.timer(time, function () { api.lose("Time's up! So close. Try again?"); });
       next(0);
     });
@@ -632,10 +638,10 @@
      ============================================================ */
   Games.catch = function (el, api) {
     var n = api.node;
-    var bonus = api.character.id === "warrior" ? 5 : 0;
+    var bonus = api.character.id === "crafty" ? 5 : 0;
     var itgirl = false;
     var time = (n.time || 30) + bonus, target = n.target || 15;
-    var perk = bonus ? "Warrior power: +5 seconds" : itgirl ? "It Girl power: hearts count double" : "";
+    var perk = bonus ? "Crafty Queen power: +5 seconds" : itgirl ? "It Girl power: hearts count double" : "";
     var raf = null, t = null, alive = true;
     ready(el, api, { icon: "gift", meta: "Score " + target + " in " + time + " seconds. Bills cost you 2.", perk: perk, button: "Start" }, start);
 
@@ -751,11 +757,11 @@
 
   Games.guess = function (el, api) {
     var n = api.node, items = shuffle(n.items), need = Math.min(n.need || 4, items.length);
-    var bonus = api.character.id === "warrior" ? 5 : 0;
-    var freeOpts = api.character.id === "itgirl";
+    var bonus = api.character.id === "crafty" ? 5 : 0;
+    var freeOpts = api.character.id === "original";
     var time = (n.time || 90) + bonus, t = null, alive = true;
     var word = n.kind === "trend" ? "trend" : "song";
-    var perk = bonus ? "Warrior power: +5 seconds" : freeOpts ? "It Girl power: answer options from the start" : "";
+    var perk = bonus ? "Crafty Queen power: +5 seconds" : freeOpts ? "Original power: answer options from the start" : "";
     ready(el, api, { icon: n.kind === "trend" ? "trend" : "note", meta: "Get " + need + " of " + items.length + " · " + time + " seconds", perk: perk, button: "Start the clock" }, function () {
       t = api.timer(time, function () { alive = false; api.lose("Time's up! You got " + got + " of " + need + ". Again?"); });
       round(0);
@@ -832,14 +838,14 @@
   };
   Games.farm = function (el, api) {
     var n = api.node;
-    var bonus = api.character.id === "warrior" ? 5 : 0;
+    var bonus = api.character.id === "crafty" ? 5 : 0;
     var time = (n.time || 100) + bonus, t = null, alive = true, tick = null;
     var orders = n.orders || [
       { who: "Debi Debi's café", need: { wheat: 3, strawberry: 2 } },
       { who: api.dogName + "'s snack stand", need: { corn: 3, tulip: 2 } },
       { who: "The garden market", need: { wheat: 2, strawberry: 2, tulip: 2 } }
     ];
-    ready(el, api, { icon: "sprout", meta: "Fill " + orders.length + " orders · " + time + " seconds", perk: bonus ? "Warrior power: +5 seconds" : "", button: "Open the farm" }, start);
+    ready(el, api, { icon: "sprout", meta: "Fill " + orders.length + " orders · " + time + " seconds", perk: bonus ? "Crafty Queen power: +5 seconds" : "", button: "Open the farm" }, start);
 
     function start() {
       var barn = { wheat: 0, corn: 0, strawberry: 0, tulip: 0 }, seed = "wheat", filled = 0;
@@ -934,159 +940,1103 @@
      ============================================================ */
   Games.shooter = function (el, api) {
     var n = api.node;
-    var bonus = api.character.id === "warrior" ? 5 : 0;
+    var bonus = api.character.id === "crafty" ? 5 : 0;
     var time = (n.time || 35) + bonus, shotsMax = n.shots || 7, need = n.hits || 4;
     var raf = null, t = null, alive = true, cleanupFns = [];
+    var callsign = (api.character.name || "Rose").replace(/^The /, "").toUpperCase();
     ready(el, api, {
-      icon: "target", meta: "Hit " + need + " targets · " + shotsMax + " shots · " + time + " seconds",
-      perk: bonus ? "Warrior power: +5 seconds" : "", button: "Start running"
+      icon: "target", meta: "Drop " + need + " targets · " + shotsMax + " rounds · " + time + " seconds",
+      perk: bonus ? "Crafty Queen power: +5 seconds" : "", button: "Lock and load"
     }, start);
 
     function start() {
       el.innerHTML =
-        '<div class="shooter">' +
-          '<div class="shooter__hud"><span class="shooter__hits">🎯 <b>0</b> / ' + need + '</span><span class="shooter__ammo"></span></div>' +
+        '<div class="shooter shooter--ops">' +
+          '<div class="shooter__hud">' +
+            '<span class="ops-chip"><small>Operation</small>Birthday</span>' +
+            '<span class="ops-chip ops-chip--hits"><small>Targets</small><b>0</b>/' + need + '</span>' +
+            '<span class="ops-chip ops-chip--ammo"><small>Ammo</small><b>' + shotsMax + '</b>/' + shotsMax + '<span class="shooter__ammo"></span></span>' +
+          '</div>' +
+          '<div class="ops-feed" aria-live="polite"></div>' +
           '<canvas class="shooter__canvas"></canvas>' +
-          '<p class="shooter__help">Move to aim, tap or click to shoot. The sight sways while you run, so time it.</p>' +
+          '<p class="shooter__help">Callsign <b>' + esc(callsign) + '</b>. You\'re on the move: aim, then click or tap to fire. Headshots count double points. Every round counts.</p>' +
         "</div>";
-      var cv = el.querySelector("canvas"), cx = cv.getContext("2d"), ammoEl = el.querySelector(".shooter__ammo"), hitsEl = el.querySelector(".shooter__hits b");
+      var cv = el.querySelector("canvas"), cx = cv.getContext("2d"), ammoEl = el.querySelector(".shooter__ammo"), ammoNum = el.querySelector(".ops-chip--ammo b"), hitsEl = el.querySelector(".ops-chip--hits b"), feed = el.querySelector(".ops-feed");
       var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
       function size() { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
       size();
       window.addEventListener("resize", size); cleanupFns.push(function () { window.removeEventListener("resize", size); });
 
-      var runner = new Image(), runnerOk = false;
-      runner.onload = function () { runnerOk = true; };
-      runner.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(window.World.figure(api.character).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
-      if (api.character.image) {
-        var real = new Image();
-        real.onload = function () { runner = real; runnerOk = true; };
-        real.src = api.character.image;
+      var shots = shotsMax, hits = 0, targets = [], fx = [], casings = [], spawnT = .5, scroll = 0, kick = 0, shake = 0, elapsed = 0, flash = 0, hitmark = 0, tracer = null;
+      var aim = { x: W * .55, y: H * .45 };
+      function drawAmmo() {
+        ammoNum.textContent = shots; ammoEl.innerHTML = "";
+        for (var i = 0; i < shotsMax; i++) ammoEl.innerHTML += '<i class="' + (i < shots ? "" : "is-used") + '"></i>';
+        ammoEl.parentNode.classList.toggle("is-low", shots <= 2);
       }
-
-      var shots = shotsMax, hits = 0, targets = [], puffs = [], spawnT = .6, scroll = 0, kick = 0, shake = 0, elapsed = 0;
-      var aim = { x: W * .6, y: H * .45 }, pointerType = "mouse";
-      function drawAmmo() { ammoEl.innerHTML = ""; for (var i = 0; i < shotsMax; i++) ammoEl.innerHTML += '<i class="' + (i < shots ? "" : "is-used") + '"></i>'; }
       drawAmmo();
-
-      function sway() { return { x: Math.sin(elapsed * 2.1) * 16 + Math.sin(elapsed * 5.3) * 5, y: Math.cos(elapsed * 1.6) * 12 + Math.sin(elapsed * 4.1) * 4 - kick }; }
-      function sight() { var s = sway(); return { x: aim.x + s.x, y: aim.y + s.y }; }
-      function setAim(e) {
-        var r = cv.getBoundingClientRect();
-        aim.x = e.clientX - r.left;
-        aim.y = e.clientY - r.top - (e.pointerType === "touch" ? 70 : 0);
+      function say(txt, good) {
+        var p = document.createElement("p"); p.className = "ops-feed__line" + (good ? " is-good" : ""); p.textContent = txt;
+        feed.appendChild(p); setTimeout(function () { p.remove(); }, 2200);
+        while (feed.children.length > 3) feed.firstChild.remove();
       }
-      cv.addEventListener("pointermove", function (e) { pointerType = e.pointerType; setAim(e); });
-      cv.addEventListener("pointerdown", function (e) { pointerType = e.pointerType; setAim(e); if (e.pointerType === "mouse") fire(); });
+
+      // running: the whole view bobs and the sight drifts
+      function sway() { return { x: Math.sin(elapsed * 2.1) * 14 + Math.sin(elapsed * 5.3) * 4, y: Math.cos(elapsed * 1.6) * 10 + Math.abs(Math.sin(elapsed * 6)) * 5 - kick }; }
+      function sight() { var s = sway(); return { x: aim.x + s.x, y: aim.y + s.y }; }
+      function setAim(e) { var r = cv.getBoundingClientRect(); aim.x = e.clientX - r.left; aim.y = e.clientY - r.top - (e.pointerType === "touch" ? 70 : 0); }
+      cv.addEventListener("pointermove", setAim);
+      cv.addEventListener("pointerdown", function (e) { setAim(e); if (e.pointerType === "mouse") fire(); });
       cv.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") fire(); });
+
+      function muzzle() { var b = gunBase(); return { x: b.x - 150 * b.s, y: b.y - 62 * b.s }; }
+      function gunBase() { var s = Math.min(1.1, W / 800); return { x: W * .8 + (aim.x - W / 2) * .08, y: H + 10 + Math.abs(Math.sin(elapsed * 6)) * 6 + kick * .8, s: s }; }
 
       function fire() {
         if (!alive || shots <= 0) return;
         shots--; drawAmmo();
         var s = sight(), hit = null;
         targets.forEach(function (tg) {
-          if (tg.hit || tg.y > tg.top + 10) return;
-          var d = Math.hypot(s.x - tg.x, s.y - tg.y);
-          if (d < tg.r && (!hit || d < hit.d)) hit = { tg: tg, d: d };
+          if (tg.hit || tg.rise < .85) return;
+          var hx = tg.x, hy = tg.y - tg.r * 1.55, head = Math.hypot(s.x - hx, s.y - hy) < tg.r * .5;
+          var body = Math.abs(s.x - tg.x) < tg.r * .78 && s.y > tg.y - tg.r * 1.05 && s.y < tg.y + tg.r * 1.3;
+          if (head || body) { var d = Math.hypot(s.x - tg.x, s.y - tg.y); if (!hit || d < hit.d) hit = { tg: tg, d: d, head: head }; }
         });
-        kick = 18; shake = 6;
-        api.sfx("tap");
+        kick = 20; shake = 7; flash = 1;
+        var m = muzzle(); tracer = { x1: m.x, y1: m.y, x2: s.x, y2: s.y, life: 1 };
+        casings.push({ x: m.x + 60, y: m.y + 30, vx: 120 + Math.random() * 80, vy: -220 - Math.random() * 80, r: 0 });
+        api.sfx("shot");
         if (hit) {
-          hit.tg.hit = true; hit.tg.spin = 0; hits++;
-          hitsEl.textContent = hits;
-          puffs.push({ x: hit.tg.x, y: hit.tg.y - 40, text: hit.d < hit.tg.r * .3 ? "Bullseye!" : "Hit!", life: 1 });
-          api.sfx(hit.d < hit.tg.r * .3 ? "win" : "coin");
-          if (hits >= need) { end(true); return; }
+          hit.tg.hit = true; hits++; hitsEl.textContent = hits; hitmark = 1;
+          for (var i = 0; i < 12; i++) fx.push({ x: s.x, y: s.y, vx: (Math.random() - .5) * 360, vy: (Math.random() - .8) * 300, life: .6 + Math.random() * .3, spark: true });
+          fx.push({ x: hit.tg.x, y: hit.tg.y - hit.tg.r * 2.2, text: hit.head ? "HEADSHOT" : "TARGET DOWN", life: 1 });
+          say((hit.head ? "Headshot" : "Target down") + "  ·  " + hits + "/" + need, true);
+          setTimeout(function () { api.sfx(hit.head ? "win" : "coin"); }, 60);
+          if (hits >= need) { say("Area clear. Nice shooting, " + callsign + ".", true); end(true); return; }
         } else {
-          puffs.push({ x: s.x, y: s.y, text: "", life: .6, miss: true });
+          fx.push({ x: s.x, y: s.y, life: .8, dust: true });
+          if (shots === 2) say("Two rounds left. Make them count.");
         }
-        if (shots <= 0 && hits < need) setTimeout(function () { if (alive) end(false, "Out of shots! " + hits + " of " + need + " hit. Reload?"); }, 500);
+        if (shots <= 0 && hits < need) setTimeout(function () { if (alive) end(false, "Out of ammo! " + hits + " of " + need + " down. Reload and go again?"); }, 600);
       }
       function spawn() {
-        var r = Math.min(W, H) * (.065 + Math.random() * .03);
-        var groundY = H * .78;
+        var groundY = H * .8, depth = .6 + Math.random() * .5;
+        var r = Math.max(18, Math.min(W, H) * .07 * depth);
         targets.push({
-          x: W * (.35 + Math.random() * .55), r: Math.max(22, r), top: groundY - (H * (.18 + Math.random() * .25)),
-          y: groundY + 40, state: "up", life: Math.max(1.1, 2.1 - elapsed / 30), vx: Math.random() < .35 ? (Math.random() < .5 ? -1 : 1) * (30 + Math.random() * 50) : 0
+          x: W * (.18 + Math.random() * .7), y: groundY - H * (.02 + (1.1 - depth) * .22), r: r, depth: depth,
+          rise: 0, up: true, life: Math.max(1.2, 2.3 - elapsed / 25), fall: 0,
+          vx: Math.random() < .4 ? (Math.random() < .5 ? -1 : 1) * (40 + Math.random() * 60) : 0
         });
+        targets.sort(function (a, b) { return a.depth - b.depth; });
       }
       function end(won, msg) {
         if (!alive) return;
         alive = false; cancelAnimationFrame(raf);
-        if (won) { t.stop(); setTimeout(api.win, 500); } else api.lose(msg || "Time's up!");
+        if (won) { t.stop(); setTimeout(api.win, 900); } else api.lose(msg || "Time's up!");
       }
-      t = api.timer(time, function () { end(false, "Time's up! " + hits + " of " + need + " hit. Go again?"); });
+      t = api.timer(time, function () { end(false, "Time's up! " + hits + " of " + need + " down. Go again?"); });
+      say("Moving in. Targets ahead.");
 
+      function building(x, w, h, col, groundY) {
+        cx.fillStyle = col; cx.fillRect(x, groundY - h, w, h);
+        cx.fillStyle = "rgba(255,200,120,.18)";
+        for (var wy = groundY - h + 12; wy < groundY - 14; wy += 22) for (var wx = x + 8; wx < x + w - 12; wx += 20) if ((wx * 7 + wy * 3) % 5 > 1) cx.fillRect(wx, wy, 9, 10);
+      }
       var last = 0;
       function frame(ts) {
         if (!alive) return;
         var dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts; elapsed += dt;
-        scroll += dt * 160; kick *= .85; shake *= .85;
+        scroll += dt * 140; kick *= .82; shake *= .84; flash *= .6; hitmark *= .9;
         spawnT -= dt;
-        if (spawnT <= 0 && targets.filter(function (x) { return !x.hit; }).length < 3) { spawn(); spawnT = .9 + Math.random() * .8; }
+        if (spawnT <= 0 && targets.filter(function (x) { return !x.hit; }).length < 3) { spawn(); spawnT = .8 + Math.random() * .8; }
+        var groundY = H * .8;
         cx.save();
         if (shake > .3) cx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
-        var sky = cx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, "#ffc7dd"); sky.addColorStop(.6, "#ffe3d2"); sky.addColorStop(1, "#ffd8b8");
+        // dusk sky
+        var sky = cx.createLinearGradient(0, 0, 0, groundY);
+        sky.addColorStop(0, "#1d2b3a"); sky.addColorStop(.55, "#8a5a4a"); sky.addColorStop(1, "#e8a35f");
         cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
-        cx.fillStyle = "rgba(255,255,255,.7)"; cx.beginPath(); cx.arc(W * .78, H * .22, 44, 0, 7); cx.fill();
-        function hills(speed, baseY, amp, col, per) {
-          cx.fillStyle = col; cx.beginPath(); cx.moveTo(0, H);
-          for (var x = 0; x <= W + 20; x += 20) cx.lineTo(x, baseY + Math.sin((x + scroll * speed) / per) * amp + Math.sin((x + scroll * speed) / (per * .37)) * amp * .4);
-          cx.lineTo(W, H); cx.fill();
+        cx.fillStyle = "rgba(255,214,150,.9)"; cx.beginPath(); cx.arc(W * .72, groundY - H * .12, 34, 0, 7); cx.fill();
+        // far ridges
+        function ridge(speed, baseY, amp, col, per) {
+          cx.fillStyle = col; cx.beginPath(); cx.moveTo(0, groundY);
+          for (var x = 0; x <= W + 20; x += 16) { var u = (x + scroll * speed) / per; cx.lineTo(x, baseY - Math.abs(Math.sin(u)) * amp - Math.abs(Math.sin(u * 2.7)) * amp * .35); }
+          cx.lineTo(W, groundY); cx.fill();
         }
-        hills(.2, H * .55, 18, "#f3b9cf", 140);
-        hills(.5, H * .66, 14, "#a9cf9a", 90);
-        var groundY = H * .78;
-        cx.fillStyle = "#e9d9b8"; cx.fillRect(0, groundY, W, H - groundY);
-        cx.fillStyle = "#d8c29a";
-        for (var fx = -((scroll * 1.2) % 80); fx < W; fx += 80) cx.fillRect(fx, groundY + 16, 40, 5);
+        ridge(.1, groundY - H * .12, H * .14, "#4a3a44", 160);
+        // compound: buildings and containers scrolling past
+        var off = (scroll * .45) % 420;
+        for (var bx = -off - 60; bx < W + 100; bx += 420) {
+          building(bx, 120, H * .22, "#3b3037", groundY);
+          building(bx + 150, 80, H * .14, "#433640", groundY);
+          cx.fillStyle = "#5b4a3a"; cx.fillRect(bx + 250, groundY - 46, 110, 46);
+          cx.strokeStyle = "rgba(0,0,0,.25)"; cx.lineWidth = 2;
+          for (var cl = bx + 258; cl < bx + 355; cl += 12) { cx.beginPath(); cx.moveTo(cl, groundY - 44); cx.lineTo(cl, groundY - 2); cx.stroke(); }
+        }
+        // ground
+        var gr = cx.createLinearGradient(0, groundY, 0, H);
+        gr.addColorStop(0, "#b98a5c"); gr.addColorStop(1, "#7a5638");
+        cx.fillStyle = gr; cx.fillRect(0, groundY, W, H - groundY);
+        cx.strokeStyle = "rgba(60,35,20,.35)"; cx.lineWidth = 3;
+        for (var tx = -((scroll * 1.4) % 60); tx < W; tx += 60) { cx.beginPath(); cx.moveTo(tx, groundY + 30); cx.lineTo(tx + 26, groundY + 30); cx.stroke(); }
 
+        // targets: steel silhouettes that pop up from behind sandbags
         targets = targets.filter(function (tg) {
           tg.x += tg.vx * dt;
-          if (tg.hit) { tg.spin += dt * 9; tg.y += dt * 300; }
-          else if (tg.state === "up") { tg.y += (tg.top - tg.y) * Math.min(1, dt * 10); tg.life -= dt; if (tg.life <= 0) tg.state = "down"; }
-          else tg.y += dt * 420;
-          if (tg.y > groundY + 60) return false;
+          if (tg.x < W * .08 || tg.x > W * .95) tg.vx *= -1;
+          if (tg.hit) tg.fall = Math.min(1, tg.fall + dt * 3.5);
+          else if (tg.up) { tg.rise = Math.min(1, tg.rise + dt * 5); tg.life -= dt; if (tg.life <= 0) tg.up = false; }
+          else tg.rise -= dt * 4;
+          if (tg.rise <= 0 && !tg.up) return false;
+          if (tg.fall >= 1 && (tg.dead = (tg.dead || 0) + dt) > .6) return false;
+          var r = tg.r, baseY = tg.y + r * 1.4;
           cx.save();
-          cx.fillStyle = "#8a6a4a"; cx.fillRect(tg.x - 4, tg.y, 8, groundY - tg.y + 30);
-          cx.translate(tg.x, tg.y);
-          if (tg.hit) cx.scale(Math.cos(tg.spin), 1);
-          [[1, "#ffffff"], [.8, "#e8559a"], [.6, "#ffffff"], [.4, "#e8559a"], [.2, "#f6c667"]].forEach(function (ring) {
-            cx.fillStyle = ring[1]; cx.beginPath(); cx.arc(0, 0, tg.r * ring[0], 0, 7); cx.fill();
-          });
-          cx.strokeStyle = "rgba(0,0,0,.15)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 0, tg.r, 0, 7); cx.stroke();
+          cx.beginPath(); cx.rect(tg.x - r * 3, 0, r * 6, baseY); cx.clip();
+          cx.translate(tg.x, baseY);
+          cx.scale(1, (tg.hit ? Math.cos(tg.fall * 1.45) : 1));
+          cx.translate(0, (1 - Math.min(1, tg.rise)) * r * 3.2);
+          // silhouette
+          cx.fillStyle = tg.hit ? "#6b6f64" : "#3d4436";
+          cx.beginPath();
+          cx.moveTo(-r * .8, 0); cx.lineTo(-r * .8, -r * 1.9); cx.quadraticCurveTo(-r * .8, -r * 2.35, -r * .35, -r * 2.45);
+          cx.lineTo(r * .35, -r * 2.45); cx.quadraticCurveTo(r * .8, -r * 2.35, r * .8, -r * 1.9); cx.lineTo(r * .8, 0); cx.closePath(); cx.fill();
+          cx.beginPath(); cx.arc(0, -r * 2.95, r * .5, 0, 7); cx.fill();
+          cx.strokeStyle = "rgba(255,255,255,.55)"; cx.lineWidth = 2;
+          cx.beginPath(); cx.arc(0, -r * 1.4, r * .42, 0, 7); cx.stroke();
+          cx.beginPath(); cx.arc(0, -r * 1.4, r * .16, 0, 7); cx.stroke();
+          cx.beginPath(); cx.arc(0, -r * 2.95, r * .2, 0, 7); cx.stroke();
           cx.restore();
+          // sandbags in front
+          cx.fillStyle = "#9c7d55";
+          for (var sb = -2; sb <= 2; sb++) { cx.beginPath(); cx.ellipse(tg.x + sb * r * .62, baseY - r * .12, r * .4, r * .24, 0, 0, 7); cx.fill(); }
+          cx.fillStyle = "#8a6c47";
+          for (var sb2 = -1.5; sb2 <= 1.5; sb2++) { cx.beginPath(); cx.ellipse(tg.x + sb2 * r * .62, baseY - r * .48, r * .38, r * .22, 0, 0, 7); cx.fill(); }
           return true;
         });
-        // the runner, bobbing along
-        var bob = Math.abs(Math.sin(elapsed * 9)) * 8, rh = Math.min(H * .34, 170), rw = rh * (runnerOk && runner.naturalWidth ? runner.naturalWidth / runner.naturalHeight : 100 / 190);
-        cx.fillStyle = "rgba(60,20,40,.15)"; cx.beginPath(); cx.ellipse(W * .1 + rw / 2, groundY + 30, rw * .4, 6, 0, 0, 7); cx.fill();
-        if (runnerOk) cx.drawImage(runner, W * .1, groundY + 30 - rh - bob, rw, rh);
-        // effects
-        puffs = puffs.filter(function (p) {
-          p.life -= dt * 1.4;
-          if (p.life <= 0) return false;
-          cx.globalAlpha = Math.max(0, p.life);
-          if (p.miss) { cx.fillStyle = "#b9a58a"; cx.beginPath(); cx.arc(p.x, p.y, 10 * (1.6 - p.life), 0, 7); cx.fill(); }
-          else { cx.fillStyle = "#1e1a1f"; cx.font = "800 20px Poppins, sans-serif"; cx.textAlign = "center"; cx.fillText(p.text, p.x, p.y - (1 - p.life) * 30); }
-          cx.globalAlpha = 1;
-          return true;
+
+        // tracer + effects
+        if (tracer && tracer.life > 0) {
+          cx.strokeStyle = "rgba(255,230,150," + tracer.life + ")"; cx.lineWidth = 2;
+          cx.beginPath(); cx.moveTo(tracer.x1, tracer.y1); cx.lineTo(tracer.x2, tracer.y2); cx.stroke();
+          tracer.life -= dt * 8;
+        }
+        fx = fx.filter(function (p) {
+          p.life -= dt * 1.3; if (p.life <= 0) return false;
+          cx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5));
+          if (p.spark) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 700 * dt; cx.fillStyle = "#ffd27a"; cx.fillRect(p.x, p.y, 3, 3); }
+          else if (p.dust) { cx.fillStyle = "rgba(200,170,130,.7)"; cx.beginPath(); cx.arc(p.x, p.y, 14 * (1.3 - p.life), 0, 7); cx.fill(); }
+          else { cx.fillStyle = "#fff"; cx.font = "800 16px Poppins, sans-serif"; cx.textAlign = "center"; cx.fillText(p.text, p.x, p.y - (1 - p.life) * 26); }
+          cx.globalAlpha = 1; return true;
         });
-        // the sight
+
+        // the rifle, first person
+        var g = gunBase(), ang = Math.atan2(aim.y - g.y, aim.x - g.x) + Math.PI;
+        cx.save(); cx.translate(g.x, g.y); cx.rotate(Math.max(-.35, Math.min(.5, ang - .35)) * .35); cx.scale(g.s, g.s);
+        cx.fillStyle = "#1c1d1f";
+        cx.beginPath(); cx.moveTo(-150, -70); cx.lineTo(-40, -78); cx.lineTo(60, -70); cx.lineTo(120, -40); cx.lineTo(140, 40); cx.lineTo(60, 40); cx.lineTo(20, -30); cx.lineTo(-150, -56); cx.closePath(); cx.fill();
+        cx.fillStyle = "#2b2d30"; cx.fillRect(-60, -98, 70, 18); cx.fillRect(-40, -104, 30, 8);
+        cx.fillStyle = "#e8609d"; cx.fillRect(-58, -95, 6, 12);
+        cx.fillStyle = "#24262a"; cx.beginPath(); cx.moveTo(-20, -56); cx.lineTo(10, -56); cx.lineTo(0, 10); cx.lineTo(-30, 10); cx.closePath(); cx.fill();
+        cx.fillStyle = "#151617"; cx.fillRect(-175, -68, 30, 8);
+        cx.fillStyle = "#c98e6a"; cx.beginPath(); cx.ellipse(-90, -52, 34, 18, -.2, 0, 7); cx.fill();
+        cx.restore();
+        if (flash > .05) {
+          var m = muzzle(); cx.fillStyle = "rgba(255,210,120," + flash + ")";
+          cx.beginPath(); for (var k = 0; k < 10; k++) { var a = k / 10 * Math.PI * 2, rr = (k % 2 ? 14 : 36) * flash; cx.lineTo(m.x + Math.cos(a) * rr, m.y + Math.sin(a) * rr); } cx.fill();
+          cx.fillStyle = "rgba(255,180,90," + flash * .25 + ")"; cx.fillRect(0, 0, W, H);
+        }
+        casings = casings.filter(function (c) {
+          c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 900 * dt; c.r += dt * 14;
+          if (c.y > H + 20) return false;
+          cx.save(); cx.translate(c.x, c.y); cx.rotate(c.r); cx.fillStyle = "#d9a441"; cx.fillRect(-5, -2, 10, 4); cx.restore(); return true;
+        });
+
+        // vignette
+        var vg = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75);
+        vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.45)");
+        cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+
+        // red-dot reticle + hit marker
         var s = sight();
-        cx.strokeStyle = "#1e1a1f"; cx.lineWidth = 2.5;
-        cx.beginPath(); cx.arc(s.x, s.y, 20, 0, 7); cx.stroke();
-        cx.beginPath(); cx.moveTo(s.x - 30, s.y); cx.lineTo(s.x - 8, s.y); cx.moveTo(s.x + 8, s.y); cx.lineTo(s.x + 30, s.y);
-        cx.moveTo(s.x, s.y - 30); cx.lineTo(s.x, s.y - 8); cx.moveTo(s.x, s.y + 8); cx.lineTo(s.x, s.y + 30); cx.stroke();
-        cx.fillStyle = "#e8559a"; cx.beginPath(); cx.arc(s.x, s.y, 3, 0, 7); cx.fill();
+        cx.strokeStyle = "rgba(255,255,255,.85)"; cx.lineWidth = 2;
+        cx.beginPath(); cx.moveTo(s.x - 22, s.y); cx.lineTo(s.x - 9, s.y); cx.moveTo(s.x + 9, s.y); cx.lineTo(s.x + 22, s.y); cx.moveTo(s.x, s.y + 9); cx.lineTo(s.x, s.y + 22); cx.stroke();
+        cx.fillStyle = "#ff3b5c"; cx.shadowColor = "#ff3b5c"; cx.shadowBlur = 8; cx.beginPath(); cx.arc(s.x, s.y, 3, 0, 7); cx.fill(); cx.shadowBlur = 0;
+        if (hitmark > .05) {
+          cx.strokeStyle = "rgba(255,255,255," + hitmark + ")"; cx.lineWidth = 3;
+          [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { cx.beginPath(); cx.moveTo(s.x + q[0] * 8, s.y + q[1] * 8); cx.lineTo(s.x + q[0] * 18, s.y + q[1] * 18); cx.stroke(); });
+        }
         cx.restore();
         raf = requestAnimationFrame(frame);
       }
       raf = requestAnimationFrame(frame);
-      el._test = { fire: fire, aimAt: function (x, y) { var s = sway(); aim.x = x - s.x; aim.y = y - s.y; }, targets: function () { return targets; } };
+      el._test = {
+        fire: fire,
+        aimAt: function (x, y) { var s = sway(); aim.x = x - s.x; aim.y = y - s.y; },
+        targets: function () { return targets.map(function (tg) { return { x: tg.x, y: tg.y - tg.r * 1.4, top: tg.y - tg.r * 1.4, hit: tg.hit, state: tg.rise >= .85 && tg.up ? "up" : "down" }; }); }
+      };
     }
     return function () { alive = false; cancelAnimationFrame(raf); if (t) t.stop(); cleanupFns.forEach(function (f) { f(); }); };
+  };
+
+
+  /* ============================================================
+     Rally: a top-down race. Arrow keys / WASD, or the 4 buttons.
+     ============================================================ */
+  Games.race = function (el, api) {
+    var n = api.node;
+    var bonus = api.character.id === "crafty" ? 5 : 0;
+    var time = (n.time || 70) + bonus, LEN = n.length || 7000;
+    var raf = null, t = null, alive = true, cleanupFns = [];
+    ready(el, api, {
+      icon: "race", meta: "Finish first · " + time + " seconds · arrow keys, WASD or the buttons",
+      perk: bonus ? "Crafty Queen power: +5 seconds" : "", button: "Start your engine"
+    }, start);
+
+    function start() {
+      el.innerHTML =
+        '<div class="race">' +
+          '<div class="race__hud"><span class="race__pos">P<b>4</b>/4</span><span class="race__bar"><i></i></span><span class="race__spd"><b>0</b> km/h</span></div>' +
+          '<canvas class="race__canvas" tabindex="0"></canvas>' +
+          '<div class="race__count" aria-live="polite"></div>' +
+          '<div class="race__pad">' +
+            '<button type="button" data-k="left" aria-label="Steer left">◀</button>' +
+            '<div class="race__pad-mid"><button type="button" data-k="up" aria-label="Accelerate">▲</button><button type="button" data-k="down" aria-label="Brake">▼</button></div>' +
+            '<button type="button" data-k="right" aria-label="Steer right">▶</button>' +
+          "</div>" +
+          '<p class="race__help">▲ go · ▼ brake · ◀ ▶ steer. Stay on the road, dodge the cones, hit the pink arrows for a boost.</p>' +
+        "</div>";
+      var cv = el.querySelector("canvas"), cx = cv.getContext("2d");
+      var posEl = el.querySelector(".race__pos b"), barEl = el.querySelector(".race__bar i"), spdEl = el.querySelector(".race__spd b"), countEl = el.querySelector(".race__count");
+      var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function size() { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      size(); window.addEventListener("resize", size); cleanupFns.push(function () { window.removeEventListener("resize", size); });
+
+      var keys = {};
+      var KEYMAP = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+      function kd(e) { var k = KEYMAP[e.code]; if (k) { keys[k] = true; e.preventDefault(); } }
+      function ku(e) { var k = KEYMAP[e.code]; if (k) { keys[k] = false; e.preventDefault(); } }
+      window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
+      cleanupFns.push(function () { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); });
+      Array.prototype.forEach.call(el.querySelectorAll(".race__pad button"), function (b) {
+        var k = b.getAttribute("data-k");
+        function on(e) { e.preventDefault(); keys[k] = true; b.classList.add("is-on"); }
+        function off() { keys[k] = false; b.classList.remove("is-on"); }
+        b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off);
+      });
+      cv.focus();
+
+      function center(d) { return Math.sin(d / 520) * .9 + Math.sin(d / 210 + 1) * .35; }
+      var MAX = 330, me = { d: 0, x: 0, v: 0, name: "You", col: "#e8609d", me: true, spin: 0, boost: 0 };
+      var rivals = [
+        { d: 0, x: -.55, v: 0, name: "Debi Debi", col: "#7fd6c2", top: 300, lane: -.45 },
+        { d: 0, x: .55, v: 0, name: api.dogName || "Mochi", col: "#f6c667", top: 292, lane: .45 },
+        { d: -40, x: 0, v: 0, name: "The boys", col: "#6f8cff", top: 306, lane: 0 }
+      ];
+      var cars = [me].concat(rivals);
+      me.d = -40; me.x = 0;
+      // obstacles
+      var items = [], rng = 7;
+      function rand() { rng = (rng * 16807) % 2147483647; return rng / 2147483647; }
+      for (var d0 = 500; d0 < LEN - 200; d0 += 170 + rand() * 180) items.push({ d: d0, off: (rand() - .5) * 1.5, kind: rand() < .28 ? "boost" : "cone", hit: false });
+
+      var started = false, finished = false, elapsed = 0, countdown = 3.2, place = 4;
+      t = null;
+      function end(won, msg) {
+        if (!alive) return;
+        alive = false; cancelAnimationFrame(raf);
+        if (won) { if (t) t.stop(); setTimeout(api.win, 1200); } else api.lose(msg);
+      }
+      function toScreen(d, x) { var sc = H / 900; return { y: H * .78 - (d - me.d) * sc, x: W / 2 + (x + center(d) - center(me.d)) * W * .26 }; }
+      function drawCar(c, p, sc) {
+        cx.save(); cx.translate(p.x, p.y); cx.rotate((c.spin || 0) + (c.steer || 0) * .25); cx.scale(sc, sc);
+        cx.fillStyle = "rgba(0,0,0,.25)"; cx.fillRect(-15, -22, 34, 50);
+        cx.fillStyle = "#1e1a1f"; [[-17, -16], [11, -16], [-17, 10], [11, 10]].forEach(function (w) { cx.fillRect(w[0], w[1], 6, 12); });
+        cx.fillStyle = c.col; cx.beginPath(); if (cx.roundRect) cx.roundRect(-13, -26, 26, 52, 8); else cx.rect(-13, -26, 26, 52); cx.fill();
+        cx.fillStyle = "rgba(30,26,31,.75)"; cx.fillRect(-9, -14, 18, 10); cx.fillRect(-9, 8, 18, 6);
+        cx.fillStyle = "#fff"; cx.fillRect(-2, -26, 4, 52);
+        if (c.me) { cx.fillStyle = "#fff"; cx.font = "800 9px Poppins, sans-serif"; cx.textAlign = "center"; cx.fillText("21", 0, 4); }
+        cx.restore();
+        cx.fillStyle = "rgba(255,255,255,.9)"; cx.font = "700 11px Poppins, sans-serif"; cx.textAlign = "center";
+        if (!c.me) cx.fillText(c.name, p.x, p.y - 34 * sc);
+      }
+
+      var last = 0;
+      function frame(ts) {
+        if (!alive) return;
+        var dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts;
+        if (!started) {
+          countdown -= dt;
+          var c = Math.ceil(countdown - .2);
+          var txt = c > 0 ? String(c) : "GO!";
+          if (countEl.textContent !== txt) { countEl.textContent = txt; countEl.classList.remove("is-on"); void countEl.offsetWidth; countEl.classList.add("is-on"); api.sfx(c > 0 ? "tap" : "coin"); }
+          if (countdown <= 0) { started = true; setTimeout(function () { countEl.textContent = ""; }, 600); t = api.timer(time, function () { end(false, "Out of time! Floor it and go again?"); }); }
+        } else if (!finished) {
+          elapsed += dt;
+          // player physics
+          var top = MAX * (me.boost > 0 ? 1.3 : 1);
+          if (keys.up) me.v += 190 * dt; else me.v -= 60 * dt;
+          if (keys.down) me.v -= 380 * dt;
+          var steer = (keys.left ? -1 : 0) + (keys.right ? 1 : 0); me.steer = steer;
+          me.x += steer * dt * (1.2 + me.v / MAX * .9);
+          var offRoad = Math.abs(me.x) > 1.05;
+          if (offRoad) top *= .45;
+          me.v = Math.max(0, Math.min(top, me.v > top ? me.v - 300 * dt : me.v));
+          me.x = Math.max(-1.6, Math.min(1.6, me.x));
+          me.boost -= dt; me.spin *= .9;
+          me.d += me.v * dt;
+          // rivals
+          rivals.forEach(function (r, i) {
+            var want = r.top * (.92 + .08 * Math.sin(elapsed * .7 + i * 2));
+            r.v += (want - r.v) * Math.min(1, dt * .9);
+            r.x += (r.lane + Math.sin(elapsed * .9 + i) * .2 - r.x) * dt * 2;
+            r.d += r.v * dt;
+          });
+          // bumps between cars
+          rivals.forEach(function (r) {
+            if (Math.abs(r.d - me.d) < 48 && Math.abs(r.x - me.x) < .32) {
+              var push = me.x < r.x ? -1 : 1; me.x += push * .08; r.x -= push * .05;
+              me.v *= .93; shake(4);
+            }
+          });
+          // items
+          items.forEach(function (it) {
+            if (it.hit || Math.abs(it.d - me.d) > 26 || Math.abs(it.off - me.x) > .22) return;
+            it.hit = true;
+            if (it.kind === "cone") { me.v *= .45; me.spin = .9; api.sfx("wrong"); shake(8); }
+            else { me.boost = 1.2; me.v = Math.max(me.v, MAX * 1.15); api.sfx("coin"); }
+          });
+          place = 1 + rivals.filter(function (r) { return r.d > me.d; }).length;
+          if (me.d >= LEN) {
+            finished = true;
+            countEl.textContent = place === 1 ? "1ST!" : "P" + place;
+            countEl.classList.remove("is-on"); void countEl.offsetWidth; countEl.classList.add("is-on");
+            if (place === 1) { api.sfx("win"); end(true); }
+            else setTimeout(function () { end(false, "You finished P" + place + ". So close! Rematch?"); }, 900);
+          }
+        }
+        posEl.textContent = place;
+        barEl.style.width = Math.max(0, Math.min(100, me.d / LEN * 100)) + "%";
+        spdEl.textContent = Math.round(me.v * .62);
+
+        // draw
+        cx.save();
+        if (shk > .3) { cx.translate((Math.random() - .5) * shk, (Math.random() - .5) * shk); shk *= .85; }
+        cx.fillStyle = "#7cc48f"; cx.fillRect(0, 0, W, H);
+        var sc = H / 900, step = 14;
+        var dTop = me.d + H * .78 / sc + 40, dBot = me.d - (H * .22) / sc - 40;
+        for (var d = Math.floor(dBot / step) * step; d < dTop; d += step) {
+          var p = toScreen(d, 0), rw = W * .26, stripe = Math.floor(d / (step * 4)) % 2;
+          cx.fillStyle = stripe ? "#72b985" : "#7cc48f"; cx.fillRect(0, p.y - step * sc, W, step * sc + 1);
+          cx.fillStyle = stripe ? "#e8609d" : "#fff"; cx.fillRect(p.x - rw * 1.12, p.y - step * sc, rw * 2.24, step * sc + 1);
+          cx.fillStyle = "#5a5560"; cx.fillRect(p.x - rw * 1.02, p.y - step * sc, rw * 2.04, step * sc + 1);
+          if (stripe) { cx.fillStyle = "rgba(255,255,255,.7)"; cx.fillRect(p.x - rw * .35 - 2, p.y - step * sc, 4, step * sc + 1); cx.fillRect(p.x + rw * .35 - 2, p.y - step * sc, 4, step * sc + 1); }
+          // trees and flowers at the sides
+          if (Math.floor(d / step) % 9 === 0) {
+            var side = (Math.floor(d / step) % 18 === 0) ? -1 : 1;
+            cx.fillStyle = "#4f9a68"; cx.beginPath(); cx.arc(p.x + side * rw * 1.55, p.y, 22 * sc * 2, 0, 7); cx.fill();
+            cx.fillStyle = "#f7b1cd"; cx.beginPath(); cx.arc(p.x + side * rw * 1.5, p.y - 8, 5, 0, 7); cx.fill();
+          }
+        }
+        // start + finish lines
+        [0, LEN].forEach(function (ld) {
+          var p = toScreen(ld, 0), rw = W * .26;
+          if (p.y < -20 || p.y > H + 20) return;
+          for (var i = 0; i < 16; i++) for (var j = 0; j < 2; j++) { cx.fillStyle = (i + j) % 2 ? "#1e1a1f" : "#fff"; cx.fillRect(p.x - rw + i * rw / 8, p.y - 10 + j * 8, rw / 8, 8); }
+        });
+        items.forEach(function (it) {
+          if (it.hit && it.kind === "boost") return;
+          var p = toScreen(it.d, it.off);
+          if (p.y < -30 || p.y > H + 30) return;
+          if (it.kind === "cone") {
+            cx.save(); cx.translate(p.x, p.y); if (it.hit) cx.rotate(1.2);
+            cx.fillStyle = "#ff8a3d"; cx.beginPath(); cx.moveTo(0, -14); cx.lineTo(9, 8); cx.lineTo(-9, 8); cx.closePath(); cx.fill();
+            cx.fillStyle = "#fff"; cx.fillRect(-5, -2, 10, 3); cx.restore();
+          } else {
+            cx.fillStyle = "rgba(232,96,157,.9)";
+            for (var a = 0; a < 2; a++) { cx.beginPath(); cx.moveTo(p.x - 14, p.y + 6 - a * 12); cx.lineTo(p.x, p.y - 6 - a * 12); cx.lineTo(p.x + 14, p.y + 6 - a * 12); cx.lineTo(p.x + 14, p.y + 12 - a * 12); cx.lineTo(p.x, p.y - a * 12); cx.lineTo(p.x - 14, p.y + 12 - a * 12); cx.fill(); }
+          }
+        });
+        cars.slice().sort(function (a, b) { return a.d - b.d; }).forEach(function (c) {
+          var p = toScreen(c.d, c.x);
+          if (p.y < -60 || p.y > H + 60) return;
+          drawCar(c, p, Math.max(.8, Math.min(1.3, W / 520)));
+        });
+        if (me.boost > 0) { cx.fillStyle = "rgba(255,255,255,.35)"; for (var sl = 0; sl < 6; sl++) cx.fillRect(Math.random() * W, Math.random() * H, 2, 40); }
+        cx.restore();
+        raf = requestAnimationFrame(frame);
+      }
+      var shk = 0; function shake(v) { shk = Math.max(shk, v); }
+      raf = requestAnimationFrame(frame);
+      el._test = { keys: keys, me: me, rivals: rivals, items: items, finish: function () { me.d = LEN - 5; rivals.forEach(function (r) { r.d = Math.min(r.d, LEN - 400); }); me.v = MAX; } };
+    }
+    return function () { alive = false; cancelAnimationFrame(raf); if (t) t.stop(); cleanupFns.forEach(function (f) { f(); }); };
+  };
+
+  /* ============================================================
+     Block Quest: dig down through blocky ground, find 3 diamonds
+     ============================================================ */
+  Games.blocks = function (el, api) {
+    var n = api.node;
+    var bonus = api.character.id === "crafty" ? 5 : 0;
+    var time = (n.time || 90) + bonus, need = n.need || 3;
+    var t = null, alive = true, cleanupFns = [];
+    ready(el, api, {
+      icon: "pick", meta: "Find " + need + " diamonds · " + time + " seconds · 3 hearts",
+      perk: bonus ? "Crafty Queen power: +5 seconds" : "", button: "Start digging"
+    }, start);
+
+    function start() {
+      var COLS = 11, ROWS = 12;
+      var seed = 21; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      // build the world: 0 air, 1 grass, 2 dirt, 3 stone, 4 coal, 5 iron, 6 gold, 7 diamond, 8 lava, 9 bedrock, 10 tnt
+      var g = [];
+      for (var r = 0; r < ROWS; r++) { g[r] = []; for (var c = 0; c < COLS; c++) {
+        var v = r < 2 ? 0 : r === 2 ? 1 : r < 5 ? 2 : 3;
+        if (r === ROWS - 1) v = 9;
+        else if (r >= 5) { var q = rnd(); if (q < .1) v = 4; else if (q < .17) v = 5; else if (q < .21 && r > 6) v = 6; else if (q < .27 && r > 6) v = 8; else if (q < .3) v = 10; }
+        g[r][c] = v;
+      } }
+      // place diamonds deep, never right next to each other
+      var placed = 0, guard = 0;
+      while (placed < need + 1 && guard++ < 200) { var rr = 7 + Math.floor(rnd() * (ROWS - 8)), cc = Math.floor(rnd() * COLS); if (g[rr][cc] === 3 || g[rr][cc] === 4) { g[rr][cc] = 7; placed++; } }
+      var HARD = { 1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 3, 7: 3, 10: 1 };
+      var NAMES = { 4: "Coal", 5: "Iron", 6: "Gold", 7: "Diamond" };
+      var me = { r: 1, c: 5 }, hearts = 3, gems = 0, loot = 0, dmg = {}, lastMine = null;
+
+      el.innerHTML =
+        '<div class="blocks">' +
+          '<div class="blocks__hud"><span class="blocks__hearts"></span><span class="blocks__gems">💎 <b>0</b> / ' + need + '</span><span class="blocks__loot">⛏ <b>0</b></span></div>' +
+          '<div class="blocks__grid" style="--cols:' + COLS + '"></div>' +
+          '<div class="race__pad blocks__pad">' +
+            '<button type="button" data-k="left" aria-label="Left">◀</button>' +
+            '<div class="race__pad-mid"><button type="button" data-k="up" aria-label="Jump up">▲</button><button type="button" data-k="down" aria-label="Dig down">▼</button></div>' +
+            '<button type="button" data-k="right" aria-label="Right">▶</button>' +
+          "</div>" +
+          '<p class="blocks__help">Tap a block next to you (or use the arrow keys) to dig. Harder blocks take more hits. Watch out for lava. TNT goes boom.</p>' +
+        "</div>";
+      var grid = el.querySelector(".blocks__grid");
+      function heartsHTML() { var h = ""; for (var i = 0; i < 3; i++) h += '<i class="' + (i < hearts ? "" : "is-lost") + '">♥</i>'; return h; }
+      function render() {
+        var h = "";
+        for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+          var v = g[r][c], isMe = r === me.r && c === me.c, near = Math.abs(r - me.r) + Math.abs(c - me.c) === 1;
+          var dm = dmg[r + "," + c] || 0;
+          h += '<button type="button" class="blk blk--' + v + (near ? " is-near" : "") + (dm ? " is-cracked-" + Math.min(2, dm) : "") + (r < 2 ? " is-sky" : "") + '" data-r="' + r + '" data-c="' + c + '" aria-label="block">' +
+            (isMe ? '<span class="blk__me"><img src="' + esc(api.character.image || "") + '" alt="" onerror="this.remove()"><span class="blk__pick">⛏</span></span>' : "") + "</button>";
+        }
+        grid.innerHTML = h;
+        el.querySelector(".blocks__hearts").innerHTML = heartsHTML();
+        el.querySelector(".blocks__gems b").textContent = gems;
+        el.querySelector(".blocks__loot b").textContent = loot;
+      }
+      function solid(r, c) { return r >= 0 && r < ROWS && c >= 0 && c < COLS && g[r][c] !== 0 && g[r][c] !== 8; }
+      function fall() {
+        var fell = 0;
+        while (me.r + 1 < ROWS && g[me.r + 1][me.c] === 0) { me.r++; fell++; }
+        if (me.r + 1 < ROWS && g[me.r + 1][me.c] === 8) { ouch("Lava! Hot hot hot."); }
+        return fell;
+      }
+      function ouch(msg) {
+        hearts--; api.sfx("wrong");
+        grid.classList.remove("is-hurt"); void grid.offsetWidth; grid.classList.add("is-hurt");
+        toastIn(msg + (hearts > 0 ? " " + hearts + " hearts left." : ""));
+        if (hearts <= 0) { render(); end(false, "Out of hearts! The lava won this time. Dig again?"); return; }
+        me.r = 1; me.c = 5; // back to the surface
+      }
+      function toastIn(msg) {
+        var p = document.createElement("p"); p.className = "blocks__pop"; p.textContent = msg; el.querySelector(".blocks").appendChild(p);
+        setTimeout(function () { p.remove(); }, 1600);
+      }
+      function explode(r0, c0) {
+        api.sfx("boom"); grid.classList.remove("is-boom"); void grid.offsetWidth; grid.classList.add("is-boom");
+        for (var r = r0 - 1; r <= r0 + 1; r++) for (var c = c0 - 1; c <= c0 + 1; c++) {
+          if (r < 0 || r >= ROWS || c < 0 || c >= COLS) continue;
+          var v = g[r][c];
+          if (v === 9 || v === 8) continue;
+          if (v === 7) { gems++; toastIn("BOOM! A diamond flew out!"); }
+          else if (NAMES[v]) loot++;
+          g[r][c] = 0;
+        }
+        if (Math.abs(me.r - r0) <= 1 && Math.abs(me.c - c0) <= 1) ouch("Too close to the TNT!");
+      }
+      function act(r, c) {
+        if (!alive) return;
+        if (Math.abs(r - me.r) + Math.abs(c - me.c) !== 1 || r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+        var v = g[r][c];
+        if (v === 0) {
+          if (r < me.r && !solid(me.r + 1, me.c) && me.r + 1 < ROWS) return; // can't jump from mid-air
+          if (r < me.r && !solid(r, c - 1) && !solid(r, c + 1) && !solid(r + 1, c) ) { /* a jump straight up: allowed one block */ }
+          me.r = r; me.c = c; api.sfx("tap");
+          if (r >= me.r) fall(); else setTimeout(function () { if (alive && g[me.r + 1] && g[me.r + 1][me.c] === 0) { fall(); render(); check(); } }, 350);
+          render(); check(); return;
+        }
+        if (v === 9) { toastIn("Bedrock. Even you can't dig that."); return; }
+        if (v === 8) { ouch("Don't touch the lava!"); render(); return; }
+        if (v === 10) { explode(r, c); fall(); render(); check(); return; }
+        var k = r + "," + c; dmg[k] = (dmg[k] || 0) + 1;
+        api.sfx("tap");
+        if (dmg[k] >= HARD[v]) {
+          delete dmg[k];
+          if (v === 7) { gems++; api.sfx("win"); toastIn("Diamond! " + gems + " of " + need); }
+          else if (NAMES[v]) { loot++; api.sfx("coin"); toastIn("+1 " + NAMES[v]); }
+          g[r][c] = 0;
+          if (r > me.r || (r === me.r)) { /* dug sideways or down: walk/fall into it only if down */ }
+          if (r === me.r + 1) { me.r = r; fall(); }
+        }
+        render(); check();
+      }
+      function check() { if (gems >= need && alive) { toastIn("That's " + need + " diamonds!"); end(true); } }
+      function end(won, msg) {
+        if (!alive) return; alive = false;
+        if (won) { t.stop(); setTimeout(api.win, 900); } else api.lose(msg);
+      }
+      grid.addEventListener("click", function (e) { var b = e.target.closest(".blk"); if (b) act(+b.getAttribute("data-r"), +b.getAttribute("data-c")); });
+      var DIR = { left: [0, -1], right: [0, 1], up: [-1, 0], down: [1, 0] };
+      var KEYMAP = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+      function kd(e) { var k = KEYMAP[e.code]; if (k) { e.preventDefault(); act(me.r + DIR[k][0], me.c + DIR[k][1]); } }
+      window.addEventListener("keydown", kd); cleanupFns.push(function () { window.removeEventListener("keydown", kd); });
+      Array.prototype.forEach.call(el.querySelectorAll(".blocks__pad button"), function (b) {
+        b.addEventListener("click", function () { var k = b.getAttribute("data-k"); act(me.r + DIR[k][0], me.c + DIR[k][1]); });
+      });
+      t = api.timer(time, function () { end(false, "Time's up! " + gems + " of " + need + " diamonds. Dig again?"); });
+      render();
+      el._test = { grid: g, me: me, act: act, diamonds: function () { var out = []; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) if (g[r][c] === 7) out.push([r, c]); return out; } };
+    }
+    return function () { alive = false; if (t) t.stop(); cleanupFns.forEach(function (f) { f(); }); };
+  };
+
+
+  /* ============================================================
+     Guess the memory: "What was this about?"
+     ============================================================ */
+  Games.whatwas = function (el, api) {
+    var n = api.node, tries = 0, done = false;
+    el.innerHTML =
+      '<div class="whatwas card">' +
+        '<p class="whatwas__q">' + esc(n.question || "What was this about?") + "</p>" +
+        '<div class="whatwas__screen"><video src="videos/clips/' + esc(n.clip) + '.mp4" poster="videos/clips/' + esc(n.clip) + '.jpg" controls playsinline preload="metadata"></video></div>' +
+        '<div class="whatwas__opts">' + n.options.map(function (o, i) { return '<button class="opt" type="button" data-i="' + i + '">' + esc(o) + "</button>"; }).join("") + "</div>" +
+        '<p class="msg whatwas__msg" aria-live="polite"></p>' +
+        '<div class="whatwas__reveal" hidden><p></p><button class="btn" type="button">Collect this memory</button></div>' +
+      "</div>";
+    var msg = el.querySelector(".whatwas__msg");
+    el.querySelector(".whatwas__opts").addEventListener("click", function (e) {
+      var b = e.target.closest(".opt"); if (!b || done || b.disabled) return;
+      var i = +b.getAttribute("data-i");
+      if (i === n.answer) {
+        done = true; b.classList.add("is-right"); api.sfx("win");
+        msg.textContent = tries ? "Got there in the end!" : "First try. You remember everything!";
+        reveal();
+      } else {
+        tries++; b.classList.add("is-wrong"); b.disabled = true; api.sfx("wrong");
+        msg.textContent = tries >= 2 ? "Not that either! Here's what really happened…" : "Nope! Watch it again…";
+        if (tries >= 2) { done = true; el.querySelectorAll(".opt")[n.answer].classList.add("is-right"); reveal(); }
+      }
+    });
+    function reveal() {
+      var r = el.querySelector(".whatwas__reveal"); r.hidden = false;
+      r.querySelector("p").innerHTML = "<b>" + esc(n.from || "Debi Debi") + ":</b> " + esc(n.story || "");
+      r.querySelector(".btn").addEventListener("click", function () { el.querySelector("video").pause(); api.win(); });
+    }
+  };
+
+  /* ============================================================
+     Cake Palace: bake the cake on the order card (Purble-style)
+     ============================================================ */
+  Games.cakes = function (el, api) {
+    var n = api.node;
+    var bonus = api.character.id === "crafty" ? 5 : 0;
+    var time = (n.time || 90) + bonus, need = n.need || 4;
+    var t = null, alive = true;
+    var STEPS = [
+      { k: "shape", label: "Pan", opts: [["round", "Round"], ["square", "Square"], ["heart", "Heart"]] },
+      { k: "sponge", label: "Sponge", opts: [["vanilla", "Vanilla"], ["choc", "Chocolate"], ["berry", "Strawberry"]] },
+      { k: "icing", label: "Icing", opts: [["pink", "Pink"], ["white", "White"], ["mint", "Mint"]] },
+      { k: "top", label: "Topping", opts: [["cherry", "Cherry"], ["sprinkles", "Sprinkles"], ["candles", "Candles"]] }
+    ];
+    var COL = { vanilla: "#f3dfb0", choc: "#7a4a32", berry: "#f2a7b5", pink: "#f4a6c0", white: "#fbf6ee", mint: "#bfe8d2" };
+    ready(el, api, {
+      icon: "cake", meta: "Bake " + need + " cakes exactly like the orders · " + time + " seconds",
+      perk: bonus ? "Crafty Queen power: +5 seconds" : "", button: "Open the bakery"
+    }, start);
+
+    function cakeSVG(c, small) {
+      var s = '<svg viewBox="0 0 120 110" class="cake-svg' + (small ? " cake-svg--sm" : "") + '" aria-hidden="true">';
+      s += '<ellipse cx="60" cy="100" rx="52" ry="8" fill="#e9dccb"/><ellipse cx="60" cy="98" rx="46" ry="6" fill="#fff"/>';
+      var body = c.sponge ? COL[c.sponge] : "#eee3d3", ice = c.icing ? COL[c.icing] : null;
+      if (c.shape === "square") {
+        s += '<rect x="22" y="48" width="76" height="48" rx="4" fill="' + body + '" stroke="#5b4038" stroke-width="2"/>';
+        if (ice) s += '<path d="M20 46h80v12c-6 6-10 0-14 6s-10-2-14 4-10-4-14 2-10-4-14 2-10-6-14-2V46z" fill="' + ice + '" stroke="#5b4038" stroke-width="2"/>';
+      } else if (c.shape === "heart") {
+        s += '<path d="M60 96C30 80 18 64 22 52c4-12 22-14 38 0 16-14 34-12 38 0 4 12-8 28-38 44z" fill="' + body + '" stroke="#5b4038" stroke-width="2"/>';
+        if (ice) s += '<path d="M60 70C38 60 28 54 26 50c4-10 20-10 34 2 14-12 30-12 34-2-2 4-12 10-34 20z" fill="' + ice + '" stroke="#5b4038" stroke-width="2"/>';
+      } else if (c.shape) {
+        s += '<path d="M22 56v32c0 8 17 12 38 12s38-4 38-12V56z" fill="' + body + '" stroke="#5b4038" stroke-width="2"/><ellipse cx="60" cy="56" rx="38" ry="11" fill="' + body + '" stroke="#5b4038" stroke-width="2"/>';
+        if (ice) s += '<path d="M21 56c0-7 17-12 39-12s39 5 39 12v6c-5 5-9-1-13 4s-9-2-13 3-9-3-13 2-9-3-13 1-9-4-13 0V56z" fill="' + ice + '" stroke="#5b4038" stroke-width="2"/>';
+      } else {
+        s += '<text x="60" y="70" text-anchor="middle" font-size="11" fill="#b5a58b" font-family="Poppins, sans-serif">Pick a pan</text>';
+      }
+      var ty = c.shape === "heart" ? 52 : 46;
+      if (c.top === "cherry") s += '<path d="M60 ' + (ty - 12) + 'q6-10 14-12" stroke="#4f7a3a" stroke-width="2" fill="none"/><circle cx="60" cy="' + (ty - 6) + '" r="7" fill="#d62f4b" stroke="#5b4038" stroke-width="1.5"/><circle cx="57" cy="' + (ty - 9) + '" r="2" fill="#fff" opacity=".7"/>';
+      if (c.top === "sprinkles") { var cols = ["#e8609d", "#7fd6c2", "#f6c667", "#8aa0ff", "#fff"]; for (var i = 0; i < 14; i++) s += '<rect x="' + (32 + (i * 37) % 56) + '" y="' + (ty - 4 + (i * 13) % 9) + '" width="6" height="2" rx="1" fill="' + cols[i % 5] + '" transform="rotate(' + (i * 47 % 180) + ' ' + (35 + (i * 37) % 56) + ' ' + (ty - 3 + (i * 13) % 9) + ')"/>'; }
+      if (c.top === "candles") [42, 60, 78].forEach(function (x, i) { s += '<rect x="' + (x - 2.5) + '" y="' + (ty - 22) + '" width="5" height="18" rx="1" fill="' + ["#8aa0ff", "#e8609d", "#7fd6c2"][i] + '" stroke="#5b4038" stroke-width="1"/><path d="M' + x + ' ' + (ty - 32) + 'q4 5 0 9q-4-4 0-9z" fill="#ffb938"/>'; });
+      return s + "</svg>";
+    }
+    function start() {
+      var made = 0, order = null, cake = {}, step = 0;
+      el.innerHTML =
+        '<div class="cakes">' +
+          '<div class="cakes__top"><div class="cakes__order"><small>Order</small><div class="cakes__order-art"></div></div>' +
+          '<div class="cakes__count">Cakes <b>0</b> / ' + need + '</div></div>' +
+          '<div class="cakes__bench"><div class="cakes__belt"></div><div class="cakes__cake"></div></div>' +
+          '<p class="cakes__step"></p>' +
+          '<div class="cakes__opts"></div>' +
+          '<div class="cakes__row"><button class="btn btn--ghost cakes__bin" type="button">Start over</button><button class="btn cakes__box" type="button" disabled>Box it!</button></div>' +
+        "</div>";
+      var cakeEl = el.querySelector(".cakes__cake"), optsEl = el.querySelector(".cakes__opts"), stepEl = el.querySelector(".cakes__step"), boxBtn = el.querySelector(".cakes__box");
+      function newOrder() {
+        order = {}; STEPS.forEach(function (s) { order[s.k] = s.opts[Math.floor(Math.random() * 3)][0]; });
+        el.querySelector(".cakes__order-art").innerHTML = cakeSVG(order, true);
+        cake = {}; step = 0; draw();
+      }
+      function draw() {
+        cakeEl.innerHTML = cakeSVG(cake);
+        if (step < STEPS.length) {
+          var st = STEPS[step];
+          stepEl.textContent = "Step " + (step + 1) + " of 4 · " + st.label;
+          optsEl.innerHTML = st.opts.map(function (o) { return '<button class="cakes__opt" type="button" data-v="' + o[0] + '">' + cakeChip(st.k, o[0]) + "<span>" + o[1] + "</span></button>"; }).join("");
+          boxBtn.disabled = true;
+        } else { stepEl.textContent = "Looks right? Box it!"; optsEl.innerHTML = ""; boxBtn.disabled = false; }
+      }
+      function cakeChip(k, v) {
+        if (k === "sponge" || k === "icing") return '<i class="cakes__chip" style="background:' + COL[v] + '"></i>';
+        var c = {}; c[k] = v; if (k === "top") { c.shape = "round"; c.sponge = "vanilla"; c.icing = "white"; }
+        return cakeSVG(c, true);
+      }
+      optsEl.addEventListener("click", function (e) {
+        var b = e.target.closest(".cakes__opt"); if (!b || !alive) return;
+        cake[STEPS[step].k] = b.getAttribute("data-v"); step++; api.sfx("tap");
+        cakeEl.classList.remove("is-pop"); void cakeEl.offsetWidth; cakeEl.classList.add("is-pop");
+        draw();
+      });
+      el.querySelector(".cakes__bin").addEventListener("click", function () { cake = {}; step = 0; draw(); });
+      boxBtn.addEventListener("click", function () {
+        if (!alive) return;
+        var ok = STEPS.every(function (s) { return cake[s.k] === order[s.k]; });
+        if (ok) {
+          made++; el.querySelector(".cakes__count b").textContent = made; api.sfx("coin");
+          cakeEl.classList.add("is-boxed");
+          if (made >= need) { alive = false; t.stop(); setTimeout(api.win, 700); return; }
+          setTimeout(function () { cakeEl.classList.remove("is-boxed"); newOrder(); }, 650);
+        } else {
+          api.sfx("wrong"); stepEl.textContent = "That's not what they ordered! Look again.";
+          cakeEl.classList.add("is-wrong"); setTimeout(function () { cakeEl.classList.remove("is-wrong"); cake = {}; step = 0; draw(); }, 900);
+        }
+      });
+      t = api.timer(time, function () { alive = false; api.lose("The bakery closed! " + made + " of " + need + " cakes. Bake again?"); });
+      newOrder();
+      el._test = { order: function () { return order; }, pick: function (v) { var b = optsEl.querySelector('[data-v="' + v + '"]'); if (b) b.click(); }, box: function () { boxBtn.click(); } };
+    }
+    return function () { alive = false; if (t) t.stop(); };
+  };
+
+  /* ============================================================
+     Grandma's paper boat: crease, then fold
+     ============================================================ */
+  Games.origami = function (el, api) {
+    var n = api.node;
+    // each step: shape after the step, crease line (optional), drag from -> to
+    var STEPS = [
+      { say: "Fold the sheet in half, top to bottom.", crease: [20, 110, 220, 110], from: [120, 42], to: [120, 170],
+        before: "M20 40H220V180H20Z", after: "M20 110H220V180H20Z", lines: [] },
+      { say: "Fold the top-left corner down to the middle.", crease: [20, 150, 120, 110], from: [24, 113], to: [112, 150],
+        before: "M20 110H220V180H20Z", after: "M20 150L120 110H220V180H20Z", lines: ["M120 110V150"] },
+      { say: "Now the top-right corner, to match.", crease: [120, 110, 220, 150], from: [216, 113], to: [128, 150],
+        before: "M20 150L120 110H220V180H20Z", after: "M20 150L120 110L220 150V180H20Z", lines: ["M120 110V150"] },
+      { say: "Fold the bottom strip up over the triangle.", crease: [20, 150, 220, 150], from: [120, 176], to: [120, 126],
+        before: "M20 150L120 110L220 150V180H20Z", after: "M20 150L120 110L220 150Z M14 132H226V150H14Z", lines: [] },
+      { say: "Open it from the middle and squash it flat into a diamond.", crease: null, from: [60, 140], to: [120, 200],
+        before: "M20 150L120 110L220 150Z M14 132H226V150H14Z", after: "M120 60L180 130L120 200L60 130Z", lines: ["M60 130H180"] },
+      { say: "Fold the bottom corner up to the top.", crease: [60, 130, 180, 130], from: [120, 196], to: [120, 70],
+        before: "M120 60L180 130L120 200L60 130Z", after: "M120 60L180 130H60Z", lines: ["M90 100H150"] },
+      { say: "Last one! Gently pull the top corners apart.", crease: null, from: [120, 64], to: [120, 16],
+        before: "M120 60L180 130H60Z", after: "M30 130H210L180 170H60Z M120 40L168 130H72Z", lines: ["M120 40V130"] }
+    ];
+    el.innerHTML =
+      '<div class="origami card">' +
+        '<p class="origami__step">Step <b>1</b> of ' + STEPS.length + '</p>' +
+        '<p class="origami__say"></p>' +
+        '<svg class="origami__stage" viewBox="0 0 240 230" aria-label="Paper to fold">' +
+          '<defs><pattern id="paperPat" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="14" height="14" fill="#f9d6df"/><circle cx="4" cy="4" r="1.6" fill="#f2b3c3"/><circle cx="11" cy="10" r="1.2" fill="#fff" opacity=".7"/></pattern></defs>' +
+          '<g class="origami__water" opacity="0"><path d="M0 190q20-10 40 0t40 0 40 0 40 0 40 0 40 0V230H0Z" fill="#a9d6e2"/><path d="M0 200q20-8 40 0t40 0 40 0 40 0 40 0 40 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/></g>' +
+          '<g class="origami__paper"><path class="origami__shape" fill="url(#paperPat)" stroke="#5b4038" stroke-width="2" stroke-linejoin="round"/><g class="origami__lines"></g></g>' +
+          '<line class="origami__crease" stroke-dasharray="6 6"/>' +
+          '<g class="origami__drag"><line class="origami__arrow"/><circle class="origami__handle" r="13"/></g>' +
+        "</svg>" +
+        '<p class="origami__hint"></p>' +
+      "</div>";
+    var svg = el.querySelector("svg"), shape = el.querySelector(".origami__shape"), linesG = el.querySelector(".origami__lines");
+    var creaseL = el.querySelector(".origami__crease"), dragG = el.querySelector(".origami__drag"), handle = el.querySelector(".origami__handle"), arrow = el.querySelector(".origami__arrow"), hint = el.querySelector(".origami__hint");
+    var i = 0, phase = "crease", creased = 0;
+    function pt(e) { var r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 240, (e.clientY - r.top) / r.height * 230]; }
+    function show() {
+      var s = STEPS[i];
+      el.querySelector(".origami__step b").textContent = i + 1;
+      el.querySelector(".origami__say").textContent = s.say;
+      shape.setAttribute("d", s.before);
+      linesG.innerHTML = (s.before === STEPS[Math.max(0, i - 1)].after && i > 0 ? STEPS[i - 1].lines : []).map(function (d) { return '<path d="' + d + '" stroke="#c98ea0" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>'; }).join("");
+      phase = s.crease ? "crease" : "fold"; creased = 0;
+      if (s.crease) {
+        creaseL.setAttribute("x1", s.crease[0]); creaseL.setAttribute("y1", s.crease[1]); creaseL.setAttribute("x2", s.crease[2]); creaseL.setAttribute("y2", s.crease[3]);
+        creaseL.classList.remove("is-done"); creaseL.style.display = "";
+        hint.textContent = "First, run your finger along the dotted line to crease it.";
+      } else { creaseL.style.display = "none"; hint.textContent = "Drag the pink dot the way the arrow points."; }
+      dragG.style.display = phase === "fold" ? "" : "none";
+      setDrag(s.from);
+      arrow.setAttribute("x1", s.from[0]); arrow.setAttribute("y1", s.from[1]); arrow.setAttribute("x2", s.to[0]); arrow.setAttribute("y2", s.to[1]);
+    }
+    function setDrag(p) { handle.setAttribute("cx", p[0]); handle.setAttribute("cy", p[1]); }
+    var drag = null;
+    svg.addEventListener("pointerdown", function (e) {
+      var p = pt(e), s = STEPS[i];
+      if (phase === "crease") { drag = { mode: "crease", max: 0 }; }
+      else if (Math.hypot(p[0] - s.from[0], p[1] - s.from[1]) < 34) { drag = { mode: "fold" }; }
+      if (drag) { svg.setPointerCapture(e.pointerId); e.preventDefault(); }
+    });
+    svg.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var p = pt(e), s = STEPS[i];
+      if (drag.mode === "crease") {
+        var c = s.crease, vx = c[2] - c[0], vy = c[3] - c[1], L2 = vx * vx + vy * vy;
+        var u = ((p[0] - c[0]) * vx + (p[1] - c[1]) * vy) / L2, d = Math.abs((p[0] - c[0]) * vy - (p[1] - c[1]) * vx) / Math.sqrt(L2);
+        if (d < 26) { drag.min = Math.min(drag.min == null ? u : drag.min, u); drag.max = Math.max(drag.max, u); }
+        creaseL.style.strokeDashoffset = -(drag.max * 40);
+        if ((drag.max - (drag.min || 0)) > .75) { phase = "fold"; drag = null; creaseL.classList.add("is-done"); api.sfx("tap"); hint.textContent = "Nice crease! Now drag the pink dot to fold."; dragG.style.display = ""; }
+      } else {
+        var fx = s.to[0] - s.from[0], fy = s.to[1] - s.from[1], FL = fx * fx + fy * fy;
+        var uu = Math.max(0, Math.min(1, ((p[0] - s.from[0]) * fx + (p[1] - s.from[1]) * fy) / FL));
+        setDrag([s.from[0] + fx * uu, s.from[1] + fy * uu]);
+        if (uu > .85) { drag = null; fold(); }
+      }
+    });
+    svg.addEventListener("pointerup", function () { if (drag && drag.mode === "fold") setDrag(STEPS[i].from); drag = null; });
+    function fold() {
+      var s = STEPS[i];
+      api.sfx("coin");
+      dragG.style.display = "none"; creaseL.style.display = "none";
+      var paper = el.querySelector(".origami__paper");
+      paper.classList.remove("is-folding"); void paper.getBoundingClientRect(); paper.classList.add("is-folding");
+      setTimeout(function () {
+        shape.setAttribute("d", s.after);
+        linesG.innerHTML = s.lines.map(function (d) { return '<path d="' + d + '" stroke="#c98ea0" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>'; }).join("");
+        i++;
+        if (i >= STEPS.length) finish(); else setTimeout(show, 450);
+      }, 260);
+    }
+    function finish() {
+      el.querySelector(".origami__say").textContent = "A paper boat. Just like Grandma taught us.";
+      hint.textContent = "";
+      el.querySelector(".origami__water").setAttribute("opacity", "1");
+      el.querySelector(".origami__paper").classList.add("is-floating");
+      api.sfx("win");
+      setTimeout(api.win, 2200);
+    }
+    show();
+    el._test = { step: function () { return i; }, skip: function () { phase = "fold"; fold(); } };
+  };
+
+  /* ============================================================
+     Solitaire (Klondike, draw one). Tap a card to move it.
+     ============================================================ */
+  Games.solitaire = function (el, api) {
+    var n = api.node, need = n.need || 12;
+    var SUITS = ["♠", "♥", "♦", "♣"], RED = { "♥": 1, "♦": 1 }, RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+    var stock, waste, found, tab, moves = 0, up = 0, won = false;
+    ready(el, api, { icon: "cards", meta: "Get " + need + " cards up to the aces · no timer, just vibes", button: "Deal the cards" }, deal);
+    function deal() {
+      var deck = [];
+      SUITS.forEach(function (s) { for (var r = 1; r <= 13; r++) deck.push({ s: s, r: r, up: false }); });
+      for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+      tab = [];
+      for (var c = 0; c < 7; c++) { tab[c] = []; for (var k = 0; k <= c; k++) { var card = deck.pop(); card.up = k === c; tab[c].push(card); } }
+      stock = deck; waste = []; found = [[], [], [], []]; up = 0;
+      el.innerHTML =
+        '<div class="sol">' +
+          '<div class="sol__bar"><span>Cards up: <b class="sol__up">0</b> / ' + need + '</span><button class="linkish sol__new" type="button">New deal</button></div>' +
+          '<div class="sol__top"><div class="sol__stock pile" data-p="stock"></div><div class="sol__waste pile" data-p="waste"></div><span></span>' +
+          [0, 1, 2, 3].map(function (i) { return '<div class="sol__found pile" data-p="f' + i + '"></div>'; }).join("") + "</div>" +
+          '<div class="sol__tab">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<div class="sol__col pile" data-p="t' + i + '"></div>'; }).join("") + "</div>" +
+          '<p class="sol__help">Tap the deck to draw. Tap a card to move it somewhere it fits (aces and up go to the top right first).</p>' +
+        "</div>";
+      el.querySelector(".sol__new").addEventListener("click", function () { api.sfx("tap"); deal(); });
+      el.querySelector(".sol").addEventListener("click", onTap);
+      render();
+    }
+    function cardHTML(c, attrs) {
+      if (!c.up) return '<div class="card-c is-back"' + (attrs || "") + "></div>";
+      return '<div class="card-c' + (RED[c.s] ? " is-red" : "") + '"' + (attrs || "") + '><span class="card-c__r">' + RANKS[c.r - 1] + "<i>" + c.s + '</i></span><span class="card-c__s">' + c.s + "</span></div>";
+    }
+    function render() {
+      el.querySelector('[data-p="stock"]').innerHTML = stock.length ? '<div class="card-c is-back"></div>' : '<div class="card-c is-empty">↺</div>';
+      el.querySelector('[data-p="waste"]').innerHTML = waste.length ? cardHTML(waste[waste.length - 1], ' data-src="w"') : "";
+      found.forEach(function (f, i) { el.querySelector('[data-p="f' + i + '"]').innerHTML = f.length ? cardHTML(f[f.length - 1]) : '<div class="card-c is-empty">A</div>'; });
+      tab.forEach(function (col, i) {
+        el.querySelector('[data-p="t' + i + '"]').innerHTML = col.length ? col.map(function (c, k) { return cardHTML(c, ' style="top:' + (k * (c.up ? 1 : .55)) + 'em" data-src="t' + i + '" data-k="' + k + '"').replace('style="top:', 'style="--k:' + k + ';top:'); }).join("") : '<div class="card-c is-empty"></div>';
+        // stack offsets: recompute properly
+        var y = 0; Array.prototype.forEach.call(el.querySelectorAll('[data-p="t' + i + '"] .card-c'), function (d, k) { d.style.top = y + "px"; y += col[k] && col[k].up ? 26 : 10; });
+      });
+      el.querySelector(".sol__up").textContent = up;
+    }
+    function canFound(c, f) { var top = f[f.length - 1]; return top ? top.s === c.s && c.r === top.r + 1 : c.r === 1; }
+    function canTab(c, col) { var top = col[col.length - 1]; return top ? top.up && !!RED[top.s] !== !!RED[c.s] && c.r === top.r - 1 : c.r === 13; }
+    function onTap(e) {
+      if (won) return;
+      var pile = e.target.closest(".pile"); if (!pile) return;
+      var p = pile.getAttribute("data-p");
+      if (p === "stock") {
+        if (stock.length) { var c = stock.pop(); c.up = true; waste.push(c); }
+        else { stock = waste.reverse().map(function (c) { c.up = false; return c; }); waste = []; }
+        api.sfx("tap"); render(); return;
+      }
+      var cardEl = e.target.closest(".card-c"); if (!cardEl || cardEl.classList.contains("is-empty") || cardEl.classList.contains("is-back")) return;
+      var src = cardEl.getAttribute("data-src"); if (!src) return;
+      var run;
+      if (src === "w") run = [waste[waste.length - 1]];
+      else { var col = tab[+src.slice(1)], k = +cardEl.getAttribute("data-k"); if (!col[k].up) return; run = col.slice(k); }
+      var dest = null;
+      if (run.length === 1) for (var f = 0; f < 4; f++) if (canFound(run[0], found[f])) { dest = { f: f }; break; }
+      if (!dest) for (var t = 0; t < 7; t++) { if ("t" + t === src) continue; if (canTab(run[0], tab[t]) && !(run[0].r === 13 && src[0] === "t" && +cardEl.getAttribute("data-k") === 0)) { dest = { t: t }; break; } }
+      if (!dest) { cardEl.classList.remove("is-nope"); void cardEl.offsetWidth; cardEl.classList.add("is-nope"); api.sfx("wrong"); return; }
+      // remove from source
+      if (src === "w") waste.pop(); else { var sc = tab[+src.slice(1)]; sc.splice(sc.length - run.length, run.length); if (sc.length && !sc[sc.length - 1].up) sc[sc.length - 1].up = true; }
+      if (dest.f != null) { found[dest.f].push(run[0]); up++; api.sfx("coin"); } else { tab[dest.t] = tab[dest.t].concat(run); api.sfx("tap"); }
+      render();
+      if (up >= need) { won = true; setTimeout(function () { api.sfx("win"); api.win(); }, 500); }
+    }
+    el._test = { state: function () { return { up: up, stock: stock.length }; }, addUp: function (k) { up += k; render(); if (up >= need) { won = true; api.win(); } } };
+  };
+
+  /* ============================================================
+     Sus: tasks on the space station, then find the impostor
+     ============================================================ */
+  Games.sus = function (el, api) {
+    var n = api.node;
+    var bonus = api.character.id === "crafty" ? 5 : 0;
+    var time = (n.time || 120) + bonus;
+    var t = null, alive = true, timers = [];
+    var CREW = [
+      { id: "pink", name: "Pink", col: "#f07aa8" }, { id: "lime", name: "Lime", col: "#9bd65a" }, { id: "blue", name: "Blue", col: "#5e8df0" },
+      { id: "yellow", name: "Yellow", col: "#f4c84a" }, { id: "purple", name: "Purple", col: "#a47ee8" }, { id: "white", name: "White", col: "#eceaf0" }
+    ];
+    var ROOMS = ["Kitchen", "Greenhouse", "Engine room", "Bridge", "Storage", "Med bay"];
+    ready(el, api, {
+      icon: "sus", meta: "Finish 3 tasks, then vote out the impostor · " + time + " seconds",
+      perk: bonus ? "Crafty Queen power: +5 seconds" : "", button: "Board the ship"
+    }, start);
+    function bean(c, extra) {
+      return '<svg class="crew" viewBox="0 0 60 70" aria-hidden="true"' + (extra || "") + '>' +
+        '<ellipse cx="30" cy="66" rx="18" ry="3.5" fill="rgba(0,0,0,.18)"/>' +
+        '<path d="M10 42c0-14 8-24 20-24s20 10 20 24v14c0 5-3 8-7 8h-3c-3 0-4-3-4-6v-3h-12v3c0 3-1 6-4 6h-3c-4 0-7-3-7-8z" fill="' + c.col + '" stroke="#2a2230" stroke-width="2.5"/>' +
+        '<circle cx="30" cy="22" r="17" fill="rgba(210,235,255,.55)" stroke="#2a2230" stroke-width="2.5"/>' +
+        '<circle cx="30" cy="24" r="10" fill="' + c.col + '" stroke="#2a2230" stroke-width="2"/>' +
+        '<circle cx="26" cy="23" r="1.8" fill="#2a2230"/><circle cx="34" cy="23" r="1.8" fill="#2a2230"/><path d="M27 28q3 2 6 0" stroke="#2a2230" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+        '<path d="M20 12a14 14 0 0 1 10-5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".8"/>' +
+        '<rect x="4" y="38" width="8" height="16" rx="3" fill="' + c.col + '" stroke="#2a2230" stroke-width="2"/></svg>';
+    }
+    function start() {
+      var done = 0;
+      el.innerHTML =
+        '<div class="sus">' +
+          '<div class="sus__bar"><span class="sus__tasks">Tasks <b>0</b> / 3</span><span class="sus__prog"><i></i></span></div>' +
+          '<div class="sus__main"></div>' +
+        "</div>";
+      var main = el.querySelector(".sus__main");
+      t = api.timer(time, function () { alive = false; api.lose("The impostor got away! Back to the ship?"); });
+      function taskDone() {
+        done++; api.sfx("coin");
+        el.querySelector(".sus__tasks b").textContent = done;
+        el.querySelector(".sus__prog i").style.width = (done / 3 * 100) + "%";
+        timers.push(setTimeout(done >= 3 ? meeting : nextTask, 600));
+      }
+      var tasks = [wires, swipe, download];
+      function nextTask() { if (alive) tasks[done](); }
+      // task 1: connect the wires
+      function wires() {
+        var cols = ["#e8424a", "#3a7bf0", "#f4c84a", "#e86ee0"], right = cols.slice().sort(function () { return Math.random() - .5; });
+        main.innerHTML = '<div class="task"><h4>Fix the wiring</h4><p>Drag each wire to the same colour.</p><svg class="wires" viewBox="0 0 300 220">' +
+          '<rect width="300" height="220" rx="12" fill="#2d2a33"/>' +
+          cols.map(function (c, i) { return '<rect x="8" y="' + (26 + i * 48) + '" width="30" height="16" rx="3" fill="' + c + '"/><circle class="wire-a" data-c="' + c + '" cx="46" cy="' + (34 + i * 48) + '" r="9" fill="' + c + '"/>'; }).join("") +
+          right.map(function (c, i) { return '<rect x="262" y="' + (26 + i * 48) + '" width="30" height="16" rx="3" fill="' + c + '"/><circle class="wire-b" data-c="' + c + '" cx="254" cy="' + (34 + i * 48) + '" r="9" fill="' + c + '"/>'; }).join("") +
+          '<g class="wire-lines"></g><line class="wire-drag" stroke-width="8" stroke-linecap="round"/></svg></div>';
+        var svg = main.querySelector("svg"), lines = svg.querySelector(".wire-lines"), dl = svg.querySelector(".wire-drag"), cur = null, fixed = 0;
+        function P(e) { var r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 300, (e.clientY - r.top) / r.height * 220]; }
+        svg.addEventListener("pointerdown", function (e) { var a = e.target.closest(".wire-a"); if (!a || a.classList.contains("is-fixed")) return; cur = a; svg.setPointerCapture(e.pointerId); dl.setAttribute("stroke", a.getAttribute("data-c")); dl.setAttribute("x1", a.getAttribute("cx")); dl.setAttribute("y1", a.getAttribute("cy")); dl.setAttribute("x2", a.getAttribute("cx")); dl.setAttribute("y2", a.getAttribute("cy")); });
+        svg.addEventListener("pointermove", function (e) { if (!cur) return; var p = P(e); dl.setAttribute("x2", p[0]); dl.setAttribute("y2", p[1]); });
+        svg.addEventListener("pointerup", function (e) {
+          if (!cur) return; var p = P(e), hit = null;
+          Array.prototype.forEach.call(svg.querySelectorAll(".wire-b"), function (b) { if (Math.hypot(p[0] - b.getAttribute("cx"), p[1] - b.getAttribute("cy")) < 22) hit = b; });
+          if (hit && hit.getAttribute("data-c") === cur.getAttribute("data-c")) {
+            lines.innerHTML += '<line x1="' + cur.getAttribute("cx") + '" y1="' + cur.getAttribute("cy") + '" x2="' + hit.getAttribute("cx") + '" y2="' + hit.getAttribute("cy") + '" stroke="' + cur.getAttribute("data-c") + '" stroke-width="8" stroke-linecap="round"/>';
+            cur.classList.add("is-fixed"); fixed++; api.sfx("tap");
+            if (fixed === 4) taskDone();
+          } else if (hit) api.sfx("wrong");
+          dl.setAttribute("x2", dl.getAttribute("x1")); dl.setAttribute("y2", dl.getAttribute("y1")); cur = null;
+        });
+        main._wires = function () { fixed = 3; taskDone(); };
+      }
+      // task 2: swipe the card at the right speed
+      function swipe() {
+        main.innerHTML = '<div class="task"><h4>Swipe your ID card</h4><p>Drag the card across the reader. Not too fast, not too slow.</p>' +
+          '<div class="swipe"><div class="swipe__slot"><span class="swipe__light"></span><span class="swipe__msg">Swipe card</span></div><div class="swipe__card">' + bean(CREW[0], ' style="width:34px"') + '<b>' + esc((api.character.name || "Rose").replace(/^The /, "")) + '</b></div></div></div>';
+        var card = main.querySelector(".swipe__card"), box = main.querySelector(".swipe"), msgEl = main.querySelector(".swipe__msg"), light = main.querySelector(".swipe__light"), st = null;
+        card.addEventListener("pointerdown", function (e) { st = { x: e.clientX, t: performance.now(), w: box.clientWidth - card.offsetWidth }; card.setPointerCapture(e.pointerId); card.style.transition = "none"; });
+        card.addEventListener("pointermove", function (e) { if (!st) return; var dx = Math.max(0, Math.min(st.w, e.clientX - st.x)); card.style.transform = "translateX(" + dx + "px)"; st.dx = dx; });
+        card.addEventListener("pointerup", function () {
+          if (!st) return; var dt = performance.now() - st.t, full = (st.dx || 0) >= st.w * .92;
+          card.style.transition = ""; 
+          if (!full) { msgEl.textContent = "Bad read. Try again."; light.className = "swipe__light is-bad"; card.style.transform = ""; api.sfx("wrong"); }
+          else if (dt < 450) { msgEl.textContent = "Too fast. Try again."; light.className = "swipe__light is-bad"; card.style.transform = ""; api.sfx("wrong"); }
+          else if (dt > 2200) { msgEl.textContent = "Too slow. Try again."; light.className = "swipe__light is-bad"; card.style.transform = ""; api.sfx("wrong"); }
+          else { msgEl.textContent = "Accepted. Thank you!"; light.className = "swipe__light is-good"; taskDone(); }
+          st = null;
+        });
+      }
+      // task 3: hold to download
+      function download() {
+        main.innerHTML = '<div class="task"><h4>Download the ship\'s log</h4><p>Press and hold the button until it reaches 100%.</p><div class="dl"><div class="dl__bar"><i></i></div><b class="dl__pct">0%</b><button class="btn dl__btn" type="button">Hold to download</button></div></div>';
+        var btn = main.querySelector(".dl__btn"), bar = main.querySelector(".dl__bar i"), pct = main.querySelector(".dl__pct"), v = 0, iv = null;
+        function go() { if (iv) return; iv = setInterval(function () { v = Math.min(100, v + 2.5); bar.style.width = v + "%"; pct.textContent = Math.round(v) + "%"; if (v >= 100) { clearInterval(iv); iv = null; btn.disabled = true; taskDone(); } }, 60); }
+        function stop() { clearInterval(iv); iv = null; }
+        btn.addEventListener("pointerdown", go); btn.addEventListener("pointerup", stop); btn.addEventListener("pointerleave", stop);
+        timers.push({ clear: stop });
+      }
+      // the meeting: read the clues, vote
+      function meeting() {
+        if (!alive) return;
+        var crew = CREW.slice(1).sort(function () { return Math.random() - .5; }).slice(0, 5);
+        var imp = crew[Math.floor(Math.random() * crew.length)];
+        var room = ROOMS[Math.floor(Math.random() * ROOMS.length)];
+        var others = crew.filter(function (c) { return c !== imp; });
+        var clues = [];
+        clues.push(api.dogName + " sniffed something fishy in the " + room + ".");
+        var pair = others.slice(0, 2);
+        clues.push(pair[0].name + " and " + pair[1].name + " were doing tasks together the whole time.");
+        clues.push(others[2].name + " was on the camera in the " + ROOMS[(ROOMS.indexOf(room) + 2) % ROOMS.length] + ".");
+        clues.push(others[3].name + " says: \"I saw " + imp.name + " walk into the " + room + " and not come out for ages.\"");
+        clues.sort(function () { return Math.random() - .5; });
+        main.innerHTML = '<div class="meeting"><h4>Emergency meeting!</h4><p class="meeting__sub">Someone sabotaged the ship. Read the clues, then vote.</p>' +
+          '<ul class="meeting__clues">' + clues.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" +
+          '<div class="meeting__crew">' + crew.map(function (c) { return '<button class="meeting__vote" type="button" data-id="' + c.id + '">' + bean(c) + "<span>" + c.name + "</span></button>"; }).join("") + "</div>" +
+          '<p class="msg meeting__msg" aria-live="polite"></p></div>';
+        api.sfx("wrong");
+        var votes = 0;
+        main.querySelector(".meeting__crew").addEventListener("click", function (e) {
+          var b = e.target.closest(".meeting__vote"); if (!b || !alive || b.disabled) return;
+          var c = crew.filter(function (x) { return x.id === b.getAttribute("data-id"); })[0];
+          b.classList.add("is-ejected"); b.disabled = true;
+          var m = main.querySelector(".meeting__msg");
+          if (c === imp) { alive = false; t.stop(); m.textContent = c.name + " was the impostor. Ship saved!"; m.classList.add("is-good"); api.sfx("win"); setTimeout(api.win, 1400); }
+          else { votes++; api.sfx("wrong"); m.textContent = c.name + " was not the impostor." + (votes >= 2 ? " The impostor wins this round…" : " One more chance. Read the clues again!"); if (votes >= 2) { alive = false; setTimeout(function () { api.lose("Wrong crewmate ejected twice! The impostor won. Try again?"); }, 1400); } }
+        });
+        main._imp = imp.id;
+      }
+      wires();
+      el._test = { main: main, finishTask: function () { taskDone(); }, imp: function () { return main._imp; } };
+    }
+    return function () { alive = false; if (t) t.stop(); timers.forEach(function (x) { if (x && x.clear) x.clear(); else clearTimeout(x); }); };
+  };
+
+  /* ============================================================
+     Rosie's Diner: seat them, take orders, serve, get paid
+     ============================================================ */
+  Games.diner = function (el, api) {
+    var n = api.node;
+    var bonus = api.character.id === "crafty" ? 5 : 0;
+    var time = (n.time || 100) + bonus, goal = n.goal || 120;
+    var raf = null, t = null, alive = true;
+    var DISHES = [["🍝", "Pasta"], ["🍔", "Burger"], ["🥗", "Salad"], ["🍰", "Cake"], ["🍜", "Noodles"]];
+    var FACES = ["👩", "👨", "👵", "👴", "👧", "🧑", "👩‍🦱", "👨‍🦰"];
+    ready(el, api, {
+      icon: "diner", meta: "Earn $" + goal + " in tips before closing · " + time + " seconds",
+      perk: bonus ? "Crafty Queen power: +5 seconds" : "", button: "Open the diner"
+    }, start);
+    function start() {
+      el.innerHTML =
+        '<div class="diner">' +
+          '<div class="diner__bar"><span class="diner__cash">$<b>0</b> / ' + goal + '</span><span class="diner__hand">Hands: <b>free</b></span></div>' +
+          '<div class="diner__floor">' +
+            '<div class="diner__door"><small>Waiting</small><div class="diner__queue"></div></div>' +
+            '<div class="diner__tables">' + [0, 1, 2, 3].map(function (i) { return '<button class="dtable" type="button" data-t="' + i + '"><span class="dtable__top"></span><span class="dtable__who"></span><span class="dtable__bubble"></span><span class="dtable__pat"><i></i></span></button>'; }).join("") + "</div>" +
+            '<div class="diner__kitchen"><small>Kitchen</small><button class="diner__pass" type="button"></button></div>' +
+            '<img class="diner__me" src="' + esc(api.character.image || "") + '" alt="" onerror="this.style.display=\'none\'">' +
+          "</div>" +
+          '<p class="diner__help">Tap a guest, then a free table. Tap the table to take the order, then the kitchen. When the food is ready, tap it, then the table. Tap again to collect the tip.</p>' +
+        "</div>";
+      var cash = 0, queue = [], tables = [null, null, null, null], kitchen = [], hand = null, spawnT = 1, id = 0;
+      var qEl = el.querySelector(".diner__queue"), passEl = el.querySelector(".diner__pass"), meEl = el.querySelector(".diner__me"), floor = el.querySelector(".diner__floor");
+      function walkTo(target) {
+        var fr = floor.getBoundingClientRect(), r = target.getBoundingClientRect();
+        meEl.style.left = (r.left - fr.left + r.width / 2 - 24) + "px"; meEl.style.top = (r.top - fr.top + r.height - 60) + "px";
+      }
+      function setHand(h) { hand = h; el.querySelector(".diner__hand b").textContent = !h ? "free" : h.kind === "guest" ? "a guest" : h.kind === "food" ? h.dish[0] : "ticket"; }
+      function render() {
+        var qh = queue.map(function (g) { return '<button class="dguest' + (hand && hand.g === g ? " is-picked" : "") + '" type="button" data-g="' + g.id + '"><span>' + g.face + "</span><i></i></button>"; }).join("");
+        if (qh !== qEl._h) { qEl.innerHTML = qh; qEl._h = qh; }
+        Array.prototype.forEach.call(qEl.children, function (b, k) { if (queue[k]) b.querySelector("i").style.width = Math.max(0, queue[k].pat * 100) + "%"; });
+        tables.forEach(function (g, i) {
+          var b = el.querySelector('.dtable[data-t="' + i + '"]');
+          b.className = "dtable" + (g ? " is-" + g.st : "");
+          b.querySelector(".dtable__who").textContent = g ? g.face : "";
+          var bub = "";
+          if (g) bub = g.st === "menu" ? "📖" : g.st === "order" ? "✋" : g.st === "wait" ? g.dish[0] : g.st === "eat" ? "😋" : g.st === "pay" ? "💵" : "";
+          b.querySelector(".dtable__bubble").textContent = bub;
+          b.querySelector(".dtable__pat i").style.width = g ? Math.max(0, g.pat * 100) + "%" : "0";
+        });
+        var ph = kitchen.map(function (k) { return '<span class="dish' + (k.ready ? " is-ready" : "") + '">' + (k.ready ? k.dish[0] : "🔥") + "</span>"; }).join("") || "<em>Empty</em>";
+        if (ph !== passEl._h) { passEl.innerHTML = ph; passEl._h = ph; }
+        el.querySelector(".diner__cash b").textContent = cash;
+      }
+      qEl.addEventListener("click", function (e) { var b = e.target.closest(".dguest"); if (!b) return; var g = queue.filter(function (x) { return x.id == b.getAttribute("data-g"); })[0]; if (!g) return; setHand({ kind: "guest", g: g }); api.sfx("tap"); walkTo(b); render(); });
+      el.querySelector(".diner__tables").addEventListener("click", function (e) {
+        var b = e.target.closest(".dtable"); if (!b) return; var i = +b.getAttribute("data-t"), g = tables[i];
+        walkTo(b);
+        if (!g && hand && hand.kind === "guest") { queue.splice(queue.indexOf(hand.g), 1); var gg = hand.g; gg.st = "menu"; gg.timer = 2 + Math.random() * 2; gg.pat = 1; tables[i] = gg; setHand(null); api.sfx("tap"); }
+        else if (g && g.st === "order") { kitchen.push({ dish: g.dish, t: 3 + Math.random() * 2, ready: false, table: i, g: g }); g.st = "wait"; g.pat = 1; api.sfx("tap"); }
+        else if (g && g.st === "wait" && hand && hand.kind === "food" && hand.g === g) { g.st = "eat"; g.timer = 3; setHand(null); api.sfx("coin"); }
+        else if (g && g.st === "pay") { var tip = 10 + Math.round(g.pat * 15); cash += tip; tables[i] = null; api.sfx("coin"); float("+$" + tip, b); if (cash >= goal) { alive = false; t.stop(); setTimeout(api.win, 700); } }
+        else if (hand && hand.kind === "food" && (!g || hand.g !== g)) { api.sfx("wrong"); float("Wrong table!", b); }
+        render();
+      });
+      passEl.addEventListener("click", function () {
+        walkTo(passEl);
+        var rd = kitchen.filter(function (k) { return k.ready; })[0];
+        if (rd && !hand) { kitchen.splice(kitchen.indexOf(rd), 1); setHand({ kind: "food", dish: rd.dish, g: rd.g }); api.sfx("tap"); }
+        render();
+      });
+      function float(txt, near) { var p = document.createElement("span"); p.className = "diner__float"; p.textContent = txt; var fr = floor.getBoundingClientRect(), r = near.getBoundingClientRect(); p.style.left = (r.left - fr.left + r.width / 2) + "px"; p.style.top = (r.top - fr.top) + "px"; floor.appendChild(p); setTimeout(function () { p.remove(); }, 1100); }
+      var last = 0;
+      function frame(ts) {
+        if (!alive) return;
+        var dt = Math.min(.1, last ? (ts - last) / 1000 : 0); last = ts;
+        spawnT -= dt;
+        if (spawnT <= 0 && queue.length < 3) { queue.push({ id: ++id, face: FACES[id % FACES.length], dish: DISHES[Math.floor(Math.random() * DISHES.length)], pat: 1, st: "queue" }); spawnT = 4 + Math.random() * 3; }
+        queue.forEach(function (g) { g.pat -= dt / 22; });
+        for (var q = queue.length - 1; q >= 0; q--) if (queue[q].pat <= 0) { if (hand && hand.g === queue[q]) setHand(null); queue.splice(q, 1); }
+        tables.forEach(function (g, i) {
+          if (!g) return;
+          if (g.st === "menu") { g.timer -= dt; if (g.timer <= 0) { g.st = "order"; g.pat = 1; } }
+          else if (g.st === "eat") { g.timer -= dt; if (g.timer <= 0) { g.st = "pay"; g.pat = 1; } }
+          else if (g.st === "order" || g.st === "wait" || g.st === "pay") { g.pat -= dt / (g.st === "wait" ? 26 : 18); if (g.pat <= 0) { tables[i] = null; if (hand && hand.g === g) setHand(null); kitchen = kitchen.filter(function (k) { return k.g !== g; }); } }
+        });
+        kitchen.forEach(function (k) { if (!k.ready) { k.t -= dt; if (k.t <= 0) k.ready = true; } });
+        render();
+        raf = requestAnimationFrame(frame);
+      }
+      t = api.timer(time, function () { alive = false; api.lose("Closing time! You made $" + cash + " of $" + goal + ". Open up again?"); });
+      render(); raf = requestAnimationFrame(frame);
+      el._test = { addCash: function (v) { cash += v; if (cash >= goal) { alive = false; t.stop(); api.win(); } }, tables: tables, queue: queue, kitchen: kitchen };
+    }
+    return function () { alive = false; cancelAnimationFrame(raf); if (t) t.stop(); };
   };
 
   /* ============================================================

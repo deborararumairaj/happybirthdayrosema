@@ -174,6 +174,20 @@
         pad0: [[72, 0]], pad1: [[76, 0]], pad2: [[79, 0]], pad3: [[84, 0]]
       };
       var t0 = ctx.currentTime + 0.01;
+      if (kind === "shot" || kind === "boom") {
+        // gunshot: a sharp noise crack over a low thump
+        var sl = Math.floor(ctx.sampleRate * (kind === "boom" ? 0.9 : 0.35)), sb = ctx.createBuffer(1, sl, ctx.sampleRate), sd = sb.getChannelData(0);
+        for (var j = 0; j < sl; j++) sd[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / sl, kind === "boom" ? 2 : 5);
+        var ns = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), ng = ctx.createGain();
+        ns.buffer = sb; lp.type = "lowpass"; lp.frequency.setValueAtTime(kind === "boom" ? 900 : 5200, t0); lp.frequency.exponentialRampToValueAtTime(300, t0 + 0.25);
+        ng.gain.value = kind === "boom" ? 0.8 : 0.5;
+        ns.connect(lp); lp.connect(ng); ng.connect(sfxGain); ns.start(t0);
+        var th = ctx.createOscillator(), tg = ctx.createGain();
+        th.type = "sine"; th.frequency.setValueAtTime(140, t0); th.frequency.exponentialRampToValueAtTime(40, t0 + 0.18);
+        tg.gain.setValueAtTime(0.6, t0); tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+        th.connect(tg); tg.connect(sfxGain); th.start(t0); th.stop(t0 + 0.3);
+        return;
+      }
       if (kind === "whoosh") {
         // a swept burst of noise: into a new zone
         var len = Math.floor(ctx.sampleRate * 0.7), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
