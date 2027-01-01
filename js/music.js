@@ -174,6 +174,18 @@
         pad0: [[72, 0]], pad1: [[76, 0]], pad2: [[79, 0]], pad3: [[84, 0]]
       };
       var t0 = ctx.currentTime + 0.01;
+      if (kind === "whoosh") {
+        // a swept burst of noise: into a new zone
+        var len = Math.floor(ctx.sampleRate * 0.7), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+        var src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), wg = ctx.createGain();
+        src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 1.2;
+        bp.frequency.setValueAtTime(300, t0); bp.frequency.exponentialRampToValueAtTime(3200, t0 + 0.55);
+        wg.gain.value = 0.55;
+        src.connect(bp); bp.connect(wg); wg.connect(sfxGain);
+        src.start(t0);
+        return;
+      }
       (seqs[kind] || []).forEach(function (n) {
         var o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + n[1];
         o.type = kind === "wrong" ? "triangle" : "sine";

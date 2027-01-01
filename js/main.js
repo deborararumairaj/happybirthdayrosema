@@ -1,8 +1,7 @@
 (function () {
   "use strict";
 
-  var S = window.SITE;
-  var A = window.GameArt;
+  var S = window.SITE, A = window.GameArt, Wd = window.World;
   var icon = A.icon, esc = A.esc;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var params = new URLSearchParams(location.search);
@@ -12,13 +11,18 @@
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function get(path) { return path.split(".").reduce(function (o, k) { return o && o[k]; }, S); }
   function sfx(k) { try { BirthdaySong.sfx(k); } catch (e) {} }
+  function shortName(c) { return c.name.replace(/^The /, ""); }
+  Wd.injectDefs();
 
   /* ============================================================
      Saved progress.  ?reset clears it · ?skip skips the code ·
      ?unlock opens every level (handy while you're editing)
      ============================================================ */
-  var STORE = "rose21-game-v2";
-  function fresh() { return { character: null, dogName: null, done: [], clues: [], gifts: [], wrong: 0, knowsAnswer: false }; }
+  var STORE = "rose21-game-v3";
+  function fresh() {
+    return { character: null, dogName: null, done: [], clues: [], gifts: [], wrong: 0, knowsAnswer: false,
+             eggs: [], unread: 0, best: {}, seen: [], levelsSeen: [] };
+  }
   if (params.has("reset")) { try { localStorage.removeItem(STORE); } catch (e) {} }
   var state = (function () {
     try { var s = JSON.parse(localStorage.getItem(STORE)); if (s) return Object.assign(fresh(), s); } catch (e) {}
@@ -27,7 +31,6 @@
   function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
   var unlockAll = params.has("unlock");
 
-  /* Every node in play order */
   var NODES = [];
   S.levels.forEach(function (lv, li) {
     lv.nodes.forEach(function (n, ni) {
@@ -36,13 +39,32 @@
   });
   function isDone(n) { return state.done.indexOf(n.id) !== -1; }
   function isOpen(n) { return unlockAll || n.index === 0 || isDone(NODES[n.index - 1]); }
+  function allDone() { return NODES.every(isDone); }
   function currentNode() {
     for (var i = 0; i < NODES.length; i++) if (!isDone(NODES[i])) return NODES[i];
     return NODES[NODES.length - 1];
   }
+  function levelOpen(li) { return isOpen(NODES.filter(function (n) { return n.level === li; })[0]); }
+  function stars() { return NODES.filter(function (n) { return n.boss && isDone(n); }).length; }
   function character() { return S.characters.filter(function (c) { return c.id === state.character; })[0] || S.characters[0]; }
   function dogName() { return state.dogName || S.dog.defaultName; }
   var CLUE_IDS = Object.keys(S.clues);
+
+  /* Golden eggs: some in the garden, some inside games */
+  var WORLD_EGGS = [
+    { id: "w1", after: 0, dx: 135, y: 650 }, { id: "w2", after: 2, dx: -128, y: 452 },
+    { id: "w3", after: 4, dx: 180, y: 300 }, { id: "w4", after: 6, dx: 126, y: 654 },
+    { id: "w5", after: 10, dx: -178, y: 470 }, { id: "w6", after: 12, dx: 140, y: 652 }
+  ];
+  var ZONE_EGGS = NODES.filter(function (n) { return n.egg; }).map(function (n) { return "z-" + n.id; });
+  var EGG_TOTAL = WORLD_EGGS.length + ZONE_EGGS.length;
+  function hasEgg(id) { return state.eggs.indexOf(id) !== -1; }
+
+  function score() {
+    var s = 0;
+    Object.keys(state.best).forEach(function (k) { s += state.best[k]; });
+    return s + state.eggs.length * S.eggs.points;
+  }
 
   /* ---------- Placeholders for missing pictures ---------- */
   function toPlaceholder(img) {
@@ -63,11 +85,11 @@
      ============================================================ */
   function show(id) {
     $$(".screen").forEach(function (s) { s.classList.toggle("is-active", s.id === id); });
+    document.body.setAttribute("data-screen", id);
     window.scrollTo(0, 0);
     if (id === "game") {
       refreshHud();
-      renderMap();
-      setTimeout(function () { placeToken(false); scrollToToken(false); }, 30);
+      requestAnimationFrame(function () { renderWorld(); placeToken(currentNode(), false); scrollToToken(false); });
     }
   }
   document.addEventListener("click", function (e) {
@@ -117,7 +139,7 @@
     if (withSong) BirthdaySong.unlock();
     if (state.character) {
       show("game");
-      setTimeout(function () { toast("Welcome back, " + character().name.replace(/^The /, "") + "!"); }, 600);
+      setTimeout(function () { toast("Welcome back, " + shortName(character()) + "!"); afterReturn(); }, 700);
     } else {
       show("intro");
       Confetti.burst(reduceMotion ? 0 : 140);
@@ -145,12 +167,13 @@
   });
 
   /* ============================================================
-     Character select
+     Character select: full-body, and each one has a move
      ============================================================ */
   var charsEl = $(".chars"), goBtn = $(".select__go"), picked = null;
+  charsEl.style.setProperty("--count", S.characters.length);
   charsEl.innerHTML = S.characters.map(function (c) {
-    return '<button class="char" type="button" role="radio" aria-checked="false" data-id="' + c.id + '">' +
-      '<span class="avatar avatar--lg">' + A.avatarInner(c) + "</span>" +
+    return '<button class="char" type="button" role="radio" aria-checked="false" data-id="' + c.id + '" data-motion="' + (c.motion || "hop") + '">' +
+      '<span class="char__stage"><span class="char__glow"></span>' + Wd.figureHTML(c) + "</span>" +
       '<span class="char__name">' + c.name + "</span>" +
       '<span class="char__tag">' + c.tagline + "</span>" +
       '<span class="char__perk">' + icon("star") + "<span>" + c.perk + "</span></span>" +
@@ -159,10 +182,16 @@
   $$(".char", charsEl).forEach(function (b) {
     b.addEventListener("click", function () {
       picked = b.getAttribute("data-id");
-      $$(".char", charsEl).forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-checked", String(x === b)); });
+      $$(".char", charsEl).forEach(function (x) {
+        x.classList.toggle("is-on", x === b);
+        x.classList.remove("is-moving");
+        x.setAttribute("aria-checked", String(x === b));
+      });
+      void b.offsetWidth;
+      b.classList.add("is-moving");
       var c = S.characters.filter(function (x) { return x.id === picked; })[0];
       goBtn.disabled = false;
-      goBtn.textContent = "Play as " + c.name.replace(/^The /, "");
+      goBtn.textContent = "Play as " + shortName(c);
       sfx("good");
     });
   });
@@ -171,68 +200,176 @@
     state.character = picked; save();
     sfx("win");
     show("game");
-    setTimeout(function () { bubble(TIPS[currentNode().type]); }, 700);
+    setTimeout(afterReturn, 900);
   });
 
   /* ============================================================
-     The map
+     The garden: a sideways world, 700 units tall, scaled to fit
      ============================================================ */
-  var mapEl = $("#map"), nodesEl = $(".map__nodes"), pathEl = $(".map__path");
-  var token = $(".token");
-  var XS = [50, 74, 56, 26, 46];
-  var TYPE_ICON = { memory: "photo", video: "play", letter: "letter", paint: "brush", quiz: "quiz", scramble: "letters", snakes: "ladder", simon: "pattern", match: "cards", catch: "bills", final: "plane" };
-  var GIFT_ICON = { shoes: "shoe", dress: "dress", trip: "plane" };
-  var coords = {};
+  var worldEl = $("#world"), track = $(".world__track"), scene = $(".world__scene");
+  var WH = Wd.H;
 
-  function renderMap() {
-    var html = "", y = 30;
-    S.levels.forEach(function (lv, li) {
-      var first = NODES.filter(function (n) { return n.level === li; })[0];
-      var locked = !isOpen(first);
-      var won = state.gifts.indexOf(lv.gift) !== -1;
-      html += '<div class="level-banner' + (locked ? " is-locked" : "") + (won ? " is-won" : "") + '" style="top:' + y + 'px">' +
-        '<span class="level-banner__num">' + (locked ? icon("lock") : "") + "Level " + (li + 1) + "</span>" +
-        '<span class="level-banner__title">' + lv.title + "</span>" +
-        '<span class="level-banner__sub">' + lv.subtitle + " · Prize: " + (won ? S.gifts[lv.gift].name : "???") + "</span>" +
-      "</div>";
-      y += 190;
-      NODES.filter(function (n) { return n.level === li; }).forEach(function (n, k) {
-        var x = n.boss ? 50 : XS[k % XS.length];
-        coords[n.id] = { x: x, y: y + 40 };
-        var cur = n === currentNode() && !isDone(n);
-        var cls = "node node--" + n.type + (n.boss ? " is-boss" : "") + (isDone(n) ? " is-done" : isOpen(n) ? " is-open" : " is-locked") + (cur ? " is-current" : "");
-        var ico = isDone(n) ? icon("check") : !isOpen(n) ? icon("lock") : n.boss && n.gift ? icon(GIFT_ICON[n.gift] || "gift") : icon(TYPE_ICON[n.type] || "star");
-        html += '<button class="' + cls + '" type="button" data-node="' + n.index + '" style="left:' + x + "%;top:" + y + 'px" aria-label="' + esc(n.title) + (isOpen(n) ? "" : " (locked)") + '">' +
-          '<span class="node__orb">' + ico + "</span>" +
-          '<span class="node__label">' + (n.boss ? "<em>Boss level</em>" : "") + n.title.replace(/^Boss: /, "") + "</span>" +
-        "</button>";
-        y += n.boss ? 170 : 140;
-      });
-      y += 30;
-    });
-    nodesEl.innerHTML = html;
-    mapEl.style.height = (y + 80) + "px";
-    drawPath();
-  }
-
-  function drawPath() {
-    var w = nodesEl.clientWidth || 360;
-    var pts = NODES.map(function (n) { return { x: coords[n.id].x / 100 * w, y: coords[n.id].y, done: isDone(n) }; });
-    var d = "M" + pts[0].x + " " + pts[0].y, dDone = "";
-    for (var i = 1; i < pts.length; i++) {
-      var a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2;
-      var seg = " C" + a.x + " " + my + " " + b.x + " " + my + " " + b.x + " " + b.y;
-      d += seg;
-      if (a.done) dDone += (dDone ? "" : "M" + a.x + " " + a.y) + seg;
+  function smooth(p) {
+    function r(v) { return Math.round(v * 10) / 10; }
+    var d = "M" + p[0][0] + " " + p[0][1];
+    for (var i = 0; i < p.length - 1; i++) {
+      var p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+      d += "C" + r(p1[0] + (p2[0] - p0[0]) / 6) + " " + r(p1[1] + (p2[1] - p0[1]) / 6) + " " + r(p2[0] - (p3[0] - p1[0]) / 6) + " " + r(p2[1] - (p3[1] - p1[1]) / 6) + " " + p2[0] + " " + p2[1];
     }
-    pathEl.setAttribute("viewBox", "0 0 " + w + " " + mapEl.offsetHeight);
-    pathEl.style.width = w + "px";
-    pathEl.style.height = mapEl.offsetHeight + "px";
-    pathEl.innerHTML = '<path class="map__road" d="' + d + '"/><path class="map__dash" d="' + d + '"/>' + (dDone ? '<path class="map__done" d="' + dDone + '"/>' : "");
+    return d;
   }
-  window.addEventListener("resize", function () { if ($("#game").classList.contains("is-active")) { drawPath(); placeToken(false); } });
+  var LAY = (function () {
+    var x = 330, levels = [], pos = {}, pts = [[-60, 592]];
+    S.levels.forEach(function (lv, li) {
+      var gate = x;
+      pts.push([gate, 592]);
+      x += 250;
+      NODES.filter(function (n) { return n.level === li; }).forEach(function (n) {
+        var y = n.boss ? 536 : Math.round(540 + 42 * Math.sin(n.index * 1.35));
+        pos[n.id] = { x: x, y: y };
+        pts.push([x, y]);
+        x += n.boss ? 330 : 255;
+      });
+      levels.push({ gate: gate, x0: gate - 160, x1: x });
+      x += 40;
+    });
+    var W = x + 720;
+    pts.push([W + 60, 588]);
+    return { W: W, levels: levels, pos: pos, path: smooth(pts), nodeXs: NODES.map(function (n) { return pos[n.id].x; }), fountainX: pos["1-1"].x + 127 };
+  })();
 
-  nodesEl.addEventListener("click", function (e) {
+  var TYPE_ICON = { memory: "photo", video: "play", letter: "letter", paint: "brush", quiz: "quiz", scramble: "letters", snakes: "ladder", simon: "pattern", match: "cards", catch: "bills", final: "plane", farm: "sprout", shooter: "target", guess: "note" };
+  var GIFT_ICON = { shoes: "shoe", dress: "dress", trip: "plane" };
+  var FEATURE_NAMES = { lotus: "a lotus pond", hat: "someone gardening in a conical hat", phin: "a little coffee stall", lantern: "silk lanterns", pho: "a noodle cart", mask: "a coral pond", shell: "a beach", passport: "a little yellow house", ticket: "a plane" };
+
+  var sceneKey = null, sceneArt = null, bfHTML = null, newFeatures = [], scale = 1;
+
+  function butterflies() {
+    if (bfHTML) return bfHTML;
+    var h = "";
+    for (var i = 0; i < 24; i++) {
+      var x = 120 + (LAY.W - 240) * ((i + Math.random() * .8) / 24), y = 150 + Math.random() * 250;
+      h += '<div class="bfly" style="left:' + Math.round(x) + "px;top:" + Math.round(y) + 'px"><div class="bfly__fly" style="offset-path:path(\'' + Wd.flightPath(i * 31 + 7) + "');animation-duration:" + (14 + Math.random() * 12).toFixed(1) + "s;animation-delay:-" + (Math.random() * 20).toFixed(1) + 's">' + Wd.butterfly(i) + "</div></div>";
+    }
+    return (bfHTML = h);
+  }
+
+  function renderWorld() {
+    var revealed = S.levels.map(function (_, li) { return levelOpen(li); });
+    var key = revealed.join(",");
+    if (key !== sceneKey) {
+      sceneArt = Wd.scenery({ W: LAY.W, levels: LAY.levels.map(function (l, i) { return Object.assign({ revealed: revealed[i] }, l); }), path: LAY.path, nodeXs: LAY.nodeXs, fountainX: LAY.fountainX });
+      sceneKey = key;
+    }
+    var W = LAY.W, cur = currentNode(), h = "";
+    h += '<svg class="world__bg" viewBox="0 0 ' + W + " " + WH + '" width="' + W + '" height="' + WH + '" aria-hidden="true">' + sceneArt.bg + "</svg>";
+
+    // Vietnam creeping in, one clue at a time
+    newFeatures = [];
+    h += '<div class="world__features">';
+    state.clues.forEach(function (c) {
+      var f = Wd.feature(c), anchor = NODES.filter(function (n) { return n.clue === c; })[0];
+      if (!f || !anchor) return;
+      var p = LAY.pos[anchor.id], isNew = state.seen.indexOf(c) === -1;
+      if (isNew) newFeatures.push(c);
+      h += '<div class="feature feature--' + c + " " + f.cls + (isNew ? " is-new" : "") + '" style="left:' + (p.x + f.dx) + "px;top:" + (f.y - f.h) + "px;width:" + f.w + "px;height:" + f.h + 'px">' + f.svg + "</div>";
+    });
+    h += "</div>";
+
+    // Level nodes
+    h += '<div class="world__nodes">';
+    NODES.forEach(function (n) {
+      var p = LAY.pos[n.id], open = isOpen(n), done = isDone(n), now = n === cur && !done;
+      var cls = "node node--" + n.type + (n.boss ? " is-boss" : "") + (done ? " is-done" : open ? " is-open" : " is-locked") + (now ? " is-current" : "");
+      var ico = done ? icon("check") : !open ? icon("lock") : n.boss && n.gift ? icon(GIFT_ICON[n.gift] || "gift") : icon(n.type === "guess" && n.kind === "trend" ? "trend" : TYPE_ICON[n.type] || "star");
+      h += '<button class="' + cls + '" type="button" data-node="' + n.index + '" style="left:' + p.x + "px;top:" + p.y + 'px" aria-label="' + esc(n.title) + (open ? "" : " (locked)") + '">' +
+        '<span class="node__orb">' + ico + "</span>" +
+        '<span class="node__label">' + (n.boss ? "<em>★ Boss level</em>" : "") + esc(n.title) + (state.best[n.id] ? '<small>Best ' + state.best[n.id] + "</small>" : "") + "</span>" +
+      "</button>";
+    });
+    h += "</div>";
+
+    // Golden eggs tucked into the garden
+    h += '<div class="world__eggs">';
+    WORLD_EGGS.forEach(function (e) {
+      var anchor = NODES[e.after];
+      if (hasEgg(e.id) || !isOpen(anchor)) return;
+      var p = LAY.pos[anchor.id];
+      h += '<button class="wegg" type="button" data-egg="' + e.id + '" style="left:' + (p.x + e.dx) + "px;top:" + e.y + 'px" aria-label="A golden egg">' + Wd.EGG + "</button>";
+    });
+    h += "</div>";
+
+    h += '<div class="token"><span class="token__me">' + Wd.figureHTML(character()) + '</span><span class="token__dog"' + (state.dogName ? "" : " hidden") + ">" + A.DOG + "</span></div>";
+    h += '<svg class="world__fg" viewBox="0 0 ' + W + " " + WH + '" width="' + W + '" height="' + WH + '" aria-hidden="true">' + sceneArt.fg + "</svg>";
+    h += '<div class="world__bfs" aria-hidden="true">' + butterflies() + "</div>";
+
+    if (!unlockAll) {
+      var hidden = revealed.indexOf(false);
+      if (hidden !== -1) {
+        var fx = LAY.levels[hidden].gate - 260;
+        h += '<div class="fog" style="left:' + fx + "px;width:" + (W - fx + 40) + 'px"><p class="fog__label">The garden keeps going…<small>Finish this part to find out what\'s next.</small></p></div>';
+      }
+    }
+    scene.innerHTML = h;
+    scene.style.width = W + "px";
+    scene.style.height = WH + "px";
+    applyScale();
+    if (newFeatures.length) { state.seen = state.seen.concat(newFeatures); save(); }
+  }
+
+  function applyScale() {
+    scale = worldEl.clientHeight / WH || 1;
+    scene.style.transform = "scale(" + scale + ")";
+    track.style.width = Math.ceil(LAY.W * scale) + "px";
+    track.style.height = Math.floor(WH * scale) + "px";
+  }
+  var resizeT;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () { if ($("#game").classList.contains("is-active")) { applyScale(); scrollToToken(false); } }, 120);
+  });
+
+  function placeToken(n, animate) {
+    var tk = $(".token", scene);
+    if (!tk) return;
+    var p = LAY.pos[n.id];
+    tk.classList.toggle("no-anim", !animate);
+    tk.classList.toggle("is-walking", !!animate);
+    tk.style.left = (p.x - (n.boss ? 104 : 92)) + "px";
+    tk.style.top = (p.y + 38) + "px";
+    if (animate) setTimeout(function () { tk.classList.remove("is-walking"); }, 1500);
+  }
+  function scrollToToken(smoothly, n) {
+    var p = LAY.pos[(n || currentNode()).id];
+    var left = p.x * scale - worldEl.clientWidth * 0.42;
+    worldEl.scrollTo({ left: Math.max(0, left), behavior: smoothly && !reduceMotion ? "smooth" : "auto" });
+  }
+
+  // Scrolling: wheel goes sideways, and you can drag with a mouse
+  var drag = null, suppressClick = false;
+  worldEl.addEventListener("wheel", function (e) {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { worldEl.scrollLeft += e.deltaY; e.preventDefault(); }
+  }, { passive: false });
+  worldEl.addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    drag = { x: e.clientX, sl: worldEl.scrollLeft, moved: false };
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 6) { drag.moved = true; worldEl.classList.add("is-dragging"); }
+    if (drag.moved) worldEl.scrollLeft = drag.sl - dx;
+  });
+  window.addEventListener("pointerup", function () {
+    if (drag && drag.moved) { suppressClick = true; setTimeout(function () { suppressClick = false; }, 60); }
+    drag = null; worldEl.classList.remove("is-dragging");
+  });
+  worldEl.addEventListener("scroll", function () { if (worldEl.scrollLeft > 40) $(".scroll-hint").classList.remove("is-on"); }, { passive: true });
+
+  scene.addEventListener("click", function (e) {
+    if (suppressClick) return;
+    var egg = e.target.closest(".wegg");
+    if (egg) { collectEgg(egg.getAttribute("data-egg"), egg, true); egg.classList.add("is-found"); setTimeout(function () { egg.remove(); }, 500); return; }
     var b = e.target.closest(".node");
     if (!b) return;
     var n = NODES[Number(b.getAttribute("data-node"))];
@@ -243,26 +380,8 @@
       return;
     }
     sfx("tap");
-    openStage(n);
+    openStage(n, b.querySelector(".node__orb"));
   });
-
-  function placeToken(animate) {
-    var n = currentNode(), c = coords[n.id];
-    if (!c) return;
-    var w = nodesEl.clientWidth;
-    token.classList.toggle("no-anim", !animate);
-    token.style.left = (c.x / 100 * w + nodesEl.offsetLeft) + "px";
-    token.style.top = (c.y - (n.boss ? 86 : 74)) + "px";
-    $(".token__avatar").innerHTML = A.avatarInner(character());
-    var dog = $(".token__dog");
-    dog.hidden = !state.dogName;
-    dog.innerHTML = A.DOG;
-    token.classList.toggle("is-left", c.x > 60);
-  }
-  function scrollToToken(smooth) {
-    var r = token.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + r.top - window.innerHeight * 0.4, behavior: smooth && !reduceMotion ? "smooth" : "auto" });
-  }
 
   var TIPS = {
     memory: "A memory! Tap it to take a look.",
@@ -270,46 +389,77 @@
     letter: "There's a letter here for you.",
     paint: "Tap the glowing circle to start your adventure.",
     quiz: "Pop quiz time. I believe in you!",
+    guess: "Name that song! Show me what you've got.",
+    trend: "Trends! You're chronically online, this is your moment.",
     scramble: "Words! Be quick, the clock's ticking.",
     snakes: "Snakes & ladders? I'm totally going to win.",
+    farm: "Garden Town! Plant, harvest, deliver. Go go go.",
     simon: "Watch closely, then copy me.",
     match: "Boss level! Beat the clock to win your first prize.",
-    catch: "Boss level! Catch the good stuff, dodge the bills.",
+    shooter: "Boss level! Steady hands. Aim, then shoot.",
+    catch: "Catch the good stuff, dodge the bills.",
     final: "Last one. Where do you think we're going?"
   };
+  function tipFor(n) { return TIPS[n.type === "guess" && n.kind === "trend" ? "trend" : n.type]; }
   var bubbleTimer;
-  function bubble(text) {
-    var b = $(".token__bubble");
+  function bubble(text, ms) {
+    var b = $(".bubble");
     if (!text) { b.classList.remove("is-on"); return; }
     b.innerHTML = (state.dogName ? "<b>" + esc(dogName()) + ":</b> " : "") + text;
     b.classList.add("is-on");
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(function () { b.classList.remove("is-on"); }, 7000);
+    bubbleTimer = setTimeout(function () { b.classList.remove("is-on"); }, ms || 7000);
   }
 
   /* ============================================================
      HUD
      ============================================================ */
+  var shownScore = null;
   function refreshHud() {
     var c = character();
     $(".hud__avatar").innerHTML = A.avatarInner(c);
-    $(".hud__name").textContent = c.name.replace(/^The /, "");
-    var n = currentNode();
-    var allDone = state.done.length === NODES.length;
-    $(".hud__level").textContent = allDone ? "All levels complete" : "Level " + (n.level + 1) + " · " + S.levels[n.level].title;
-    $$(".hud__gift").forEach(function (g) {
-      var id = g.getAttribute("data-gift"), have = state.gifts.indexOf(id) !== -1;
-      g.classList.toggle("is-won", have);
-      g.innerHTML = have ? icon(GIFT_ICON[id]) : icon("lock");
-    });
+    $(".hud__name").textContent = shortName(c);
+    var sc = score(), el = $(".hud__score b");
+    if (shownScore !== null && sc !== shownScore && !reduceMotion) countUp(el, shownScore, sc); else el.textContent = sc.toLocaleString();
+    shownScore = sc;
+    var st = stars(), starsBtn = $(".hud__stars");
+    starsBtn.hidden = st === 0 && !state.gifts.length;
+    starsBtn.innerHTML = [0, 1, 2].map(function (i) { return '<span class="hud__star' + (i < st ? " is-won" : "") + '">' + icon("star") + "</span>"; }).join("");
+    $(".hud__eggs-count").textContent = state.eggs.length + "/" + EGG_TOTAL;
+    $(".hud__eggs").classList.toggle("has-unread", state.unread > 0);
     $(".hud__bag-count").textContent = state.clues.length;
+  }
+  function countUp(el, from, to) {
+    var t0 = performance.now();
+    (function step(t) {
+      var f = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - f, 3))).toLocaleString();
+      if (f < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function floatPoints(pts, near) {
+    var r = (near || $(".hud__score")).getBoundingClientRect();
+    var f = document.createElement("span");
+    f.className = "float-pts";
+    f.textContent = "+" + pts;
+    f.style.left = (r.left + r.width / 2) + "px";
+    f.style.top = (r.top + r.height / 2) + "px";
+    document.body.appendChild(f);
+    setTimeout(function () { f.remove(); }, 1400);
   }
 
   /* ============================================================
-     A level, opened
+     Zones: every game is its own full-screen world
      ============================================================ */
+  var ZONES = {
+    memory: "Memory Lane", video: "The Cinema", letter: "The Writing Desk", paint: "The Studio", song: "The Stage", trend: "The Feed",
+    quiz: "The Quiz Show", match: "The Card Room", snakes: "The Game Room", farm: "Garden Town", shooter: "The Target Range",
+    "catch": "The Real World", final: "Passport Control", scramble: "The Word Lab", simon: "The Light Room"
+  };
+  function zoneKey(n) { return n.type === "guess" ? (n.kind === "trend" ? "trend" : "song") : n.type; }
+
   var stage = $("#stage"), stageBody = $(".stage__body"), stageTimer = $(".stage__timer");
-  var cleanup = null, activeTimer = null;
+  var cleanup = null, activeTimer = null, eggTimer = null, lastOrigin = null;
 
   function makeTimer(sec, onEnd) {
     stopTimer();
@@ -324,49 +474,73 @@
       if (left <= 5 && left > 0) sfx("tap");
       if (left <= 0) { clearInterval(iv); activeTimer = null; onEnd(); }
     }, 1000);
-    activeTimer = { stop: function () { clearInterval(iv); stageTimer.classList.remove("is-low"); } };
+    activeTimer = { stop: function () { clearInterval(iv); stageTimer.classList.remove("is-low"); }, left: function () { return Math.max(0, left); } };
     return activeTimer;
   }
   function stopTimer() { if (activeTimer) { activeTimer.stop(); activeTimer = null; } }
 
-  function openStage(n) {
+  function openStage(n, origin) {
+    var r = origin ? origin.getBoundingClientRect() : null;
+    lastOrigin = r ? { x: Math.max(0, Math.min(innerWidth, r.left + r.width / 2)), y: Math.max(0, Math.min(innerHeight, r.top + r.height / 2)) } : null;
+    stage.style.setProperty("--wx", lastOrigin ? lastOrigin.x + "px" : "50%");
+    stage.style.setProperty("--wy", lastOrigin ? lastOrigin.y + "px" : "50%");
+    var z = zoneKey(n);
+    stage.setAttribute("data-zone", z);
+    $(".zone-title b", stage).textContent = ZONES[z] || n.title;
+    $(".zone-title small", stage).textContent = n.boss ? "Boss level" : "Entering";
     $(".stage__title").textContent = n.title;
+    stage.classList.remove("is-entered", "is-on");
     stage.hidden = false;
     document.body.classList.add("is-staged");
-    requestAnimationFrame(function () { stage.classList.add("is-on"); });
+    void stage.offsetWidth;
+    stage.classList.add("is-on");
+    sfx("whoosh");
     bubble("");
     mount(n);
+    setTimeout(function () { stage.classList.add("is-entered"); }, reduceMotion ? 0 : 1050);
   }
   function mount(n) {
     teardown();
     stageBody.innerHTML = "";
     stageBody.scrollTop = 0;
     var box = document.createElement("div");
-    box.className = "stage__inner";
+    box.className = "stage__inner stage__inner--" + n.type;
     stageBody.appendChild(box);
     var api = {
-      node: n, character: character(), dogName: dogName(), clueCount: state.clues.length,
+      node: n, character: character(), dogName: dogName(), clueCount: state.clues.length, best: state.best[n.id] || 0,
       sfx: sfx, judge: judge, openBag: openBag,
       timer: makeTimer,
-      win: function () { stopTimer(); complete(n); },
+      win: function () {
+        var left = activeTimer ? activeTimer.left() : 0;
+        stopTimer();
+        complete(n, (n.boss ? 300 : 100) + left * 10);
+      },
       lose: function (msg) { stopTimer(); showLose(n, msg); }
     };
     var fn = window.Games[n.type];
     cleanup = fn ? fn(box, api) : null;
+    box._api = api;
+    if (n.egg && !hasEgg("z-" + n.id)) eggTimer = setTimeout(function () { spawnZoneEgg(n); }, 4500 + Math.random() * 7000);
   }
   function teardown() {
     stopTimer();
+    clearTimeout(eggTimer);
+    $$(".zegg", stage).forEach(function (e) { e.remove(); });
     stageTimer.hidden = true;
     if (typeof cleanup === "function") cleanup();
     cleanup = null;
   }
-  function closeStage() {
+  function closeStage(then) {
     teardown();
-    stage.classList.remove("is-on");
+    if (lastOrigin) { stage.style.setProperty("--wx", lastOrigin.x + "px"); stage.style.setProperty("--wy", lastOrigin.y + "px"); }
+    stage.classList.remove("is-on", "is-entered");
     document.body.classList.remove("is-staged");
-    setTimeout(function () { stage.hidden = true; stageBody.innerHTML = ""; }, 350);
+    setTimeout(function () { stage.hidden = true; stageBody.innerHTML = ""; if (then) then(); }, reduceMotion ? 50 : 620);
   }
-  $(".stage__back").addEventListener("click", function () { sfx("tap"); closeStage(); });
+  $(".stage__back").addEventListener("click", function () {
+    sfx("tap");
+    closeStage(function () { renderWorld(); placeToken(currentNode(), false); afterReturn(); });
+  });
 
   function showLose(n, msg) {
     if (typeof cleanup === "function") cleanup();
@@ -379,14 +553,70 @@
         '<h3 class="lose__title">' + esc(msg || "Try again?") + "</h3>" +
         '<p class="sub">Nobody said adulthood would be easy. Your prize is still waiting.</p>' +
         '<div class="lose__btns"><button class="btn btn--lg" type="button" data-retry>Try again</button>' +
-        '<button class="btn btn--ghost" type="button" data-leave>Back to the map</button></div>' +
+        '<button class="btn btn--ghost" type="button" data-leave>Back to the garden</button></div>' +
       "</div></div>";
     $("[data-retry]", stageBody).addEventListener("click", function () { sfx("tap"); mount(n); });
-    $("[data-leave]", stageBody).addEventListener("click", function () { closeStage(); });
+    $("[data-leave]", stageBody).addEventListener("click", function () { closeStage(function () { renderWorld(); placeToken(currentNode(), false); afterReturn(); }); });
   }
 
+  /* ---------- Golden eggs ---------- */
+  function spawnZoneEgg(n) {
+    if (stage.hidden || hasEgg("z-" + n.id)) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "zegg";
+    b.setAttribute("aria-label", "A golden egg");
+    b.innerHTML = Wd.EGG;
+    var side = Math.random();
+    b.style.left = (side < .5 ? 3 + Math.random() * 10 : 84 + Math.random() * 10) + "%";
+    b.style.top = (22 + Math.random() * 58) + "%";
+    b.addEventListener("click", function () {
+      collectEgg("z-" + n.id, b, false);
+      b.classList.add("is-found");
+      setTimeout(function () { b.remove(); }, 500);
+    });
+    stage.appendChild(b);
+    sfx("coin");
+  }
+  function collectEgg(id, el, showNow) {
+    if (hasEgg(id)) return;
+    state.eggs.push(id);
+    sfx("coin");
+    floatPoints(S.eggs.points, el);
+    Confetti.burst(reduceMotion ? 0 : 30);
+    if (showNow) { save(); refreshHud(); showEggNote(state.eggs.length - 1); }
+    else {
+      state.unread++; save(); refreshHud();
+      toast("Golden egg! " + S.eggs.from + " left you a note. It's in your basket.");
+    }
+  }
+  function eggNote(k) { return S.eggs.notes[k] || "Another one! You're unstoppable."; }
+  function showEggNote(k) {
+    return reward({
+      art: Wd.EGG, artClass: "modal__art--egg",
+      kicker: "Golden egg " + (k + 1) + " of " + EGG_TOTAL,
+      title: "A little help from " + S.eggs.from,
+      text: esc(eggNote(k)),
+      extra: '<p class="egg-points">+' + S.eggs.points + " points</p>",
+      button: "Thanks, " + S.eggs.from
+    });
+  }
+  var eggsDlg = $("#eggs");
+  $(".hud__eggs").addEventListener("click", function () {
+    sfx("tap");
+    var n = state.eggs.length;
+    state.unread = 0; save(); refreshHud();
+    $(".eggs__intro", eggsDlg).textContent = n
+      ? "You've found " + n + " of " + EGG_TOTAL + ". Some are hidden in the garden, some pop up inside the games."
+      : "None yet. Some are hidden in the garden, some pop up inside the games. Keep your eyes open.";
+    $(".eggs__list", eggsDlg).innerHTML = state.eggs.map(function (_, k) {
+      return '<li class="eggs__item"><span class="eggs__ico">' + Wd.EGG + "</span><span><b>Egg " + (k + 1) + "</b><em>" + esc(eggNote(k)) + "</em></span></li>";
+    }).join("") + (n < EGG_TOTAL ? '<li class="eggs__item is-missing"><span class="eggs__ico">?</span><span><b>' + (EGG_TOTAL - n) + " still hidden</b><em>Keep exploring.</em></span></li>" : "");
+    eggsDlg.showModal();
+  });
+
   /* ============================================================
-     Finishing a node: the dog, clues, prizes
+     Finishing a node: the dog, clues, prizes, stars
      ============================================================ */
   var rewardEl = $("#reward");
   function reward(o) {
@@ -398,41 +628,50 @@
       $(".modal__title", rewardEl).textContent = o.title || "";
       $(".modal__text", rewardEl).innerHTML = o.text || "";
       $(".modal__extra", rewardEl).innerHTML = o.extra || "";
-      var btn = $(".modal__btn", rewardEl);
+      var btn = $(".modal__btn", rewardEl), alt = $(".modal__alt", rewardEl);
       btn.textContent = o.button || "Continue";
-      function done(e) {
+      alt.hidden = !o.alt;
+      alt.textContent = o.alt || "";
+      function done(e, which) {
         if (e) e.preventDefault();
-        btn.removeEventListener("click", done);
-        rewardEl.removeEventListener("cancel", done);
+        btn.removeEventListener("click", onMain);
+        alt.removeEventListener("click", onAlt);
+        rewardEl.removeEventListener("cancel", onMain);
         if (o.onDone) o.onDone(rewardEl);
         rewardEl.close();
         sfx("tap");
-        resolve();
+        resolve(which);
       }
-      btn.addEventListener("click", done);
-      rewardEl.addEventListener("cancel", done);
-      var nameInput = null;
+      function onMain(e) { done(e, "main"); }
+      function onAlt(e) { done(e, "alt"); }
+      btn.addEventListener("click", onMain);
+      alt.addEventListener("click", onAlt);
+      rewardEl.addEventListener("cancel", onMain);
       rewardEl.showModal();
       if (o.focus) setTimeout(function () {
-        nameInput = $(o.focus, rewardEl);
-        if (nameInput) {
-          nameInput.focus();
-          nameInput.addEventListener("keydown", function (e) { if (e.key === "Enter") done(e); });
-        }
+        var inp = $(o.focus, rewardEl);
+        if (inp) { inp.focus(); inp.addEventListener("keydown", function (e) { if (e.key === "Enter") onMain(e); }); }
       }, 80);
     });
   }
-
   function giftArt(id) {
     var g = S.gifts[id];
     return '<figure class="gift-art">' + icon(GIFT_ICON[id], "gift-art__ico") + '<img src="' + g.image + '" alt="' + esc(g.name) + '" data-hide-on-error></figure>';
   }
+  function starsArt(filled) {
+    return '<span class="stars-art">' + [0, 1, 2].map(function (i) { return '<span class="' + (i < filled ? "is-won" : "") + '">' + icon("star") + "</span>"; }).join("") + "</span>";
+  }
 
-  function complete(n) {
-    if (!isDone(n)) state.done.push(n.id);
+  function complete(n, pts) {
+    var first = !isDone(n);
+    if (first) state.done.push(n.id);
+    var prev = state.best[n.id] || 0, newHigh = false;
+    if (pts > prev) { state.best[n.id] = pts; newHigh = prev > 0; }
     var steps = Promise.resolve();
     sfx("win");
     Confetti.burst(reduceMotion ? 0 : (n.boss ? 160 : 60));
+    floatPoints(pts);
+    if (newHigh) setTimeout(function () { toast("New high score: " + pts + " points!"); }, 400);
 
     if (n.type === "paint" && !state.dogName) {
       steps = steps.then(function () {
@@ -444,11 +683,7 @@
           extra: '<label class="name-label" for="dog-name">What will you call your dog?</label><input id="dog-name" class="name-input" type="text" maxlength="18" placeholder="' + esc(S.dog.defaultName) + '" autocomplete="off">',
           button: "Adopt",
           focus: "#dog-name",
-          onDone: function (m) {
-            var v = $("#dog-name", m).value.trim();
-            state.dogName = v || S.dog.defaultName;
-            save();
-          }
+          onDone: function (m) { state.dogName = $("#dog-name", m).value.trim() || S.dog.defaultName; save(); }
         });
       });
     }
@@ -460,30 +695,28 @@
           art: icon(n.clue), artClass: "modal__art--clue",
           kicker: "Clue " + count + " of " + CLUE_IDS.length,
           title: c.name,
-          text: c.clue + (count === 1 ? "<br><br><b>Clues point to your biggest present.</b> Collect them, and you might just work out what it is. They're all in your backpack." : ""),
+          text: c.clue + (count === 1 ? "<br><br><b>Clues point to your biggest present.</b> They're all in your backpack. And keep an eye on the garden…" : ""),
           button: "Into the backpack"
         });
       });
     }
-    if (n.gift && n.gift !== "trip" && state.gifts.indexOf(n.gift) === -1) {
-      state.gifts.push(n.gift);
-      steps = steps.then(function () {
-        var g = S.gifts[n.gift];
-        return reward({
-          art: giftArt(n.gift), artClass: "modal__art--gift",
-          kicker: g.level + " unlocked",
-          title: g.title,
-          text: "<b>" + g.name + ".</b> " + g.text,
-          button: "Claim it"
+    if (n.boss && first) {
+      var lvNum = n.level + 1;
+      if (n.gift && n.gift !== "trip" && state.gifts.indexOf(n.gift) === -1) {
+        state.gifts.push(n.gift);
+        steps = steps.then(function () {
+          var g = S.gifts[n.gift];
+          return reward({ art: giftArt(n.gift), artClass: "modal__art--gift", kicker: g.level + " unlocked", title: g.title, text: "<b>" + g.name + ".</b> " + g.text, button: "Claim it" });
         });
-      }).then(function () {
-        var more = n.level + 1 < S.levels.length;
+      }
+      steps = steps.then(function () {
+        var more = lvNum < S.levels.length;
         return reward({
-          art: icon("star"), artClass: "modal__art--clue",
-          kicker: "Level " + (n.level + 1) + " complete",
-          title: more ? "Level " + (n.level + 2) + " unlocked" : "All done!",
-          text: more ? "<b>" + S.levels[n.level + 1].title + "</b> is open. The prizes only get bigger from here." : "",
-          button: "Let's go"
+          art: starsArt(lvNum), artClass: "modal__art--stars",
+          kicker: "Star " + lvNum + " of " + S.levels.length,
+          title: more ? "Level " + lvNum + " complete!" : "Every star is yours",
+          text: more ? "The garden goes deeper from here. " + (S.levels.length - lvNum) + (S.levels.length - lvNum === 1 ? " star" : " stars") + " to go, and the prizes only get bigger." : "",
+          button: more ? "Keep going" : "Claim the big one"
         });
       });
     }
@@ -493,18 +726,63 @@
       if (n.gift === "trip") {
         if (state.gifts.indexOf("trip") === -1) state.gifts.push("trip");
         save();
-        closeStage();
+        closeStage(function () { renderWorld(); placeToken(currentNode(), false); });
         refreshHud();
         openTrip(true);
         return;
       }
-      closeStage();
+      closeStage(function () {
+        var from = n, next = currentNode();
+        renderWorld();
+        placeToken(from, false);
+        scrollToToken(false, from);
+        requestAnimationFrame(function () {
+          setTimeout(function () {
+            placeToken(next, true);
+            scrollToToken(true, next);
+            setTimeout(afterReturn, 1300);
+          }, 250);
+        });
+      });
       refreshHud();
-      renderMap();
-      placeToken(true);
-      setTimeout(function () { scrollToToken(true); }, 250);
-      var next = currentNode();
-      setTimeout(function () { if (!isDone(next)) bubble(TIPS[next.type]); }, 1000);
+    });
+  }
+
+  /* What happens every time she lands back in the garden */
+  var returning = false;
+  function afterReturn() {
+    if (returning) return;
+    returning = true;
+    var chain = Promise.resolve();
+    var cur = currentNode();
+    if (!allDone() && state.levelsSeen.indexOf(cur.level) === -1) {
+      state.levelsSeen.push(cur.level); save();
+      var li = cur.level, lv = S.levels[li];
+      renderWorld(); placeToken(cur, false);
+      chain = chain.then(function () {
+        return reward({
+          art: starsArt(stars()), artClass: "modal__art--stars",
+          kicker: "Level " + (li + 1) + " of " + S.levels.length,
+          title: lv.title,
+          text: lv.question + (li === 0 ? "<br><br><b>Win a level, earn a star.</b> Every star comes with a prize. Golden eggs are hidden everywhere too." : ""),
+          button: "Let's go"
+        });
+      });
+    }
+    var unread = state.unread;
+    if (unread > 0) {
+      state.unread = 0; save();
+      for (var k = state.eggs.length - unread; k < state.eggs.length; k++) (function (k) { chain = chain.then(function () { return showEggNote(k); }); })(k);
+    }
+    chain.then(function () {
+      returning = false;
+      refreshHud();
+      if (newFeatures.length) {
+        var f = newFeatures[newFeatures.length - 1];
+        bubble("Wait… was " + FEATURE_NAMES[f] + " always there? The garden's changing.", 8000);
+        newFeatures = [];
+      } else if (!allDone()) setTimeout(function () { bubble(tipFor(currentNode())); }, 300);
+      if (!state.done.length) $(".scroll-hint").classList.add("is-on");
     });
   }
 
@@ -535,13 +813,13 @@
     return { ok: false, msg: NOS[state.wrong % NOS.length] };
   }
 
-  /* ---------- Backpack ---------- */
+  /* ---------- Backpack (and guessing early) ---------- */
   var bag = $("#bag");
   function openBag() {
     var n = state.clues.length;
     $(".bag__intro", bag).textContent = n
-      ? "You've found " + n + " of " + CLUE_IDS.length + ". Every clue points to your biggest present."
-      : "Empty for now. Play the levels to find clues.";
+      ? "You've found " + n + " of " + CLUE_IDS.length + ". Every clue points to your biggest present. Can you guess it yet?"
+      : "Empty for now. Play the games to find clues.";
     $(".bag__list", bag).innerHTML = CLUE_IDS.map(function (id) {
       var have = state.clues.indexOf(id) !== -1, c = S.clues[id];
       return have
@@ -550,7 +828,7 @@
     }).join("");
     var fb = $(".guess-feedback", bag); fb.textContent = ""; fb.className = "msg guess-feedback";
     $("input", bag).value = "";
-    $(".bag__guess", bag).hidden = n < 3;
+    $(".bag__guess", bag).hidden = n < 3 || state.gifts.indexOf("trip") !== -1;
     bag.showModal();
   }
   $(".hud__bag").addEventListener("click", function () { sfx("tap"); openBag(); });
@@ -559,9 +837,22 @@
     var r = judge($("input", bag).value), fb = $(".guess-feedback", bag), f = e.target;
     if (r.ok) {
       state.knowsAnswer = true; save();
-      fb.className = "msg guess-feedback is-good";
-      fb.textContent = "You got it! But you still have to reach Passport control to claim it. Nothing's free, remember?";
-      sfx("good");
+      sfx("win");
+      bag.close();
+      Confetti.burst(reduceMotion ? 0 : 90);
+      reward({
+        art: icon("plane"), artClass: "modal__art--clue",
+        kicker: "You worked it out",
+        title: "A trip to Vietnam?!",
+        text: "That's right. You can unlock your surprise right now, or keep playing and win everything else first. Up to you, grown-up.",
+        button: "Keep playing", alt: "Unlock it now"
+      }).then(function (which) {
+        if (which === "alt") {
+          if (state.gifts.indexOf("trip") === -1) state.gifts.push("trip");
+          save(); refreshHud();
+          openTrip(true);
+        } else toast("Love the dedication. The garden's waiting.");
+      });
       return;
     }
     fb.className = "msg guess-feedback";
@@ -570,15 +861,15 @@
     sfx("wrong");
   });
 
-  /* ---------- Prizes ---------- */
+  /* ---------- Stars + prizes ---------- */
   var prizes = $("#prizes");
-  $(".hud__gifts").addEventListener("click", function () {
+  $(".hud__stars").addEventListener("click", function () {
     sfx("tap");
     $(".prizes__list", prizes).innerHTML = S.levels.map(function (lv, li) {
       var id = lv.gift, g = S.gifts[id], have = state.gifts.indexOf(id) !== -1;
       return '<div class="prize' + (have ? " is-won" : "") + '">' +
         (have ? giftArt(id) : '<div class="prize__lock">' + icon("lock") + "</div>") +
-        '<div class="prize__body"><p class="kicker">' + g.level + "</p><h4>" + (have ? g.name : "Locked") + "</h4><p>" + (have ? g.text : "Beat Level " + (li + 1) + " to unlock.") + "</p>" +
+        '<div class="prize__body"><p class="kicker">' + g.level + "</p><h4>" + (have ? g.name : "???") + "</h4><p>" + (have ? g.text : "Win level " + (li + 1) + " to find out.") + "</p>" +
         (have && id === "trip" ? '<button class="btn btn--sm" type="button" data-trip>See it again</button>' : "") +
         "</div></div>";
     }).join("");
@@ -611,7 +902,7 @@
           "</div>" +
           '<dl class="pass__meta">' +
             "<div><dt>Passenger</dt><dd>" + esc(S.name.toUpperCase()) + "</dd></div>" +
-            "<div><dt>Player</dt><dd>" + esc(character().name.replace(/^The /, "")) + "</dd></div>" +
+            "<div><dt>Player</dt><dd>" + esc(shortName(character())) + "</dd></div>" +
             "<div><dt>Date</dt><dd>" + T.date + "</dd></div>" +
             "<div><dt>Fare</dt><dd>Paid in full</dd></div>" +
           "</dl>" +
@@ -644,7 +935,7 @@
     trip.classList.remove("is-on");
     document.body.classList.remove("is-staged");
     setTimeout(function () { trip.hidden = true; }, 350);
-    renderMap(); placeToken(false);
+    renderWorld(); placeToken(currentNode(), false); refreshHud();
   });
 
   /* ============================================================
@@ -655,7 +946,7 @@
     toastEl.textContent = text;
     toastEl.classList.add("is-on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 3200);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 3400);
   }
 
   /* ============================================================
@@ -699,6 +990,7 @@
   /* ============================================================
      Start
      ============================================================ */
+  if (params.has("test")) window.__game = { state: state, NODES: NODES, save: save, stageBox: function () { return $(".stage__inner", stageBody); } };
   refreshHud();
   if (params.has("skip")) enter(false);
   else setTimeout(function () { if (!gateInput.disabled) gateInput.focus(); }, 300);

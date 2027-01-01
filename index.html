@@ -67,21 +67,16 @@
       <h1 class="display intro__title" data-text="intro.title"></h1>
       <p class="intro__lyric" aria-live="polite"></p>
       <p class="sub intro__text" data-text="intro.text"></p>
-      <div class="intro__prizes">
-        <div class="prize-chip"><b>Level 1</b><span>Mystery prize</span></div>
-        <div class="prize-chip"><b>Level 2</b><span>Mystery prize</span></div>
-        <div class="prize-chip prize-chip--big"><b>Level 3</b><span>The big one</span></div>
-      </div>
-      <button class="btn btn--lg" type="button" data-go="select" data-text="intro.button"></button>
+      <button class="btn btn--lg intro__go" type="button" data-go="select" data-text="intro.button"></button>
     </div>
   </section>
 
   <!-- ================= Character select ================= -->
   <section class="screen screen--select" id="select">
     <div class="select">
-      <p class="kicker">Step 1</p>
-      <h2 class="display display--md">Choose your player</h2>
-      <p class="sub">Pick the Rose you're bringing on this adventure. Each one has a secret power.</p>
+      <p class="kicker">Choose your player</p>
+      <h2 class="display display--md">Which Rose are you today?</h2>
+      <p class="sub">Tap one to see her move. Each one has a secret power.</p>
       <div class="chars" role="radiogroup" aria-label="Characters"></div>
       <button class="btn btn--lg select__go" type="button" disabled>Pick a player</button>
     </div>
@@ -92,13 +87,13 @@
     <header class="hud">
       <div class="hud__player">
         <span class="avatar avatar--sm hud__avatar"></span>
-        <span class="hud__who"><b class="hud__name"></b><small class="hud__level"></small></span>
+        <span class="hud__who"><b class="hud__name"></b><small class="hud__score"><b>0</b> pts</small></span>
       </div>
       <div class="hud__right">
-        <button class="hud__btn hud__gifts" type="button" aria-label="Your prizes">
-          <span class="hud__gift" data-gift="shoes"></span>
-          <span class="hud__gift" data-gift="dress"></span>
-          <span class="hud__gift" data-gift="trip"></span>
+        <button class="hud__btn hud__stars" type="button" aria-label="Your stars and prizes" hidden></button>
+        <button class="hud__btn hud__eggs" type="button" aria-label="Golden eggs">
+          <svg viewBox="0 0 40 50" aria-hidden="true"><path d="M20 3C31 3 37 20 37 31C37 42 29 48 20 48C11 48 3 42 3 31C3 20 9 3 20 3Z" fill="url(#gGold)" stroke="#b98424" stroke-width="2"/></svg>
+          <span class="hud__eggs-count">0/12</span>
         </button>
         <button class="hud__btn hud__bag" type="button" aria-label="Your clues">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -111,23 +106,20 @@
       </div>
     </header>
 
-    <div class="map" id="map">
-      <svg class="map__path" aria-hidden="true"></svg>
-      <div class="map__nodes"></div>
-      <div class="token" aria-hidden="true">
-        <span class="avatar token__avatar"></span>
-        <span class="token__dog" hidden></span>
-        <span class="token__bubble"></span>
-      </div>
+    <div class="world" id="world">
+      <div class="world__track"><div class="world__scene"></div></div>
     </div>
+    <p class="scroll-hint" aria-hidden="true">Swipe to explore the garden <span>→</span></p>
+    <div class="bubble" role="status" aria-live="polite"></div>
   </section>
 
   <!-- ================= A level, opened ================= -->
   <section class="stage" id="stage" hidden aria-modal="true" role="dialog" aria-labelledby="stage-title">
+    <div class="zone-title" aria-hidden="true"><small></small><b></b></div>
     <header class="stage__bar">
       <button class="stage__back" type="button" aria-label="Back to the map">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Map</span>
+        <span>Garden</span>
       </button>
       <h2 class="stage__title" id="stage-title"></h2>
       <div class="stage__timer" hidden><span></span></div>
@@ -137,7 +129,7 @@
 
   <!-- ================= The big reveal ================= -->
   <section class="trip" id="trip" hidden>
-    <button class="trip__close btn btn--ghost" type="button">Back to the map</button>
+    <button class="trip__close btn btn--ghost" type="button">Back to the garden</button>
     <div class="trip__inner"></div>
   </section>
 
@@ -149,6 +141,7 @@
     <p class="modal__text"></p>
     <div class="modal__extra"></div>
     <button class="btn modal__btn" type="button">Continue</button>
+    <button class="btn btn--ghost modal__alt" type="button" hidden></button>
   </dialog>
 
   <dialog class="modal modal--wide" id="bag">
@@ -174,11 +167,20 @@
     <div class="prizes__list"></div>
   </dialog>
 
+  <dialog class="modal modal--wide" id="eggs">
+    <form method="dialog" class="modal__x-form"><button class="modal__x" aria-label="Close">×</button></form>
+    <p class="kicker">Your basket</p>
+    <h3 class="modal__title">Golden eggs</h3>
+    <p class="modal__text eggs__intro"></p>
+    <ol class="eggs__list"></ol>
+  </dialog>
+
   <div class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/content.js"></script>
   <script src="js/music.js"></script>
   <script src="js/games.js"></script>
+  <script src="js/world.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

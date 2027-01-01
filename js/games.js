@@ -42,6 +42,10 @@
     sword: '<path d="M38 6l4 4-22 22-4-4z"/><path d="M12 28l8 8M9 39l6-6M14 30l4 4"/>',
     crown: '<path d="M7 35l3-19 8 8 6-12 6 12 8-8 3 19z"/><path d="M7 40h34"/>',
     glasses: '<path d="M4 20h40"/><rect x="6" y="20" width="15" height="11" rx="5"/><rect x="27" y="20" width="15" height="11" rx="5"/><path d="M21 23c1.5-1.5 4.5-1.5 6 0"/><path d="M38 10l1.2 2.8 2.8 1.2-2.8 1.2L38 18l-1.2-2.8-2.8-1.2 2.8-1.2z"/>',
+    note: '<path d="M18 35V11l20-4v24"/><circle cx="13" cy="35" r="5"/><circle cx="33" cy="31" r="5"/>',
+    sprout: '<path d="M24 42V22"/><path d="M24 24c-10 0-14-6-14-13 8 0 14 5 14 13zM24 21c0-8 6-13 14-13 0 7-4 13-14 13z"/><path d="M14 42h20"/>',
+    target: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3" fill="currentColor"/>',
+    trend: '<path d="M7 35l11-11 7 7 15-15"/><path d="M31 16h9v9"/>',
     car: '<path d="M5 33v-7l5-8h21l8 8h4v7z"/><circle cx="14" cy="34" r="4"/><circle cx="35" cy="34" r="4"/><path d="M13 18l-2 8h26l-6-8M17 11l2-4 3 3 2-4 2 4 3-3 2 4"/>'
   };
   function icon(name, cls) {
@@ -87,6 +91,7 @@
         "<p class=\"ready__text\">" + (api.node.text || "") + "</p>" +
         (opts.meta ? '<p class="ready__meta">' + opts.meta + "</p>" : "") +
         perk +
+        (api.best ? '<p class="ready__best">Your best: <b>' + api.best + " pts</b>. Beat it.</p>" : "") +
         '<button class="btn btn--lg" type="button">' + (opts.button || "Start") + "</button>" +
       "</div>";
     el.querySelector(".btn").addEventListener("click", function () { api.sfx("tap"); onStart(); });
@@ -157,95 +162,140 @@
   };
 
   /* ============================================================
-     Paint by numbers: reveals the dog
+     Paint by numbers: a butterfly, painted like a real canvas
      ============================================================ */
-  var DOG_ART = [
-    "555555555555",
-    "522555555225",
-    "221111111122",
-    "221111111122",
-    "211211112112",
-    "511211112115",
-    "511114411115",
-    "511142241115",
-    "551144441155",
-    "551113311155",
-    "555333333555",
-    "555555555555"
-  ];
-  var PAINT = { 1: "#eab98b", 2: "#3a2a2e", 3: "#ef6fa8", 4: "#fff4e8", 5: "#cfe8ff" };
+  var PBN = { 1: "#f6e4e8", 2: "#93b67c", 3: "#4d7848", 4: "#3b1f33", 5: "#e68aaa", 6: "#c4577f", 7: "#f7c6d4" };
+  var PBN_NAMES = { 1: "Blush", 2: "Leaf", 3: "Forest", 4: "Plum", 5: "Rose", 6: "Berry", 7: "Petal" };
+
+  function butterflyRegions() {
+    var regs = [], spots = [], cx = 200;
+    function r1(v) { return Math.round(v * 10) / 10; }
+    function pt(sign, by, a, r) { var rad = a * Math.PI / 180; return [r1(cx + sign * (6 + r * Math.cos(rad))), r1(by - r * Math.sin(rad))]; }
+    function arc(sign, by, rf, a0, a1, f) {
+      var out = [], steps = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 4));
+      for (var i = 0; i <= steps; i++) { var a = a0 + (a1 - a0) * i / steps; out.push(pt(sign, by, a, rf(a) * f)); }
+      return out;
+    }
+    function wing(sign, by, rf, bounds, spotR) {
+      for (var k = 0; k < bounds.length - 1; k++) {
+        var a0 = bounds[k], a1 = bounds[k + 1], am = (a0 + a1) / 2;
+        [[0, .42, 6], [.42, .8, k % 2 ? 7 : 5], [.8, 1, 4]].forEach(function (band) {
+          var outer = arc(sign, by, rf, a0, a1, band[1]);
+          var inner = band[0] ? arc(sign, by, rf, a1, a0, band[0]) : [pt(sign, by, am, 0)];
+          var lab = pt(sign, by, am, rf(am) * (band[0] ? (band[0] + band[1]) / 2 : .26));
+          regs.push({ d: "M" + outer.concat(inner).map(function (p) { return p.join(" "); }).join("L") + "Z", n: band[2], x: lab[0], y: lab[1] });
+        });
+        var sp = pt(sign, by, am, rf(am) * .9);
+        spots.push([sp[0], sp[1], spotR]);
+      }
+    }
+    var fore = function (a) { return 100 + 80 * Math.sin(Math.PI * (a + 10) / 88); };
+    var hind = function (a) { return 78 + 50 * Math.sin(Math.PI * (a + 82) / 74); };
+
+    regs.push({ d: "M0 0H400V320H0Z", n: 1, x: 372, y: 30, x2: 28, y2: 30 });
+    [[20, 320, 122, 234, 38], [62, 320, 18, 214, 28], [380, 320, 280, 236, 38], [340, 320, 388, 212, 28]].forEach(function (L) {
+      var bx = L[0], by = L[1], tx = L[2], ty = L[3], w = L[4];
+      var mx = (bx + tx) / 2, my = (by + ty) / 2, len = Math.hypot(tx - bx, ty - by), px = -(ty - by) / len * w, py = (tx - bx) / len * w;
+      regs.push({ d: "M" + bx + " " + by + "Q" + r1(mx + px) + " " + r1(my + py) + " " + tx + " " + ty + "Z", n: 2, x: r1(mx + px * .4), y: r1(my + py * .4) });
+      regs.push({ d: "M" + bx + " " + by + "Q" + r1(mx - px) + " " + r1(my - py) + " " + tx + " " + ty + "Z", n: 3, x: r1(mx - px * .4), y: r1(my - py * .4) });
+    });
+    [-1, 1].forEach(function (s) { wing(s, 164, hind, [-82, -63, -45, -27, -8], 4.5); });
+    [-1, 1].forEach(function (s) { wing(s, 150, fore, [-10, 8, 26, 44, 62, 78], 5.5); });
+    regs.push({ d: "M200 118C209 118 210 150 208 200C206 236 194 236 192 200C190 150 191 118 200 118Z", n: 4, x: 200, y: 170 });
+    regs.push({ d: "M191 108a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z", n: 4, x: 200, y: 111 });
+    return { regs: regs, spots: spots };
+  }
 
   Games.paint = function (el, api) {
-    var counts = {}, total = 0, done = 0, sel = null, painting = false, moved = false, lastTap = 0;
-    DOG_ART.join("").split("").forEach(function (d) { counts[d] = (counts[d] || 0) + 1; total++; });
+    var art = butterflyRegions(), regs = art.regs;
+    var counts = {}, total = regs.length, done = 0, sel = null, painting = false, lastTap = 0, finished = false;
+    regs.forEach(function (r) { counts[r.n] = (counts[r.n] || 0) + 1; });
     var left = Object.assign({}, counts);
 
     el.innerHTML =
       '<div class="paint">' +
         '<p class="paint__text">' + (api.node.text || "") + "</p>" +
-        '<div class="paint__grid" style="--n:' + DOG_ART[0].length + '">' +
-          DOG_ART.map(function (row) {
-            return row.split("").map(function (d) { return '<span class="cell" data-n="' + d + '">' + d + "</span>"; }).join("");
-          }).join("") +
+        '<div class="canvas-frame">' +
+          '<svg class="pbn" viewBox="0 0 400 320" aria-label="Paint by numbers picture">' +
+            '<defs><filter id="paintFx" x="-2%" y="-2%" width="104%" height="104%">' +
+              '<feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="wob"/>' +
+              '<feDisplacementMap in="SourceGraphic" in2="wob" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/>' +
+              '<feTurbulence type="fractalNoise" baseFrequency=".9 .06" numOctaves="2" seed="9" result="br"/>' +
+              '<feColorMatrix in="br" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.18" result="ba"/>' +
+              '<feComposite in="ba" in2="d" operator="in" result="bt"/>' +
+              '<feBlend in="d" in2="bt" mode="multiply"/>' +
+            '</filter>' +
+            '<radialGradient id="sheen" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
+            '<g class="pbn__paint" filter="url(#paintFx)">' +
+              regs.map(function (r, i) { return '<path class="rg" data-i="' + i + '" data-n="' + r.n + '" d="' + r.d + '"/>'; }).join("") +
+              '<g class="pbn__spots">' + art.spots.map(function (s) { return '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="' + s[2] + '" fill="#fff8f2"/>'; }).join("") + "</g>" +
+              '<path class="pbn__antennae" d="M197 101Q186 76 172 68M203 101Q214 76 228 68" fill="none" stroke="#3b1f33" stroke-width="2.2" stroke-linecap="round"/>' +
+              '<circle cx="172" cy="68" r="3" fill="#3b1f33"/><circle cx="228" cy="68" r="3" fill="#3b1f33"/>' +
+            "</g>" +
+            '<g class="pbn__nums" aria-hidden="true">' +
+              regs.map(function (r) {
+                return '<text x="' + r.x + '" y="' + r.y + '">' + r.n + "</text>" + (r.x2 ? '<text x="' + r.x2 + '" y="' + r.y2 + '">' + r.n + "</text>" : "");
+              }).join("") +
+            "</g>" +
+            '<rect class="pbn__sheen" width="400" height="320" fill="url(#sheen)"/>' +
+          "</svg>" +
         "</div>" +
-        '<div class="palette">' + Object.keys(PAINT).map(function (k) {
-          return '<button class="swatch" type="button" data-c="' + k + '" style="--c:' + PAINT[k] + '" aria-label="Colour ' + k + '"><b>' + k + "</b><i></i></button>";
+        '<div class="palette">' + Object.keys(PBN).map(function (k) {
+          return '<button class="pot" type="button" data-c="' + k + '" style="--c:' + PBN[k] + '" aria-label="Colour ' + k + ", " + PBN_NAMES[k] + '"><span class="pot__paint"></span><b>' + k + "</b></button>";
         }).join("") + "</div>" +
         '<div class="bar"><span></span></div>' +
-        '<p class="paint__status">Pick colour 1 to begin.</p>' +
+        '<p class="paint__status">Pick paint pot 1 to begin.</p>' +
       "</div>";
 
-    var grid = el.querySelector(".paint__grid");
-    var status = el.querySelector(".paint__status");
-    var fill = el.querySelector(".bar span");
+    var svg = el.querySelector(".pbn"), status = el.querySelector(".paint__status"), fill = el.querySelector(".bar span");
+    var paths = el.querySelectorAll(".rg");
 
-    el.querySelectorAll(".swatch").forEach(function (b) {
+    el.querySelectorAll(".pot").forEach(function (b) {
       b.addEventListener("click", function () {
         sel = b.getAttribute("data-c");
-        el.querySelectorAll(".swatch").forEach(function (s) { s.classList.toggle("is-on", s === b); });
-        grid.setAttribute("data-sel", sel);
-        status.textContent = left[sel] ? "Now tap (or drag over) every " + sel + "." : "Colour " + sel + " is all done. Pick another.";
+        el.querySelectorAll(".pot").forEach(function (s) { s.classList.toggle("is-on", s === b); });
+        svg.setAttribute("data-sel", sel);
+        status.textContent = left[sel] ? PBN_NAMES[sel] + ": tap or drag over every " + sel + "." : PBN_NAMES[sel] + " is all done. Pick another pot.";
         api.sfx("tap");
       });
     });
 
-    function paintCell(c, isTap) {
-      if (!c || !c.classList.contains("cell") || c.classList.contains("is-done")) return;
-      if (!sel) { if (isTap) status.textContent = "Pick a colour first."; return; }
-      var n = c.getAttribute("data-n");
-      if (n !== sel) {
-        if (isTap) { c.classList.remove("is-wrong"); void c.offsetWidth; c.classList.add("is-wrong"); api.sfx("wrong"); }
+    function paintRegion(p, isTap) {
+      if (finished || !p || !p.classList || !p.classList.contains("rg") || p.classList.contains("is-done")) return;
+      if (!sel) { if (isTap) status.textContent = "Dip into a paint pot first."; return; }
+      var nn = p.getAttribute("data-n");
+      if (nn !== sel) {
+        if (isTap) { p.classList.remove("is-wrong"); void p.getBoundingClientRect(); p.classList.add("is-wrong"); api.sfx("wrong"); status.textContent = "That patch is number " + nn + "."; }
         return;
       }
-      c.classList.add("is-done");
-      c.style.background = PAINT[n];
-      done++; left[n]--;
+      p.classList.add("is-done");
+      p.style.fill = PBN[nn];
+      done++; left[nn]--;
       var now = Date.now();
       if (now - lastTap > 70) { api.sfx("tap"); lastTap = now; }
       fill.style.width = (done / total * 100) + "%";
-      if (!left[n]) {
-        var sw = el.querySelector('.swatch[data-c="' + n + '"]');
-        sw.classList.add("is-complete");
-        status.textContent = done === total ? "" : "All the " + n + "s are done! Pick another colour.";
+      if (!left[nn]) {
+        el.querySelector('.pot[data-c="' + nn + '"]').classList.add("is-complete");
+        if (done < total) status.textContent = PBN_NAMES[nn] + " is finished! Pick another pot.";
       }
       if (done === total) {
-        grid.classList.add("is-finished");
-        status.textContent = "Wait… is that who I think it is?";
-        setTimeout(function () { api.win(); }, 1400);
+        finished = true;
+        svg.classList.add("is-finished");
+        status.textContent = "Look at that. A real painting.";
+        api.sfx("good");
+        setTimeout(function () { status.textContent = "Now close your eyes… there's a surprise."; }, 1800);
+        setTimeout(function () { api.win(); }, 3400);
       }
     }
-    grid.addEventListener("pointerdown", function (e) {
-      painting = true; moved = false;
-      paintCell(e.target, true);
-    });
-    grid.addEventListener("pointermove", function (e) {
+    svg.addEventListener("pointerdown", function (e) { painting = true; paintRegion(e.target, true); });
+    svg.addEventListener("pointermove", function (e) {
       if (!painting) return;
-      moved = true;
-      paintCell(document.elementFromPoint(e.clientX, e.clientY), false);
+      paintRegion(document.elementFromPoint(e.clientX, e.clientY), false);
     });
     function stop() { painting = false; }
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
+    el._paintAll = function () { paths.forEach(function (p) { sel = p.getAttribute("data-n"); paintRegion(p, false); }); };
     return function () { window.removeEventListener("pointerup", stop); window.removeEventListener("pointercancel", stop); };
   };
 
@@ -583,7 +633,7 @@
   Games.catch = function (el, api) {
     var n = api.node;
     var bonus = api.character.id === "warrior" ? 5 : 0;
-    var itgirl = api.character.id === "itgirl";
+    var itgirl = false;
     var time = (n.time || 30) + bonus, target = n.target || 15;
     var perk = bonus ? "Warrior power: +5 seconds" : itgirl ? "It Girl power: hearts count double" : "";
     var raf = null, t = null, alive = true;
@@ -692,6 +742,351 @@
       el._cleanup = function () { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
     }
     return function () { alive = false; cancelAnimationFrame(raf); if (t) t.stop(); if (el._cleanup) el._cleanup(); };
+  };
+
+  /* ============================================================
+     Name that song / Name that trend
+     ============================================================ */
+  function normText(s) { return String(s).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, ""); }
+
+  Games.guess = function (el, api) {
+    var n = api.node, items = shuffle(n.items), need = Math.min(n.need || 4, items.length);
+    var bonus = api.character.id === "warrior" ? 5 : 0;
+    var freeOpts = api.character.id === "itgirl";
+    var time = (n.time || 90) + bonus, t = null, alive = true;
+    var word = n.kind === "trend" ? "trend" : "song";
+    var perk = bonus ? "Warrior power: +5 seconds" : freeOpts ? "It Girl power: answer options from the start" : "";
+    ready(el, api, { icon: n.kind === "trend" ? "trend" : "note", meta: "Get " + need + " of " + items.length + " · " + time + " seconds", perk: perk, button: "Start the clock" }, function () {
+      t = api.timer(time, function () { alive = false; api.lose("Time's up! You got " + got + " of " + need + ". Again?"); });
+      round(0);
+    });
+    var got = 0, results = [];
+
+    function round(i) {
+      if (!alive) return;
+      if (got >= need) { alive = false; t.stop(); setTimeout(api.win, 300); return; }
+      if (i >= items.length || items.length - i < need - got) { alive = false; api.lose("You got " + got + ". You needed " + need + ". One more go?"); return; }
+      var it = items[i], tries = 0, showing = freeOpts;
+      el.innerHTML =
+        '<div class="guess">' +
+          '<div class="guess__dots">' + items.map(function (_, k) { return '<i class="' + (results[k] === true ? "is-right" : results[k] === false ? "is-miss" : k === i ? "is-now" : "") + '"></i>'; }).join("") + "</div>" +
+          '<p class="guess__count">' + (word === "song" ? "Song " : "Trend ") + (i + 1) + " · " + got + " of " + need + " so far</p>" +
+          '<div class="guess__emoji" aria-label="Emoji clue">' + it.emoji + "</div>" +
+          '<p class="guess__hint">' + it.hint + "</p>" +
+          '<form class="field guess__form" autocomplete="off"><input type="text" placeholder="Name the ' + word + '…" aria-label="Your answer" spellcheck="false"><button class="btn" type="submit">Answer</button></form>' +
+          '<div class="guess__opts"' + (showing ? "" : " hidden") + ">" + shuffle(it.options).map(function (o) { return '<button class="opt opt--sm" type="button">' + esc(o) + "</button>"; }).join("") + "</div>" +
+          '<p class="msg guess__msg" aria-live="polite"></p>' +
+          '<div class="guess__links"><button class="linkish guess__show" type="button"' + (showing ? " hidden" : "") + '>Show me options</button><button class="linkish guess__skip" type="button">Skip</button></div>' +
+        "</div>";
+      var input = el.querySelector("input"), msg = el.querySelector(".guess__msg"), form = el.querySelector("form"), opts = el.querySelector(".guess__opts");
+      setTimeout(function () { if (input && window.innerWidth > 700) input.focus(); }, 100);
+      function right() {
+        results[i] = true; got++;
+        api.sfx("good");
+        el.querySelector(".guess").classList.add("is-right");
+        msg.className = "msg guess__msg is-good";
+        msg.textContent = "Yes! " + it.answer + ".";
+        el.querySelectorAll("button, input").forEach(function (b) { b.disabled = true; });
+        setTimeout(function () { round(i + 1); }, 1000);
+      }
+      function wrong(text) {
+        tries++;
+        api.sfx("wrong");
+        form.classList.remove("is-wrong"); void form.offsetWidth; form.classList.add("is-wrong");
+        msg.className = "msg guess__msg";
+        msg.textContent = text;
+        if (tries >= 2 && opts.hidden) { opts.hidden = false; el.querySelector(".guess__show").hidden = true; msg.textContent = text + " Here are some options."; }
+      }
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var g = normText(input.value);
+        if (!g) { msg.textContent = "Type your answer, or tap Skip."; return; }
+        var ok = normText(it.answer) === g || it.accept.some(function (a) { var x = normText(a); return x && (g.indexOf(x) !== -1 || (g.length > 3 && x.indexOf(g) !== -1 && g.length >= x.length - 2)); });
+        if (ok) right(); else wrong(["Not that one.", "Nope! Think again.", "Close? No."][tries % 3]);
+      });
+      opts.querySelectorAll(".opt").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (normText(b.textContent) === normText(it.answer)) { b.classList.add("is-right"); right(); }
+          else { b.classList.add("is-wrong"); b.disabled = true; wrong("Not that one."); }
+        });
+      });
+      el.querySelector(".guess__show").addEventListener("click", function (e) { api.sfx("tap"); opts.hidden = false; e.target.hidden = true; });
+      el.querySelector(".guess__skip").addEventListener("click", function () {
+        api.sfx("tap"); results[i] = false;
+        msg.textContent = "It was " + it.answer + ".";
+        el.querySelectorAll("button, input").forEach(function (b) { b.disabled = true; });
+        setTimeout(function () { round(i + 1); }, 1100);
+      });
+    }
+    return function () { alive = false; if (t) t.stop(); };
+  };
+
+  /* ============================================================
+     Garden Town: plant, grow, harvest, deliver
+     ============================================================ */
+  var CROPS = {
+    wheat:      { e: "🌾", name: "Wheat",        time: 3 },
+    corn:       { e: "🌽", name: "Corn",         time: 4 },
+    strawberry: { e: "🍓", name: "Strawberries", time: 5 },
+    tulip:      { e: "🌷", name: "Tulips",       time: 6 }
+  };
+  Games.farm = function (el, api) {
+    var n = api.node;
+    var bonus = api.character.id === "warrior" ? 5 : 0;
+    var time = (n.time || 100) + bonus, t = null, alive = true, tick = null;
+    var orders = n.orders || [
+      { who: "Debi Debi's café", need: { wheat: 3, strawberry: 2 } },
+      { who: api.dogName + "'s snack stand", need: { corn: 3, tulip: 2 } },
+      { who: "The garden market", need: { wheat: 2, strawberry: 2, tulip: 2 } }
+    ];
+    ready(el, api, { icon: "sprout", meta: "Fill " + orders.length + " orders · " + time + " seconds", perk: bonus ? "Warrior power: +5 seconds" : "", button: "Open the farm" }, start);
+
+    function start() {
+      var barn = { wheat: 0, corn: 0, strawberry: 0, tulip: 0 }, seed = "wheat", filled = 0;
+      var plots = [0, 1, 2, 3, 4, 5].map(function () { return { crop: null, t0: 0 }; });
+      el.innerHTML =
+        '<div class="farm">' +
+          '<div class="farm__orders">' + orders.map(function (o, k) {
+            return '<div class="order" data-k="' + k + '"><p class="order__who">' + esc(o.who) + '</p><p class="order__need">' +
+              Object.keys(o.need).map(function (c) { return '<span data-c="' + c + '">' + CROPS[c].e + " <b>" + o.need[c] + "</b></span>"; }).join("") +
+              '</p><button class="btn btn--sm order__go" type="button" disabled>Deliver</button></div>';
+          }).join("") + "</div>" +
+          '<div class="field-grid">' + plots.map(function (_, k) { return '<button class="plot" type="button" data-k="' + k + '" aria-label="Plot ' + (k + 1) + '"><span class="plot__crop"></span><span class="plot__bar"><i></i></span></button>'; }).join("") + "</div>" +
+          '<div class="farm__seeds">' + Object.keys(CROPS).map(function (c) {
+            return '<button class="seed' + (c === seed ? " is-on" : "") + '" type="button" data-c="' + c + '"><span>' + CROPS[c].e + "</span><small>" + CROPS[c].time + "s</small><b class=\"seed__have\" data-have=\"" + c + '">0</b></button>';
+          }).join("") + "</div>" +
+          '<p class="farm__help">Pick a seed, tap a plot to plant. Tap it again when it\'s ready. The number on each seed is what\'s in your barn.</p>' +
+        "</div>";
+      var plotEls = el.querySelectorAll(".plot");
+
+      function drawBarn() {
+        Object.keys(barn).forEach(function (c) { el.querySelector('[data-have="' + c + '"]').textContent = barn[c]; });
+        orders.forEach(function (o, k) {
+          var card = el.querySelector('.order[data-k="' + k + '"]');
+          if (o.done) return;
+          var ok = Object.keys(o.need).every(function (c) { return barn[c] >= o.need[c]; });
+          card.querySelector(".order__go").disabled = !ok;
+          card.classList.toggle("is-ready", ok);
+          Object.keys(o.need).forEach(function (c) { card.querySelector('[data-c="' + c + '"]').classList.toggle("is-met", barn[c] >= o.need[c]); });
+        });
+      }
+      el.querySelectorAll(".seed").forEach(function (b) {
+        b.addEventListener("click", function () {
+          seed = b.getAttribute("data-c"); api.sfx("tap");
+          el.querySelectorAll(".seed").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        });
+      });
+      plotEls.forEach(function (b, k) {
+        b.addEventListener("click", function () {
+          var p = plots[k];
+          if (!p.crop) {
+            p.crop = seed; p.t0 = Date.now(); p.ready = false;
+            b.className = "plot is-growing";
+            b.querySelector(".plot__crop").textContent = "🌱";
+            api.sfx("tap");
+          } else if (p.ready) {
+            barn[p.crop]++;
+            var pop = document.createElement("span"); pop.className = "plot__pop"; pop.textContent = "+1 " + CROPS[p.crop].e; b.appendChild(pop);
+            setTimeout(function () { pop.remove(); }, 800);
+            p.crop = null; p.ready = false;
+            b.className = "plot";
+            b.querySelector(".plot__crop").textContent = "";
+            b.querySelector(".plot__bar i").style.width = "0";
+            api.sfx("coin");
+            drawBarn();
+          } else {
+            b.classList.remove("is-shake"); void b.offsetWidth; b.classList.add("is-shake");
+          }
+        });
+      });
+      el.querySelectorAll(".order__go").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var k = Number(b.closest(".order").getAttribute("data-k")), o = orders[k];
+          Object.keys(o.need).forEach(function (c) { barn[c] -= o.need[c]; });
+          o.done = true; filled++;
+          var card = b.closest(".order"); card.classList.add("is-done"); card.classList.remove("is-ready");
+          b.textContent = "Delivered ✓"; b.disabled = true;
+          api.sfx("win");
+          drawBarn();
+          if (filled === orders.length) { alive = false; clearInterval(tick); t.stop(); setTimeout(api.win, 700); }
+        });
+      });
+      tick = setInterval(function () {
+        plots.forEach(function (p, k) {
+          if (!p.crop || p.ready) return;
+          var f = Math.min(1, (Date.now() - p.t0) / (CROPS[p.crop].time * 1000));
+          plotEls[k].querySelector(".plot__bar i").style.width = (f * 100) + "%";
+          if (f > .5) plotEls[k].querySelector(".plot__crop").textContent = "🌿";
+          if (f >= 1) {
+            p.ready = true;
+            plotEls[k].className = "plot is-ready";
+            plotEls[k].querySelector(".plot__crop").textContent = CROPS[p.crop].e;
+          }
+        });
+      }, 120);
+      t = api.timer(time, function () { alive = false; clearInterval(tick); api.lose("The market closed! " + filled + " of " + orders.length + " orders filled. Again?"); });
+    }
+    return function () { alive = false; clearInterval(tick); if (t) t.stop(); };
+  };
+
+  /* ============================================================
+     Target range: you're running, aim steady, hit the boards
+     ============================================================ */
+  Games.shooter = function (el, api) {
+    var n = api.node;
+    var bonus = api.character.id === "warrior" ? 5 : 0;
+    var time = (n.time || 35) + bonus, shotsMax = n.shots || 7, need = n.hits || 4;
+    var raf = null, t = null, alive = true, cleanupFns = [];
+    ready(el, api, {
+      icon: "target", meta: "Hit " + need + " targets · " + shotsMax + " shots · " + time + " seconds",
+      perk: bonus ? "Warrior power: +5 seconds" : "", button: "Start running"
+    }, start);
+
+    function start() {
+      el.innerHTML =
+        '<div class="shooter">' +
+          '<div class="shooter__hud"><span class="shooter__hits">🎯 <b>0</b> / ' + need + '</span><span class="shooter__ammo"></span></div>' +
+          '<canvas class="shooter__canvas"></canvas>' +
+          '<p class="shooter__help">Move to aim, tap or click to shoot. The sight sways while you run, so time it.</p>' +
+        "</div>";
+      var cv = el.querySelector("canvas"), cx = cv.getContext("2d"), ammoEl = el.querySelector(".shooter__ammo"), hitsEl = el.querySelector(".shooter__hits b");
+      var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function size() { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      size();
+      window.addEventListener("resize", size); cleanupFns.push(function () { window.removeEventListener("resize", size); });
+
+      var runner = new Image(), runnerOk = false;
+      runner.onload = function () { runnerOk = true; };
+      runner.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(window.World.figure(api.character).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
+      if (api.character.image) {
+        var real = new Image();
+        real.onload = function () { runner = real; runnerOk = true; };
+        real.src = api.character.image;
+      }
+
+      var shots = shotsMax, hits = 0, targets = [], puffs = [], spawnT = .6, scroll = 0, kick = 0, shake = 0, elapsed = 0;
+      var aim = { x: W * .6, y: H * .45 }, pointerType = "mouse";
+      function drawAmmo() { ammoEl.innerHTML = ""; for (var i = 0; i < shotsMax; i++) ammoEl.innerHTML += '<i class="' + (i < shots ? "" : "is-used") + '"></i>'; }
+      drawAmmo();
+
+      function sway() { return { x: Math.sin(elapsed * 2.1) * 16 + Math.sin(elapsed * 5.3) * 5, y: Math.cos(elapsed * 1.6) * 12 + Math.sin(elapsed * 4.1) * 4 - kick }; }
+      function sight() { var s = sway(); return { x: aim.x + s.x, y: aim.y + s.y }; }
+      function setAim(e) {
+        var r = cv.getBoundingClientRect();
+        aim.x = e.clientX - r.left;
+        aim.y = e.clientY - r.top - (e.pointerType === "touch" ? 70 : 0);
+      }
+      cv.addEventListener("pointermove", function (e) { pointerType = e.pointerType; setAim(e); });
+      cv.addEventListener("pointerdown", function (e) { pointerType = e.pointerType; setAim(e); if (e.pointerType === "mouse") fire(); });
+      cv.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") fire(); });
+
+      function fire() {
+        if (!alive || shots <= 0) return;
+        shots--; drawAmmo();
+        var s = sight(), hit = null;
+        targets.forEach(function (tg) {
+          if (tg.hit || tg.y > tg.top + 10) return;
+          var d = Math.hypot(s.x - tg.x, s.y - tg.y);
+          if (d < tg.r && (!hit || d < hit.d)) hit = { tg: tg, d: d };
+        });
+        kick = 18; shake = 6;
+        api.sfx("tap");
+        if (hit) {
+          hit.tg.hit = true; hit.tg.spin = 0; hits++;
+          hitsEl.textContent = hits;
+          puffs.push({ x: hit.tg.x, y: hit.tg.y - 40, text: hit.d < hit.tg.r * .3 ? "Bullseye!" : "Hit!", life: 1 });
+          api.sfx(hit.d < hit.tg.r * .3 ? "win" : "coin");
+          if (hits >= need) { end(true); return; }
+        } else {
+          puffs.push({ x: s.x, y: s.y, text: "", life: .6, miss: true });
+        }
+        if (shots <= 0 && hits < need) setTimeout(function () { if (alive) end(false, "Out of shots! " + hits + " of " + need + " hit. Reload?"); }, 500);
+      }
+      function spawn() {
+        var r = Math.min(W, H) * (.065 + Math.random() * .03);
+        var groundY = H * .78;
+        targets.push({
+          x: W * (.35 + Math.random() * .55), r: Math.max(22, r), top: groundY - (H * (.18 + Math.random() * .25)),
+          y: groundY + 40, state: "up", life: Math.max(1.1, 2.1 - elapsed / 30), vx: Math.random() < .35 ? (Math.random() < .5 ? -1 : 1) * (30 + Math.random() * 50) : 0
+        });
+      }
+      function end(won, msg) {
+        if (!alive) return;
+        alive = false; cancelAnimationFrame(raf);
+        if (won) { t.stop(); setTimeout(api.win, 500); } else api.lose(msg || "Time's up!");
+      }
+      t = api.timer(time, function () { end(false, "Time's up! " + hits + " of " + need + " hit. Go again?"); });
+
+      var last = 0;
+      function frame(ts) {
+        if (!alive) return;
+        var dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts; elapsed += dt;
+        scroll += dt * 160; kick *= .85; shake *= .85;
+        spawnT -= dt;
+        if (spawnT <= 0 && targets.filter(function (x) { return !x.hit; }).length < 3) { spawn(); spawnT = .9 + Math.random() * .8; }
+        cx.save();
+        if (shake > .3) cx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+        var sky = cx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#ffc7dd"); sky.addColorStop(.6, "#ffe3d2"); sky.addColorStop(1, "#ffd8b8");
+        cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
+        cx.fillStyle = "rgba(255,255,255,.7)"; cx.beginPath(); cx.arc(W * .78, H * .22, 44, 0, 7); cx.fill();
+        function hills(speed, baseY, amp, col, per) {
+          cx.fillStyle = col; cx.beginPath(); cx.moveTo(0, H);
+          for (var x = 0; x <= W + 20; x += 20) cx.lineTo(x, baseY + Math.sin((x + scroll * speed) / per) * amp + Math.sin((x + scroll * speed) / (per * .37)) * amp * .4);
+          cx.lineTo(W, H); cx.fill();
+        }
+        hills(.2, H * .55, 18, "#f3b9cf", 140);
+        hills(.5, H * .66, 14, "#a9cf9a", 90);
+        var groundY = H * .78;
+        cx.fillStyle = "#e9d9b8"; cx.fillRect(0, groundY, W, H - groundY);
+        cx.fillStyle = "#d8c29a";
+        for (var fx = -((scroll * 1.2) % 80); fx < W; fx += 80) cx.fillRect(fx, groundY + 16, 40, 5);
+
+        targets = targets.filter(function (tg) {
+          tg.x += tg.vx * dt;
+          if (tg.hit) { tg.spin += dt * 9; tg.y += dt * 300; }
+          else if (tg.state === "up") { tg.y += (tg.top - tg.y) * Math.min(1, dt * 10); tg.life -= dt; if (tg.life <= 0) tg.state = "down"; }
+          else tg.y += dt * 420;
+          if (tg.y > groundY + 60) return false;
+          cx.save();
+          cx.fillStyle = "#8a6a4a"; cx.fillRect(tg.x - 4, tg.y, 8, groundY - tg.y + 30);
+          cx.translate(tg.x, tg.y);
+          if (tg.hit) cx.scale(Math.cos(tg.spin), 1);
+          [[1, "#ffffff"], [.8, "#e8559a"], [.6, "#ffffff"], [.4, "#e8559a"], [.2, "#f6c667"]].forEach(function (ring) {
+            cx.fillStyle = ring[1]; cx.beginPath(); cx.arc(0, 0, tg.r * ring[0], 0, 7); cx.fill();
+          });
+          cx.strokeStyle = "rgba(0,0,0,.15)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 0, tg.r, 0, 7); cx.stroke();
+          cx.restore();
+          return true;
+        });
+        // the runner, bobbing along
+        var bob = Math.abs(Math.sin(elapsed * 9)) * 8, rh = Math.min(H * .34, 170), rw = rh * (runnerOk && runner.naturalWidth ? runner.naturalWidth / runner.naturalHeight : 100 / 190);
+        cx.fillStyle = "rgba(60,20,40,.15)"; cx.beginPath(); cx.ellipse(W * .1 + rw / 2, groundY + 30, rw * .4, 6, 0, 0, 7); cx.fill();
+        if (runnerOk) cx.drawImage(runner, W * .1, groundY + 30 - rh - bob, rw, rh);
+        // effects
+        puffs = puffs.filter(function (p) {
+          p.life -= dt * 1.4;
+          if (p.life <= 0) return false;
+          cx.globalAlpha = Math.max(0, p.life);
+          if (p.miss) { cx.fillStyle = "#b9a58a"; cx.beginPath(); cx.arc(p.x, p.y, 10 * (1.6 - p.life), 0, 7); cx.fill(); }
+          else { cx.fillStyle = "#1e1a1f"; cx.font = "800 20px Poppins, sans-serif"; cx.textAlign = "center"; cx.fillText(p.text, p.x, p.y - (1 - p.life) * 30); }
+          cx.globalAlpha = 1;
+          return true;
+        });
+        // the sight
+        var s = sight();
+        cx.strokeStyle = "#1e1a1f"; cx.lineWidth = 2.5;
+        cx.beginPath(); cx.arc(s.x, s.y, 20, 0, 7); cx.stroke();
+        cx.beginPath(); cx.moveTo(s.x - 30, s.y); cx.lineTo(s.x - 8, s.y); cx.moveTo(s.x + 8, s.y); cx.lineTo(s.x + 30, s.y);
+        cx.moveTo(s.x, s.y - 30); cx.lineTo(s.x, s.y - 8); cx.moveTo(s.x, s.y + 8); cx.lineTo(s.x, s.y + 30); cx.stroke();
+        cx.fillStyle = "#e8559a"; cx.beginPath(); cx.arc(s.x, s.y, 3, 0, 7); cx.fill();
+        cx.restore();
+        raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame);
+      el._test = { fire: fire, aimAt: function (x, y) { var s = sway(); aim.x = x - s.x; aim.y = y - s.y; }, targets: function () { return targets; } };
+    }
+    return function () { alive = false; cancelAnimationFrame(raf); if (t) t.stop(); cleanupFns.forEach(function (f) { f(); }); };
   };
 
   /* ============================================================

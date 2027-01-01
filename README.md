@@ -1,6 +1,6 @@
 # happybirthdayrosema
 
-A birthday adventure game for Rose's 21st: pick a character, win a virtual dog, play through three levels of mini-games and memories, and earn the shoes, the dress and the trip.
+A birthday adventure for Rose's 21st: pick a character, explore a sideways-scrolling butterfly garden that slowly turns Vietnamese, play mini-games in full-screen zones, hunt golden eggs, and earn the dress, the shoes and the trip.
 
 Plain HTML, CSS and JS with no build step, so it can be hosted on GitHub Pages as-is.
 

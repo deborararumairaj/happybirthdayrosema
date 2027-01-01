@@ -1,9 +1,10 @@
 /* ============================================================
    EVERYTHING YOU'LL WANT TO EDIT LIVES IN THIS FILE.
-   Words, quiz questions, characters, gifts, the secret word.
+   Words, quiz questions, songs, trends, characters, gifts,
+   Debi Debi's golden-egg notes and the secret word.
 
    Images: drop files into /photos with the names below. Anything
-   missing falls back to a drawn icon or a soft placeholder.
+   missing falls back to a drawn version, so the game always works.
    ============================================================ */
 
 window.SITE = {
@@ -22,70 +23,118 @@ window.SITE = {
      singing and put it at audio/happy-birthday.mp3 */
   song: { file: "", lineTimes: [0, 4, 8, 12.5] },
 
+  /* The first screen after the code. No levels, no spoilers. */
   intro: {
-    kicker: "Level 21 unlocked",
-    title: "Welcome to adulthood, Rose.",
-    text: "You're officially a grown-up now, and grown-ups know one thing: nothing comes for free. Your birthday presents are hidden somewhere in this game. If you want them, you'll have to earn them.",
-    button: "Choose your player"
+    kicker: "Player 1 · Rose · Age 21",
+    title: "Are you ready to take on the challenge?",
+    text: "You're a grown-up now, and grown-ups know one thing: nothing comes for free. Somewhere in this garden, your birthday presents are waiting. You'll have to earn every one of them.",
+    button: "I'm ready"
   },
 
   /* ----------------------------------------------------------
-     Characters. Add caricature images at the paths below
-     (square PNGs with a transparent or plain background work best).
-     Each one has a small perk that changes one of the games.
+     Characters. Full-body caricatures (from Gemini) go at the
+     image paths below: transparent PNGs, standing, head to toe.
+     You said you'll pick 3 once the pictures are ready: just
+     delete the one you don't want.
+     motion: what she does when picked. twirl · strut · power · drive · hop
      ---------------------------------------------------------- */
   characters: [
-    { id: "warrior",   name: "The Warrior",            image: "photos/characters/warrior.png",
+    { id: "warrior",   name: "The Warrior",            image: "photos/characters/warrior.png",   motion: "power",
       tagline: "Fights for the last slice of cake. Wins.",
       perk: "+5 seconds on every timed challenge" },
-    { id: "itgirl",    name: "The It Girl",            image: "photos/characters/itgirl.png",
+    { id: "itgirl",    name: "The It Girl",            image: "photos/characters/itgirl.png",    motion: "strut",
       tagline: "Main character energy. Always.",
-      perk: "Hearts are worth double in the catch game" },
-    { id: "princess",  name: "The Princess",           image: "photos/characters/princess.png",
+      perk: "Free answer options in Name that Song and Name that Trend" },
+    { id: "princess",  name: "The Princess",           image: "photos/characters/princess.png",  motion: "twirl",
       tagline: "Born royal. Acts accordingly.",
-      perk: "A free sneak peek in the memory game" },
-    { id: "passenger", name: "The Passenger Princess", image: "photos/characters/passenger.png",
+      perk: "A royal sneak peek in the memory match" },
+    { id: "passenger", name: "The Passenger Princess", image: "photos/characters/passenger.png", motion: "drive",
       tagline: "Controls the aux. Never the wheel.",
       perk: "Snakes can't bite you in Snakes & Ladders" }
   ],
 
-  /* The dog she wins after her first game. She gets to name it;
-     this is the name used if she leaves it blank. */
+  /* The dog she wins after her first game. She names it herself. */
   dog: { defaultName: "Mochi" },
 
   /* ----------------------------------------------------------
-     The adventure. Three levels, played in order.
+     Golden eggs. 12 are hidden: 6 in the garden, 6 inside games.
+     Each one she finds opens the next note below, in order.
+     ---------------------------------------------------------- */
+  eggs: {
+    from: "Debi Debi",
+    points: 150,
+    notes: [
+      "You found one! Little tip: every clue in your backpack points to the same place.",
+      "Remember following me everywhere when you were tiny? Look at you now, leading the way.",
+      "Debi Debi hint: the garden is changing as you play. Keep your eyes open.",
+      "I'm so proud of you. That's it, that's the note.",
+      "Hint: the clues are all things you'd find in one country. Which one?",
+      "Fun fact: you still owe me for that time I covered for you. This egg doesn't count as payment.",
+      "You've always been braver than you think. Now go and win something.",
+      "Hint from Debi Debi: it's warm, it's by the sea, and you won't need a coat.",
+      "If you're reading this, you're officially better at hide and seek than me.",
+      "Twenty-one years of you. Best thing that ever happened to this family.",
+      "Nearly there. Keep going, you're doing amazing.",
+      "You found every single egg. Of course you did. Love you, little one."
+    ]
+  },
+
+  /* ----------------------------------------------------------
+     The adventure. She only finds out about levels as she goes.
+     Each level asks one question, and the prize answers it.
+
      Node types:
        memory   photos to look through      photos: [...]
        video    a home video                src, poster
        letter   a note from you             greeting, paragraphs, signoff
        paint    paint by numbers (wins the dog)
+       guess    name the song / trend       items: [{ emoji, hint, answer, accept, options }]
        quiz     questions                   questions: [{ q, options, answer }]
-                answer is the index of the right option (0 = first), or
-                "any" if every option is right
-       scramble unscramble words against the clock
+                answer = index of the right option (0 = first), or "any"
+       farm     Garden Town: plant, harvest, fill the orders in time
        snakes   snakes & ladders against the dog
-       simon    repeat the pattern
-       match    memory card match against the clock  (photos optional)
+       shooter  target range: hit the targets before you run out
+       match    memory card match against the clock
        catch    catch the good stuff, dodge the bills
+       scramble unscramble words   ·   simon  repeat the pattern
        final    passport control: guess the big present
-     clue: which clue she earns (see "clues" below)
-     gift: which gift a boss unlocks
+     clue: which clue she earns · gift: which prize a boss unlocks
+     egg: true hides a golden egg somewhere inside that game
      ---------------------------------------------------------- */
   levels: [
     {
-      title: "Little Rose",
-      subtitle: "Ages 0 to 7",
-      gift: "shoes",
+      title: "What will you wear?",
+      subtitle: "Level 1 · The pink garden",
+      question: "Your first prize is something to wear. Beat this part of the garden to find out what.",
+      gift: "dress",
       nodes: [
         { type: "memory", title: "Day one",
           text: "The day you arrived and instantly became everyone's favourite person. Mine included.",
           photos: ["photos/age-00-1.jpg", "photos/age-01-1.jpg", "photos/age-02-1.jpg"] },
 
-        { type: "paint", title: "Paint by numbers",
-          text: "Pick a colour, then tap every square with its number. Something's waiting underneath." },
+        { type: "paint", title: "Paint by numbers", egg: true,
+          text: "Pick a colour, then paint every patch with its number. Something's waiting in the picture." },
 
-        { type: "quiz", title: "Pop quiz: tiny you", clue: "lotus",
+        { type: "guess", title: "Name that song", kind: "song", clue: "lotus", egg: true, time: 100, need: 4,
+          text: "Emojis and a clue. Type the song's name. Get 4 right before the clock runs out.",
+          items: [
+            { emoji: "📞 🌃 💃", hint: "Drake, 2015. That phone only rings late at night.", answer: "Hotline Bling",
+              accept: ["hotline bling", "hotline"], options: ["One Dance", "Hotline Bling", "Passionfruit", "Toosie Slide"] },
+            { emoji: "🙏 🗺️ 💸", hint: "Drake gave away the entire video budget.", answer: "God's Plan",
+              accept: ["gods plan"], options: ["God's Plan", "Started From the Bottom", "Nice for What", "Hold On"] },
+            { emoji: "☝️ 💃 🌍", hint: "Drake, 2016. You only need one.", answer: "One Dance",
+              accept: ["one dance"], options: ["Controlla", "Work", "One Dance", "Hotline Bling"] },
+            { emoji: "☕ ⚡ 👱‍♀️", hint: "Sabrina Carpenter's caffeinated summer of 2024.", answer: "Espresso",
+              accept: ["espresso"], options: ["Please Please Please", "Espresso", "Feather", "Nonsense"] },
+            { emoji: "🥭 ❤️ 🌴", hint: "Drake. A tropical fruit with a lot of feelings.", answer: "Passionfruit",
+              accept: ["passionfruit", "passion fruit"], options: ["Passionfruit", "Mango", "Fake Love", "Too Good"] },
+            { emoji: "💐 🫶 🪞", hint: "Miley buys them for herself.", answer: "Flowers",
+              accept: ["flowers"], options: ["Wrecking Ball", "Flowers", "Party in the USA", "Used to Be Young"] },
+            { emoji: "👟 ⬅️ ➡️", hint: "Drake made a TikTok dance, and the dance is the title.", answer: "Toosie Slide",
+              accept: ["toosie slide", "toosie"], options: ["Toosie Slide", "In My Feelings", "Nonstop", "Laugh Now Cry Later"] }
+          ] },
+
+        { type: "quiz", title: "Pop quiz: tiny you", clue: "hat", egg: true,
           questions: [
             { q: "What have you asked for on almost every single birthday?",
               options: ["A pony", "A dog", "A castle", "A drum kit"], answer: 1 },
@@ -95,66 +144,64 @@ window.SITE = {
               options: ["Black", "Pink", "Neon green", "Beige"], answer: 1 }
           ] },
 
-        { type: "video", title: "Press play", clue: "hat",
-          text: "Tiny you, causing chaos.",
-          src: "videos/age-03.mp4", poster: "videos/age-03.jpg" },
-
-        { type: "match", title: "Boss: memory match", boss: true, gift: "shoes", time: 60,
+        { type: "match", title: "Memory match", boss: true, gift: "dress", time: 60,
           text: "Find all the pairs before the clock runs out.",
           photos: [] /* optional: 6 photos, e.g. "photos/match-1.jpg" … "photos/match-6.jpg" */ }
       ]
     },
     {
-      title: "Growing up",
-      subtitle: "Ages 8 to 15",
-      gift: "dress",
+      title: "What will you walk in?",
+      subtitle: "Level 2 · Deeper into the garden",
+      question: "A dress needs the right shoes. Get through this part of the garden to win them.",
+      gift: "shoes",
       nodes: [
-        { type: "snakes", title: "Snakes & ladders", clue: "phin",
+        { type: "snakes", title: "Snakes & ladders", clue: "phin", egg: true,
           text: "First to square 25 wins. You versus your dog." },
 
-        { type: "memory", title: "The in-between years", clue: "lantern",
+        { type: "farm", title: "Garden Town", clue: "lantern", egg: true, time: 110,
+          text: "Plant, grow, harvest and fill 3 orders before the clock runs out." },
+
+        { type: "memory", title: "The in-between years", clue: "pho",
           text: "Braces, phases and at least one questionable haircut. Still iconic.",
           photos: ["photos/age-08-1.jpg", "photos/age-11-1.jpg", "photos/age-13-1.jpg", "photos/age-15-1.jpg"] },
 
-        { type: "scramble", title: "Word scramble", clue: "pho", time: 75,
-          text: "Unscramble all four words before time's up.",
-          words: ["CAKE", "PUPPY", "SISTER", "ISLAND"] },
+        { type: "video", title: "Press play", clue: "mask",
+          text: "Tiny you, causing chaos.",
+          src: "videos/age-03.mp4", poster: "videos/age-03.jpg" },
 
-        { type: "quiz", title: "Pop quiz: the teenage years", clue: "mask",
-          questions: [
-            { q: "How long does it take to get ready?",
-              options: ["5 minutes", "20 minutes", "As long as it takes", "Whatever Debora says"], answer: 2 },
-            { q: "What does a teenager say when asked to tidy their room?",
-              options: ["Sure!", "In a minute", "Already done", "I love cleaning"], answer: 1 },
-            { q: "How many selfies is too many?",
-              options: ["One", "Ten", "A hundred", "There's no such thing"], answer: 3 }
-          ] },
-
-        { type: "catch", title: "Boss: adult life", boss: true, gift: "dress", time: 30, target: 15,
-          text: "Catch the good things. Dodge the bills. Score 15 before time runs out." }
+        { type: "shooter", title: "Target range", boss: true, gift: "shoes", time: 35, shots: 7, hits: 4,
+          text: "You're on the run. Hit 4 targets before you run out of shots or time." }
       ]
     },
     {
-      title: "Officially an adult",
-      subtitle: "Ages 16 to 21",
+      title: "Where will you wear it?",
+      subtitle: "Level 3 · Somewhere warm…",
+      question: "You've got the outfit. Now you need somewhere to wear it. Have you worked it out yet?",
       gift: "trip",
       nodes: [
-        { type: "simon", title: "Copy me", clue: "shell", length: 5,
-          text: "Watch the pattern, then repeat it. Five in a row wins." },
+        { type: "guess", title: "Name that trend", kind: "trend", clue: "shell", egg: true, time: 100, need: 4,
+          text: "Emojis and a clue. Name the trend. Get 4 right before the clock runs out.",
+          items: [
+            { emoji: "🧊 🪣 🥶", hint: "2014. Everyone got soaked for a good cause.", answer: "The Ice Bucket Challenge",
+              accept: ["ice bucket"], options: ["The Ice Bucket Challenge", "Cold Plunge", "The Bottle Flip", "Polar Bear Swim"] },
+            { emoji: "🧍‍♀️ ⏸️ 📸", hint: "Everyone freezes mid-moment while the camera moves around.", answer: "The Mannequin Challenge",
+              accept: ["mannequin"], options: ["Planking", "The Mannequin Challenge", "Statue Mode", "Freeze Frame"] },
+            { emoji: "🩷 🎀 💣 🎬", hint: "Summer 2023: two films, one outfit change in between.", answer: "Barbenheimer",
+              accept: ["barbenheimer", "barbie oppenheimer"], options: ["Barbiecore", "Barbenheimer", "Girl Math", "Pink Summer"] },
+            { emoji: "💚 😈 ☀️", hint: "A lime-green album cover became 2024's whole personality.", answer: "Brat summer",
+              accept: ["brat"], options: ["Hot girl summer", "Brat summer", "Slime season", "Lemon era"] },
+            { emoji: "🤫 💅 🧘‍♀️", hint: "A TikTok phrase about being classy at work.", answer: "Very demure, very mindful",
+              accept: ["demure"], options: ["Quiet luxury", "Very demure, very mindful", "Clean girl", "Soft life"] },
+            { emoji: "👧 🧀 🫒 🍇", hint: "A plate of random snacks is officially a meal.", answer: "Girl dinner",
+              accept: ["girl dinner"], options: ["Girl math", "Snack plate", "Girl dinner", "Butter board"] }
+          ] },
+
+        { type: "catch", title: "Adult life", clue: "passport", time: 30, target: 15,
+          text: "Catch the good things. Dodge the bills. Score 15 before time runs out." },
 
         { type: "memory", title: "Look at you now",
           text: "Somewhere along the way you became this incredible person.",
           photos: ["photos/age-18-1.jpg", "photos/age-20-1.jpg", "photos/age-21-1.jpg"] },
-
-        { type: "quiz", title: "Adulting 101", clue: "passport",
-          questions: [
-            { q: "What is rent?",
-              options: ["A fun surprise", "Money that leaves you every month", "A type of pasta", "Optional"], answer: 1 },
-            { q: "Who pays for dinner when you're out with your older sibling?",
-              options: ["You", "Split it", "The sibling, obviously", "The dog"], answer: 2 },
-            { q: "What's the best thing about being 21?",
-              options: ["Taxes", "Early nights", "Everything", "Back pain"], answer: 2 }
-          ] },
 
         { type: "letter", title: "A note from me", clue: "ticket",
           greeting: "Rose,",
@@ -171,7 +218,8 @@ window.SITE = {
     }
   ],
 
-  /* The clues she collects. Each one points at the big present. */
+  /* The clues she collects. Each one also makes something new
+     appear in the garden, slowly turning it Vietnamese. */
   clues: {
     lotus:    { name: "A lotus flower",  clue: "It blooms clean out of muddy water, and a whole country calls it its national flower." },
     hat:      { name: "A woven hat",     clue: "Palm leaves, a perfect cone, made for long days under a bright sun." },
@@ -188,15 +236,15 @@ window.SITE = {
   answers: ["vietnam", "phu quoc", "phuquoc"],
 
   gifts: {
-    shoes: { level: "Level 1 prize", title: "Something to walk in",
-             name: "Puma ballerina flats",
-             text: "The ones you've had your eye on. They're yours.",
-             image: "photos/gifts/shoes.jpg" },
-    dress: { level: "Level 2 prize", title: "Something to wear",
+    dress: { level: "Level 1 prize", title: "Something to wear",
              name: "A Tommy Hilfiger dress",
-             text: "Something beautiful. You'll need somewhere beautiful to wear it…",
+             text: "Something beautiful. You'll need the right shoes… and somewhere beautiful to wear it.",
              image: "photos/gifts/dress.jpg" },
-    trip:  { level: "Level 3 prize", title: "Somewhere to wear it",
+    shoes: { level: "Level 2 prize", title: "Something to walk in",
+             name: "Puma ballerina flats",
+             text: "The ones you've had your eye on. Now, where will you walk in them?",
+             image: "photos/gifts/shoes.jpg" },
+    trip:  { level: "Level 3 prize", title: "Somewhere to wear them",
              name: "A trip to Vietnam",
              text: "Flights, visa, hotel, every plan: all taken care of.",
              image: "photos/gifts/vietnam.jpg" }
