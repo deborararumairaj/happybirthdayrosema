@@ -507,14 +507,6 @@
       for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 7 : 17; st += (i ? "L" : "M") + n(70 + Math.cos(a) * r) + " " + n(38 + Math.sin(a) * r); }
       return '<rect x="14" y="6" width="6" height="184" rx="3" fill="#8a6a4a"/>' + C(17, 6, 5, "#f6c667") +
         '<g class="sway">' + P("M20 12Q60 4 112 14L112 64Q60 56 20 62Z", "#da2c3a") + P(st + "Z", "#ffd93b") + "</g>";
-    } },
-    plane: { w: 300, h: 80, y: 110, dx: -40, cls: "feature--fly", svg: function () {
-      return P("M0 22L160 18L160 56L0 52L14 37Z", "#fff", ' stroke="#f29ab9" stroke-width="2"') +
-        '<text x="86" y="44" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="900" font-size="19" fill="#d2407f">✈ PQC</text>' +
-        P("M160 37L204 38", null, ' stroke="#9aa0a8" stroke-width="1.5"') +
-        E(250, 38, 44, 12, "#fff", ' stroke="#d9d9e0" stroke-width="1.5"') + P("M280 30q14 2 14 8q0 6 -14 8z", "#e8559a") +
-        P("M236 38L222 58L236 58L258 40Z", "#f7b1cd") + P("M214 34L206 18L216 18L228 32Z", "#f7b1cd") +
-        C(262, 35, 2.4, "#7fb3e6") + C(252, 35, 2.4, "#7fb3e6") + C(242, 35, 2.4, "#7fb3e6") + P("M212 40h76", null, ' stroke="#e8559a" stroke-width="2"');
     } }
   };
   function feature(id) {

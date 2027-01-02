@@ -279,7 +279,7 @@
 
   var TYPE_ICON = { memory: "photo", video: "play", letter: "letter", paint: "brush", quiz: "quiz", scramble: "letters", snakes: "ladder", simon: "pattern", match: "cards", catch: "bills", final: "gift", farm: "sprout", shooter: "target", guess: "note", race: "race", blocks: "pick", whatwas: "play", cakes: "cake", origami: "boat", mines: "bomb", sus: "sus", diner: "diner" };
   var GIFT_ICON = { shoes: "shoe", dress: "dress", trip: "plane" };
-  var FEATURE_NAMES = { lotus: "a lotus pond", red: "a string of red lanterns", phin: "a little coffee stall", pho: "a noodle cart", blue: "a little blue pond", shell: "a patch of sand", sun: "that big sun", star: "a red flag with a yellow star", plane: "a plane" };
+  var FEATURE_NAMES = { lotus: "a lotus pond", red: "a string of red lanterns", phin: "a little coffee stall", pho: "a noodle cart", blue: "a little blue pond", shell: "a patch of sand", sun: "that big sun", star: "a red flag with a yellow star" };
 
   var sceneKey = null, sceneArt = null, bfHTML = null, newFeatures = [], scale = 1;
 
@@ -470,6 +470,7 @@
     paint: "Press Enter, or click the circle, to go in.",
     quiz: "Pop quiz time. I believe in you!",
     guess: "Name that song! Show me what you've got.",
+    meme: "Guess the meme. You're chronically online, this is your moment.",
     trend: "Trends! You're chronically online, this is your moment.",
     scramble: "Words! Be quick, the clock's ticking.",
     snakes: "Snakes & ladders? I'm totally going to win.",
@@ -488,7 +489,7 @@
     catch: "Catch the good stuff, dodge the bills.",
     final: "Last one. What do you think your big present is?"
   };
-  function tipFor(n) { return TIPS[n.type === "guess" && n.kind === "trend" ? "trend" : n.type]; }
+  function tipFor(n) { return TIPS[n.type === "guess" && n.kind === "meme" ? "meme" : n.type]; }
   var bubbleTimer;
   function bubble(text, ms) {
     var b = $(".bubble");
@@ -589,7 +590,7 @@
     setTimeout(function () { stage.classList.add("is-entered"); }, reduceMotion ? 0 : 1050);
   }
   /* TEMPORARY: "Next" skips the current activity while Debi Debi reviews. Delete before the birthday. */
-  $(".devnext").addEventListener("click", function () { var n = stageNode; if (n && stageApi) { stopTimer(); stageApi.win(); } });
+  if ($(".devnext")) $(".devnext").addEventListener("click", function () { var n = stageNode; if (n && stageApi) { stopTimer(); stageApi.win(); } });
   var stageNode = null, stageApi = null;
   function mount(n) {
     teardown();
@@ -686,12 +687,13 @@
     }
   }
   function eggNote(k) { return S.eggs.notes[k] || "Another one! You're unstoppable."; }
+  function noteHTML(t) { return /^icon:/.test(t) ? '<span class="note-pic">' + icon(t.slice(5)) + "</span>" : esc(t); }
   function showEggNote(k) {
     return reward({
       art: Wd.EGG, artClass: "modal__art--egg",
       kicker: "Note " + (k + 1) + " of " + EGG_TOTAL,
       title: "A note from " + S.eggs.from,
-      text: esc(eggNote(k)),
+      text: noteHTML(eggNote(k)),
       extra: '<p class="egg-points">+' + S.eggs.points + " points</p>",
       button: "Thanks, " + S.eggs.from
     });
@@ -705,7 +707,7 @@
       ? S.eggs.from + " has left notes all around. You've found " + n + " of " + EGG_TOTAL + ". Some are tucked into the garden, some pop up inside the games."
       : S.eggs.from + " has left notes all around. Find them! Some are tucked into the garden, some pop up inside the games.";
     $(".eggs__list", eggsDlg).innerHTML = state.eggs.map(function (_, k) {
-      return '<li class="eggs__item"><span class="eggs__ico">' + Wd.EGG + "</span><span><b>Note " + (k + 1) + "</b><em>" + esc(eggNote(k)) + "</em></span></li>";
+      return '<li class="eggs__item"><span class="eggs__ico">' + Wd.EGG + "</span><span><b>Note " + (k + 1) + "</b><em>" + noteHTML(eggNote(k)) + "</em></span></li>";
     }).join("") + (n < EGG_TOTAL ? '<li class="eggs__item is-missing"><span class="eggs__ico">?</span><span><b>' + (EGG_TOTAL - n) + " still hidden</b><em>Keep looking.</em></span></li>" : "");
     eggsDlg.showModal();
   });
@@ -723,7 +725,7 @@
     $(".hud__vault").classList.toggle("has-unread", n > (state.vaultSeen || 0));
     if (n > known) {
       state.vaultKnown = n; save();
-      if (known > 0) setTimeout(function () { toast((n - known) + " new clips unlocked in " + V.title + "!"); }, 900);
+      if (false) setTimeout(function () { toast((n - known) + " new clips unlocked in " + V.title + "!"); }, 900);
     }
   }
   function vaultIntroIfNew() {
@@ -758,6 +760,7 @@
     var c = V.clips[i], n = vaultOpen(); vaultAt = i;
     var v = $(".vault__video", vaultDlg);
     endCaption(v, c, $(".vault__cap", vaultDlg));
+    var vo = $(".vault__overlay", vaultDlg); vo.hidden = !c.overlay; if (c.overlay) vo.src = c.overlay;
     v.poster = clipSrc(c, "jpg"); v.src = clipSrc(c, "mp4");
     $(".vault__year", vaultDlg).textContent = c.year || "";
     $(".vault__name", vaultDlg).textContent = c.title || "";
@@ -800,8 +803,11 @@
   var pendingPee = false, peeEl = $(".pee");
   function peeDue() { return pendingPee && state.dogName && state.done.length >= 2 && nextUnwatched() >= 0; }
   function nextUnwatched() {
-    var w = state.watched || [], n = vaultOpen();
-    for (var i = 0; i < n; i++) if (w.indexOf(i) === -1) return i;
+    var w = state.watched || [], ids = V.intermissions || [];
+    for (var k = 0; k < ids.length; k++) {
+      var i = -1; V.clips.forEach(function (c, j) { if (c.id === ids[k]) i = j; });
+      if (i >= 0 && w.indexOf(i) === -1) return i;
+    }
     return -1;
   }
   function peeBreak() {
@@ -809,7 +815,7 @@
     if (i < 0 || !state.dogName) return Promise.resolve();
     return new Promise(function (resolve) {
       var c = V.clips[i], d = dogName(), first = !(state.watched && state.watched.length);
-      state.watched = (state.watched || []).concat(i); state.vaultSeen = Math.max(state.vaultSeen || 0, i + 1); save(); refreshHud();
+      state.watched = (state.watched || []).concat(i); save(); refreshHud();
       var say = $(".pee__say", peeEl), v = $(".phone__video", peeEl), tap = $(".phone__tap", peeEl), btn = $(".pee__btn", peeEl), tip = $(".pee__tip", peeEl);
       var timers = [];
       function later(f, ms) { timers.push(setTimeout(f, ms)); }
@@ -834,6 +840,7 @@
       v.onclick = function () { if (v.paused) v.play(); else v.pause(); };
       v.onended = function () { finish(true); };
       endCaption(v, c, $(".phone__cap", peeEl));
+      var ov = $(".phone__overlay", peeEl); ov.hidden = !c.overlay; if (c.overlay) ov.src = c.overlay;
       var finished = false;
       function finish(natural) {
         if (finished) return; finished = true;
@@ -942,7 +949,7 @@
   function complete(n, pts) {
     var first = !isDone(n);
     if (first) state.done.push(n.id);
-    if (first && state.dogName && n.gift !== "trip" && state.done.length % 2 === 0) pendingPee = true;
+    if (first && n.gift !== "trip" && !n.boss && state.done.length >= 3 && state.done.length % 2 === 1 && state.done.length < NODES.length - 1) pendingPee = true;
     var prev = state.best[n.id] || 0, newHigh = false;
     if (pts > prev) { state.best[n.id] = pts; newHigh = prev > 0; }
     var steps = Promise.resolve();
@@ -967,7 +974,7 @@
     }
     if (n.clue && state.clues.indexOf(n.clue) === -1) {
       state.clues.push(n.clue);
-      steps = steps.then(function () {
+      if (false) steps = steps.then(function () {
         var c = S.clues[n.clue], count = state.clues.indexOf(n.clue) + 1;
         return reward({
           art: icon(n.clue), artClass: "modal__art--clue",
@@ -994,7 +1001,8 @@
         state.gifts.push(n.gift);
         steps = steps.then(function () {
           var g = S.gifts[n.gift];
-          return reward({ art: giftReveal(n.gift), artClass: "modal__art--reveal", kicker: "", title: g.reveal || g.title, text: "", button: "Add to my wardrobe" });
+          return reward({ art: '<span class="present">' + icon("gift") + "</span>", artClass: "modal__art--present", kicker: "🥁 Drum roll…", title: "You've unlocked your " + (n.gift === "dress" ? "first" : "second") + " gift", text: "", button: "Open your present" })
+            .then(function () { sfx("magic"); Confetti.burst(reduceMotion ? 0 : 120); return reward({ art: giftReveal(n.gift), artClass: "modal__art--reveal", kicker: "", title: g.reveal || g.title, text: "", button: "Add to my wardrobe" }); });
         });
       }
     }
@@ -1090,7 +1098,7 @@
     if (has(g, ["idk", "no idea", "dont know", "don t know", "not sure", "help", "hint"]))
       return { ok: false, msg: "Look at your clues again: a lotus, the colour red, a yellow star… where would you find all of them?" };
     state.wrong++; save();
-    if (state.wrong >= 6 && state.clues.indexOf("plane") !== -1) return { ok: false, msg: "Big hint: look at the plane in the sky. PQC. Look it up if you have to!" };
+    if (state.wrong >= 6) return { ok: false, msg: "Keep going. It will all make sense at the very end." };
     return { ok: false, msg: NOS[state.wrong % NOS.length] };
   }
 

@@ -121,7 +121,7 @@
       '<div class="viewer">' +
         (api.node.text ? '<p class="viewer__text">' + api.node.text + "</p>" : "") +
         '<div class="viewer__frame">' + photos.map(function (p, k) {
-          return '<figure class="viewer__slide' + (k === 0 ? " is-on" : "") + '"><img src="' + p.src + '" alt="A memory" data-ph="Memory · ' + p.src + '"></figure>';
+          return '<figure class="viewer__slide' + (k === 0 ? " is-on" : "") + '"><img' + (k > 1 ? ' loading="lazy"' : "") + ' decoding="async" src="' + p.src + '" alt="A memory" data-ph="Memory · ' + p.src + '"></figure>';
         }).join("") + "</div>" +
         '<p class="viewer__cap" aria-live="polite">' + esc(photos[0] && photos[0].caption || "") + "</p>" +
         (photos.length > 1 ? '<div class="viewer__nav"><button class="round" data-d="-1" aria-label="Previous">‹</button><span class="viewer__dots">' +
@@ -795,7 +795,7 @@
     var bonus = api.character.id === "crafty" ? 5 : 0;
     var freeOpts = api.character.id === "original";
     var time = (n.time || 90) + bonus, t = null, alive = true;
-    var word = n.kind === "trend" ? "trend" : "song";
+    var word = n.kind === "meme" ? "meme" : n.kind === "trend" ? "trend" : "song";
     var perk = bonus ? "Secret power: +5 seconds" : "";
     ready(el, api, { icon: n.kind === "trend" ? "trend" : "note", meta: "Get " + need + " of " + items.length + " · " + time + " seconds", perk: perk, button: "Start the clock" }, function () {
       t = api.timer(time, function () { alive = false; api.lose("Time's up! You got " + got + " of " + need + ". Again?"); });
@@ -811,8 +811,8 @@
       el.innerHTML =
         '<div class="guess">' +
           '<div class="guess__dots">' + items.map(function (_, k) { return '<i class="' + (results[k] === true ? "is-right" : results[k] === false ? "is-miss" : k === i ? "is-now" : "") + '"></i>'; }).join("") + "</div>" +
-          '<p class="guess__count">' + (word === "song" ? "Song " : "Trend ") + (i + 1) + " · " + got + " of " + need + " so far</p>" +
-          '<div class="guess__emoji" aria-label="Emoji clue">' + it.emoji + "</div>" +
+          '<p class="guess__count">' + (word === "song" ? "Song " : word === "meme" ? "Meme " : "Trend ") + (i + 1) + " · " + got + " of " + need + " so far</p>" +
+          (it.image ? '<img class="guess__img" src="' + it.image + '" alt="A meme">' : '<div class="guess__emoji" aria-label="Emoji clue">' + it.emoji + "</div>") +
           (it.hint ? '<p class="guess__hint">' + it.hint + "</p>" : "") +
           '<form class="field guess__form" autocomplete="off"><input type="text" placeholder="Name the ' + word + '…" aria-label="Your answer" spellcheck="false"><button class="btn" type="submit">Answer</button></form>' +
           '<div class="guess__opts"' + (showing ? "" : " hidden") + ">" + shuffle(it.options).map(function (o) { return '<button class="opt opt--sm" type="button">' + esc(o) + "</button>"; }).join("") + "</div>" +
@@ -1782,7 +1782,7 @@
     function show() {
       var s = STEPS[i]; u = 0;
       el.querySelector(".origami__step b").textContent = i + 1;
-      el.querySelector(".origami__say").textContent = s.say;
+      el.querySelector(".origami__say").textContent = s.say + (s.crease ? " First, trace along the dotted line to make the crease." : " Drag the pink dot up along the arrow to fold it.");
       phase = s.crease ? "crease" : "fold";
       if (s.crease) { ["x1", "y1", "x2", "y2"].forEach(function (a, k) { creaseL.setAttribute(a, s.crease[k]); }); creaseL.classList.remove("is-done"); creaseL.style.display = ""; }
       else creaseL.style.display = "none";
@@ -1805,7 +1805,7 @@
         var c = s.crease, vx = c[2] - c[0], vy = c[3] - c[1], L2 = vx * vx + vy * vy;
         var k = ((p[0] - c[0]) * vx + (p[1] - c[1]) * vy) / L2, dist = Math.abs((p[0] - c[0]) * vy - (p[1] - c[1]) * vx) / Math.sqrt(L2);
         if (dist < 28) { drag.min = drag.min == null ? k : Math.min(drag.min, k); drag.max = drag.max == null ? k : Math.max(drag.max, k); }
-        if (drag.max != null && drag.max - drag.min > .7) { drag = null; phase = "fold"; creaseL.classList.add("is-done"); api.sfx("tap"); dragG.style.display = ""; }
+        if (drag.max != null && drag.max - drag.min > .7) { drag = null; phase = "fold"; creaseL.classList.add("is-done"); el.querySelector(".origami__say").textContent = "Creased! Now drag the pink dot up along the arrow to fold it."; api.sfx("tap"); dragG.style.display = ""; }
       } else {
         var fx = s.to[0] - s.from[0], fy = s.to[1] - s.from[1];
         u = Math.max(0, Math.min(1, ((p[0] - s.from[0]) * fx + (p[1] - s.from[1]) * fy) / (fx * fx + fy * fy)));

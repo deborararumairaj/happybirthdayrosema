@@ -1580,3 +1580,21 @@ body[data-screen="game"] .decor { display: none; }
 .fav__win { position: relative; width: min(360px, 80vw); margin: 0 auto 1.2rem; animation: pop-in .8s var(--bounce); }
 .fav__win img { width: 100%; border-radius: 18px; border: 6px solid #fff; box-shadow: var(--shadow-lg); transform: rotate(-2deg); }
 .devnext { position: fixed !important; right: 16px; bottom: 16px; left: auto !important; top: auto !important; width: auto !important; z-index: 80; }
+
+.note-pic { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--pink-100); color: var(--pink-600); }
+.note-pic .ico { width: 38px; height: 38px; }
+.eggs__item .note-pic { width: 40px; height: 40px; } .eggs__item .note-pic .ico { width: 24px; height: 24px; }
+.guess__img { display: block; max-width: min(420px, 90%); max-height: 300px; margin: .6rem auto 1rem; border-radius: 14px; box-shadow: var(--shadow); }
+.phone__overlay { position: absolute; right: 8px; bottom: 8px; width: 38%; border: 4px solid #fff; border-radius: 10px; transform: rotate(4deg); box-shadow: 0 8px 18px rgba(0,0,0,.35); z-index: 3; }
+.vault__screen, .phone__screen { position: relative; }
+.modal__art--present { width: 150px; height: 150px; }
+.present { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 30px; background: var(--glossy); color: #fff; animation: present-shake 1.2s ease-in-out infinite; box-shadow: inset -12px -14px 28px rgba(169,45,99,.4), 0 18px 34px -14px rgba(210,64,127,.7); }
+.present .ico { width: 70%; height: 70%; }
+@keyframes present-shake { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-8deg) scale(1.05); } 80% { transform: rotate(8deg) scale(1.05); } 90% { transform: rotate(-4deg); } }
+#bag .bag__list, #bag .bag__intro { display: none; }
+.hud__vault { display: none !important; }
+/* Performance: no live blurs over the animated garden */
+.card, .hud, .fog, .pee { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.hud { background: rgba(255, 244, 248, .97); }
+.card { background: rgba(255, 255, 255, .95); }
+.pee { background: rgba(40, 12, 30, .72); }

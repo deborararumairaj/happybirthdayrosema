@@ -79,12 +79,13 @@ window.SITE = {
   vault: {
     title: "The Vault",
     perUnlock: 2,
+    /* The nine clips that play while the dog pees, in order */
+    intermissions: ["1c5cb9aa", "img_6164", "img_0752", "img_8589", "img_1159", "img_2268", "img_7129", "img_3447", "img_4565"],
     clips: [
-      { id: "img_0752", year: "2022" },
+      { id: "img_0752", year: "2022", overlay: "photos/memories/img_3519.jpg" },
       { id: "20181209_144158", year: "2018" },
-      { id: "20181209_164407", year: "2018" },
       { id: "20190822_104619", year: "2019" },
-      { id: "img_8589", year: "2019", endCaption: "But actually, we never did." },
+      { id: "img_8589", year: "2019", endCaption: "But guess who still stayed? To pick you up in the car." },
       { id: "img_8762", year: "2019" },
       { id: "img_2530", year: "2020" },
       { id: "img_3518", year: "2020" },
@@ -148,18 +149,18 @@ window.SITE = {
     title: "Notes from Debi Debi",
     points: 150,
     notes: [
-      "You found one! Little tip: every clue in your backpack points to the same thing.",
-      "Remember following me everywhere when you were tiny? Look at you now, leading the way.",
-      "Debi Debi hint: the garden is changing as you play. Keep your eyes open.",
-      "I'm so proud of you. That's it, that's the note.",
-      "Hint: don't overthink the clues. Actually, do. Overthink them.",
-      "Fun fact: you still owe me for that time I covered for you. This egg doesn't count as payment.",
-      "You've always been braver than you think. Now go and win something.",
-      "Hint from Debi Debi: it's bigger than a dress, and better than shoes.",
-      "If you're reading this, you're officially better at hide and seek than me.",
-      "Twenty-one years of you. Best thing that ever happened to this family.",
-      "Nearly there. Keep going, you're doing amazing.",
-      "You found every single egg. Of course you did. Love you, little one."
+      "Lotus.",
+      "icon:red",
+      "Drip, drip.",
+      "Slurp.",
+      "icon:blue",
+      "Sunshine.",
+      "icon:shell",
+      "A yellow star.",
+      "Sand between your toes.",
+      "icon:sun",
+      "Pack light.",
+      "Almost there."
     ]
   },
 
@@ -196,7 +197,7 @@ window.SITE = {
         { type: "paint", title: "Paint by numbers", egg: true,
           text: "Pick a colour, then paint every patch with its number." },
 
-        { type: "guess", title: "Name that song", kind: "song", clue: "lotus", egg: true, time: 100, need: 3,
+        { type: "guess", title: "Name that song", kind: "song", clue: "lotus", egg: true, time: 100, need: 2,
           text: "Three emojis. Type the song's name.",
           items: [
             { emoji: "🦖 💜 🫶", answer: "I Love You (Barney)",
@@ -205,8 +206,6 @@ window.SITE = {
               accept: ["let it go"], options: ["Do You Want to Build a Snowman?", "Let It Go", "Into the Unknown", "Show Yourself"] },
             { emoji: "✝️ ❤️ 📖", answer: "Jesus Loves Me",
               accept: ["jesus loves me", "jesus loves you", "this i know", "jesus love"], options: ["This Little Light of Mine", "Father Abraham", "Jesus Loves Me", "Deep and Wide"] },
-            { emoji: "📞 🌃 💃", answer: "Hotline Bling",
-              accept: ["hotline bling", "hotline"], options: ["One Dance", "Hotline Bling", "God's Plan", "Passionfruit"] }
           ] },
 
         { type: "match", title: "Memory match", time: 60,
@@ -283,21 +282,15 @@ window.SITE = {
       question: "The last stretch, and the biggest prize. Have you worked it out yet?",
       gift: "trip",
       nodes: [
-        { type: "guess", title: "Name that trend", kind: "trend", clue: "sun", egg: true, time: 100, need: 4,
-          text: "Emojis and a clue. Name the trend. Get 4 right before the clock runs out.",
+        { type: "guess", title: "Guess the meme", clue: "sun", kind: "meme", egg: true, time: 100, need: 4,
+          text: "Name the meme.",
           items: [
-            { emoji: "🧊 🪣 🥶", hint: "2014. Everyone got soaked for a good cause.", answer: "The Ice Bucket Challenge",
-              accept: ["ice bucket"], options: ["The Ice Bucket Challenge", "Cold Plunge", "The Bottle Flip", "Polar Bear Swim"] },
-            { emoji: "🧍‍♀️ ⏸️ 📸", hint: "Everyone freezes mid-moment while the camera moves around.", answer: "The Mannequin Challenge",
-              accept: ["mannequin"], options: ["Planking", "The Mannequin Challenge", "Statue Mode", "Freeze Frame"] },
-            { emoji: "🩷 🎀 💣 🎬", hint: "Summer 2023: two films, one outfit change in between.", answer: "Barbenheimer",
-              accept: ["barbenheimer", "barbie oppenheimer"], options: ["Barbiecore", "Barbenheimer", "Girl Math", "Pink Summer"] },
-            { emoji: "💚 😈 ☀️", hint: "A lime-green album cover became 2024's whole personality.", answer: "Brat summer",
-              accept: ["brat"], options: ["Hot girl summer", "Brat summer", "Slime season", "Lemon era"] },
-            { emoji: "🤫 💅 🧘‍♀️", hint: "A TikTok phrase about being classy at work.", answer: "Very demure, very mindful",
-              accept: ["demure"], options: ["Quiet luxury", "Very demure, very mindful", "Clean girl", "Soft life"] },
-            { emoji: "👧 🧀 🫒 🍇", hint: "A plate of random snacks is officially a meal.", answer: "Girl dinner",
-              accept: ["girl dinner"], options: ["Girl math", "Snack plate", "Girl dinner", "Butter board"] }
+            { image: "photos/memes/drake.jpg", answer: "Drake Hotline Bling", accept: ["drake", "hotline"], options: ["Drake Hotline Bling", "Distracted Boyfriend", "Two Buttons", "This Is Fine"] },
+            { image: "photos/memes/boyfriend.jpg", answer: "Distracted Boyfriend", accept: ["distracted", "boyfriend"], options: ["Distracted Boyfriend", "Woman Yelling at a Cat", "Drake Hotline Bling", "Surprised Pikachu"] },
+            { image: "photos/memes/buttons.jpg", answer: "Two Buttons", accept: ["button", "two buttons", "sweating"], options: ["This Is Fine", "Two Buttons", "Distracted Boyfriend", "Surprised Pikachu"] },
+            { image: "photos/memes/cat.jpg", answer: "Woman Yelling at a Cat", accept: ["cat", "yelling"], options: ["Woman Yelling at a Cat", "Grumpy Cat", "Two Buttons", "Drake Hotline Bling"] },
+            { image: "photos/memes/fine.jpg", answer: "This Is Fine", accept: ["this is fine", "fine", "dog fire"], options: ["Surprised Pikachu", "Distracted Boyfriend", "This Is Fine", "Two Buttons"] },
+            { image: "photos/memes/pikachu.jpg", answer: "Surprised Pikachu", accept: ["pikachu", "surprised"], options: ["Surprised Pikachu", "This Is Fine", "Woman Yelling at a Cat", "Two Buttons"] }
           ] },
 
         { type: "diner", title: "Rosie's Diner", time: 100, goal: 120,
@@ -314,26 +307,25 @@ window.SITE = {
             { src: "photos/memories/img_7028.jpg", caption: "Dressed up and ready to steal the show. Again." },
             { src: "photos/memories/img_0335.jpg", caption: "You're the one I want on my team. Every time." },
             { src: "photos/memories/img_3422.jpg", caption: "No one makes me laugh like you do. No one." },
-            { src: "photos/memories/img_5442.jpg", caption: "Sea-sters." },
-            { src: "photos/memories/img_0928.jpg", caption: "I'd share my hoodie with you. I still want it back." },
-            { src: "photos/memories/img_1431.jpg", caption: "Sweet tooth? We have thirty-two." },
-            { src: "photos/memories/img_5966.jpg", caption: "Curls with a mind of their own." },
-            { src: "photos/memories/img_3239.jpg", caption: "The laugh that gets everyone else going." },
-            { src: "photos/memories/img_6053.jpg", caption: "Posing like the paparazzi are outside. They're not." },
-            { src: "photos/memories/img_3519.jpg", caption: "Main character energy. The mirror agreed." },
-            { src: "photos/memories/img_7231.jpg", caption: "Specs appeal." },
-            { src: "photos/memories/img_0737.jpg", caption: "Choreography: improvised. Confidence: 100%." },
-            { src: "photos/memories/img_3921.jpg", caption: "Grandma's favourite. Don't tell the others." },
+            { src: "photos/memories/img_5442.jpg", caption: "I could listen to you yap for ages." },
+            { src: "photos/memories/img_0928.jpg", caption: "You're the only monkey I'd let climb me." },
+            { src: "photos/memories/img_5966.jpg", caption: "Back in the day when we used to use Samsung." },
+            { src: "photos/memories/img_3239.jpg", caption: "I know, I know. I'm the best." },
+            { src: "photos/memories/img_6053.jpg", caption: "Vogue was calling our name." },
+            { src: "photos/memories/img_7231.jpg", caption: "I got 20/20 for both of us, sweetheart." },
+            { src: "photos/memories/img_0737.jpg", caption: "But Deb… but D-E-E-E-E-B." },
+            { src: "photos/memories/img_3921.jpg", caption: "Patty always had to put up with your shenanigans." },
             { src: "photos/memories/img_5794.jpg", caption: "Lighting up the room, as usual." },
-            { src: "photos/memories/img_7614.jpg", caption: "Treat yourself. Then treat me." }
+            { src: "photos/memories/img_7614.jpg", caption: "We were the sweetest. You are the sweetest that ever could be." }
           ] },
 
         { type: "letter", title: "A note from me", clue: "plane",
           greeting: "Rose,",
           paragraphs: [
-            "I've known you since the very first day you were here, and watching you grow up has been one of the best parts of my life.",
-            "You're funny, you're kind, and you're braver than you think. Twenty-one looks really good on you.",
-            "Now go and win your last present. You've earned it (almost)."
+            "There's very little I can put into words to express how much you mean to me, and how much you've always meant to me. You are quite literally the reason I get out of bed with a spring in my step, and the person that gets me going on the days when I feel like I have the weight of the world on my shoulders.",
+            "You are the best thing that's ever happened to me, and I'm so grateful to God that Mummy thought it wise to bless me with a sister. That is you. I'm so grateful for our friendship and our relationship, and for what God is doing in your life and what He will continue to do. The God that has started a good thing in your life, Rosema, will bring it to pass.",
+            "I know this without a shred of doubt: you will go down in the history of histories as a vessel that God uses for His glory. I continue to be inspired by you, by your wisdom, by your tenacity. Watching you navigate India these past years, I can't help but tell you how much in awe I am of you and the person that you are.",
+            "I pray, Rosema, that God continues to bless you, my dear little girl."
           ],
           signoff: "Love always," },
 
@@ -354,7 +346,7 @@ window.SITE = {
     shell: { name: "A seashell", clue: "Hold it up to your ear." },
     sun:   { name: "Sunshine", clue: "Lots and lots of it." },
     star:  { name: "A yellow star", clue: "Put it next to the red." },
-    plane: { name: "A plane", clue: "Yes, a plane. Where do you think it's going?" }
+    plane: { name: "Almost there", clue: "Almost there." }
   },
 
   /* A guess must mention one of these to count. */
@@ -388,7 +380,7 @@ window.SITE = {
     experiences: [
       { icon: "mask",    title: "Snorkelling",        text: "Coral reefs and clear blue water around the islands." },
       { icon: "shell",   title: "White-sand beaches", text: "Long, lazy days on the softest sand." },
-      { icon: "hat",     title: "Island hopping",     text: "Boat days with nothing to do but swim." },
+      { icon: "bag",     title: "Shopping",           text: "Clothes, bags, and far too many bargains." },
       { icon: "lantern", title: "Pink sunsets",       text: "Evening walks as the sky turns pink." },
       { icon: "pho",     title: "Night markets",      text: "Street food and far too many snacks." },
       { icon: "phin",    title: "Vietnamese coffee",  text: "Slow mornings with iced coffee by the sea." }
