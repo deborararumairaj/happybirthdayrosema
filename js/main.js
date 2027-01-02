@@ -923,7 +923,7 @@
 
   function complete(n, pts) {
     var first = !isDone(n);
-    if (first && n.gift !== "trip") pendingPee = true;
+    if (first && n.gift !== "trip" && (state.done.length + 1) % 2 === 0) pendingPee = true;
     if (first) state.done.push(n.id);
     var prev = state.best[n.id] || 0, newHigh = false;
     if (pts > prev) { state.best[n.id] = pts; newHigh = prev > 0; }
