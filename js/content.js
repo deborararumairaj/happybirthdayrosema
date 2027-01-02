@@ -25,9 +25,10 @@ window.SITE = {
 
   /* The first screen after the code. No levels, no spoilers. */
   intro: {
-    title: "To celebrate your birthday, we are going to play a game!!!",
-    text: "After all, that's what adults do at the ripe age of 21, right? So let's adventure through this garden, made just for you, in the quest for some gifts for your 21st birthday.",
-    button: "Let's go"
+    title: "Your birthday = game time",
+    text: "After all, that's what adults do at the ripe age of 21, right?",
+    text2: "We're going to adventure through a garden in the quest for some gifts for your 21st birthday.",
+    button: "Born ready"
   },
 
   /* ----------------------------------------------------------
@@ -38,7 +39,7 @@ window.SITE = {
      motion: what she does when picked. twirl · strut · power · drive · hop
      ---------------------------------------------------------- */
   characters: [
-    { id: "queen",    name: "Her Royal Highness",       image: "photos/characters/queen.png",    motion: "flip",
+    { id: "queen",    name: "The Dancer Extraordinaire", image: "photos/characters/queen.png",    motion: "flip",
       perk: "A royal sneak peek in the memory match" },
     { id: "crafty",   name: "The Climber",              image: "photos/characters/climber.png",  motion: "climb",
       perk: "+5 seconds on every timed challenge" },
@@ -53,9 +54,19 @@ window.SITE = {
   /* The story she reads when the adventure begins */
   story: {
     title: "Once upon a time…",
-    text: "…there was a birthday girl whose presents were stolen by a villain. Rather than waiting around for her prince charming, she took matters into her own hands and set off on an adventure to get them back. Standing in her way: 21 challenges, one for every year of the new age she was turning.<br><br>Along the way, keep an eye out for the little notes hanging around the garden. And pay attention to the scenery: it changes as you go, and it might just be dropping clues about your birthday present.",
-    button: "Go on",
-    level1: "Level 1 is where you unlock your first treasure. Are you ready to take on all the challenges that come your way?"
+    text: "…on the morning she turned twenty-one, a birthday girl woke up to find that her presents had vanished. Not a bow, not a ribbon, not a single box in sight. All that was left was a trail of little notes, leading off into a garden she had never seen before.<br><br>So she did what she has always done. She didn't sit and wait for someone to bring them back. She laced up, took a deep breath, and set off to win back every single one.<br><br>Twenty-one challenges stand between her and her gifts: one for every year of her new age. Keep an eye out for the notes hanging around the garden. And watch the scenery as you go. It changes, little by little, and it might just be whispering clues about your birthday present.",
+    button: "Let's get started",
+    level1: "Level 1 is where you unlock your first treasure. Are you ready to take on all the challenges that come your way?",
+    rules: {
+      title: "How to play",
+      items: [
+        ["keys", "Use the arrow keys on your laptop to walk along the path. Press Enter to go in."],
+        ["mouse", "Prefer your mouse or trackpad? That works too. Click on anything."],
+        ["note", "Keep an eye out for the notes hanging around the garden."],
+        ["bag", "Think you know what your big present is? Click the backpack at the top and type in your guess. (You probably won't get it until the very end. But go on, try.)"]
+      ],
+      button: "Got it"
+    }
   },
 
 
@@ -125,7 +136,7 @@ window.SITE = {
     ]
   },
 
-  /* The dog she wins after her first game. She names it herself. */
+  /* The dog she wins after her third game. She names it herself. */
   dog: { defaultName: "Mochi" },
 
   /* ----------------------------------------------------------
@@ -137,14 +148,14 @@ window.SITE = {
     title: "Notes from Debi Debi",
     points: 150,
     notes: [
-      "You found one! Little tip: every clue in your backpack points to the same place.",
+      "You found one! Little tip: every clue in your backpack points to the same thing.",
       "Remember following me everywhere when you were tiny? Look at you now, leading the way.",
       "Debi Debi hint: the garden is changing as you play. Keep your eyes open.",
       "I'm so proud of you. That's it, that's the note.",
-      "Hint: the clues are all things you'd find in one country. Which one?",
+      "Hint: don't overthink the clues. Actually, do. Overthink them.",
       "Fun fact: you still owe me for that time I covered for you. This egg doesn't count as payment.",
       "You've always been braver than you think. Now go and win something.",
-      "Hint from Debi Debi: it's warm, it's by the sea, and you won't need a coat.",
+      "Hint from Debi Debi: it's bigger than a dress, and better than shoes.",
       "If you're reading this, you're officially better at hide and seek than me.",
       "Twenty-one years of you. Best thing that ever happened to this family.",
       "Nearly there. Keep going, you're doing amazing.",
@@ -183,25 +194,19 @@ window.SITE = {
       gift: "dress",
       nodes: [
         { type: "paint", title: "Paint by numbers", egg: true,
-          text: "Pick a colour, then paint every patch with its number. Something's waiting in the picture." },
+          text: "Pick a colour, then paint every patch with its number." },
 
-        { type: "guess", title: "Name that song", kind: "song", clue: "lotus", egg: true, time: 100, need: 4,
-          text: "Emojis and a clue. Type the song's name. Get 4 right before the clock runs out.",
+        { type: "guess", title: "Name that song", kind: "song", clue: "lotus", egg: true, time: 100, need: 3,
+          text: "Three emojis. Type the song's name.",
           items: [
-            { emoji: "📞 🌃 💃", hint: "Drake, 2015. That phone only rings late at night.", answer: "Hotline Bling",
-              accept: ["hotline bling", "hotline"], options: ["One Dance", "Hotline Bling", "Passionfruit", "Toosie Slide"] },
-            { emoji: "🙏 🗺️ 💸", hint: "Drake gave away the entire video budget.", answer: "God's Plan",
-              accept: ["gods plan"], options: ["God's Plan", "Started From the Bottom", "Nice for What", "Hold On"] },
-            { emoji: "☝️ 💃 🌍", hint: "Drake, 2016. You only need one.", answer: "One Dance",
-              accept: ["one dance"], options: ["Controlla", "Work", "One Dance", "Hotline Bling"] },
-            { emoji: "☕ ⚡ 👱‍♀️", hint: "Sabrina Carpenter's caffeinated summer of 2024.", answer: "Espresso",
-              accept: ["espresso"], options: ["Please Please Please", "Espresso", "Feather", "Nonsense"] },
-            { emoji: "🥭 ❤️ 🌴", hint: "Drake. A tropical fruit with a lot of feelings.", answer: "Passionfruit",
-              accept: ["passionfruit", "passion fruit"], options: ["Passionfruit", "Mango", "Fake Love", "Too Good"] },
-            { emoji: "💐 🫶 🪞", hint: "Miley buys them for herself.", answer: "Flowers",
-              accept: ["flowers"], options: ["Wrecking Ball", "Flowers", "Party in the USA", "Used to Be Young"] },
-            { emoji: "👟 ⬅️ ➡️", hint: "Drake made a TikTok dance, and the dance is the title.", answer: "Toosie Slide",
-              accept: ["toosie slide", "toosie"], options: ["Toosie Slide", "In My Feelings", "Nonstop", "Laugh Now Cry Later"] }
+            { emoji: "🦖 💜 🫶", answer: "I Love You (Barney)",
+              accept: ["i love you", "barney", "you love me"], options: ["I Love You (Barney)", "Twinkle Twinkle Little Star", "The Wheels on the Bus", "If You're Happy and You Know It"] },
+            { emoji: "❄️ 👸 🚪", answer: "Let It Go",
+              accept: ["let it go"], options: ["Do You Want to Build a Snowman?", "Let It Go", "Into the Unknown", "Show Yourself"] },
+            { emoji: "✝️ ❤️ 📖", answer: "Jesus Loves Me",
+              accept: ["jesus loves me", "jesus loves you", "this i know", "jesus love"], options: ["This Little Light of Mine", "Father Abraham", "Jesus Loves Me", "Deep and Wide"] },
+            { emoji: "📞 🌃 💃", answer: "Hotline Bling",
+              accept: ["hotline bling", "hotline"], options: ["One Dance", "Hotline Bling", "God's Plan", "Passionfruit"] }
           ] },
 
         { type: "match", title: "Memory match", time: 60,
@@ -213,26 +218,29 @@ window.SITE = {
           options: ["Our sister tag video", "Making 100 masks for our 100 subscribers", "Our first vlog", "A very serious news broadcast"], answer: 1,
           story: "Making 100 masks for our 100 subscribers." },
 
-        { type: "quiz", title: "Pop quiz: tiny you", clue: "hat", egg: true,
+        { type: "quiz", title: "Pop quiz", clue: "red", egg: true,
           questions: [
-            { q: "What have you asked for on almost every single birthday?",
-              options: ["A pony", "A dog", "A castle", "A drum kit"], answer: 1 },
+            { q: "Who is your favourite family member?",
+              options: ["Mummy", "Patty", "Debora"], answer: 2 },
             { q: "Who is your favourite sibling?",
-              options: ["Debora", "Debora", "Debora", "All of the above"], answer: "any" },
-            { q: "What colour has always been your colour?",
-              options: ["Black", "Pink", "Neon green", "Beige"], answer: 1 }
+              options: ["Debora", "Debi Debi", "Your big sister", "All of the above"], answer: "any" },
+            { q: "Who do you look up to most in the whole entire world?",
+              options: ["Beyoncé", "Taylor Swift", "Debora. Debora. Of course, Debora."], answer: 2 }
           ] },
 
-        { type: "memory", title: "Day one",
+        { type: "memory", title: "Day one", favourite: "photos/memories/img_0022.jpg",
+          favAsk: "Which one is my favourite? Tap the one you think it is.",
+          favTrick: "Trick question. They're all my favourites.",
+          favReveal: "But if I really had to pick one… it's this one.",
           photos: [
-            { src: "photos/memories/img_4221.jpg", caption: "Day one of being your big sister. Still smiling about it." },
-            { src: "photos/memories/img_7856.jpg", caption: "You're the only person I'd share my chocolate spread with. Don't push it." },
+            { src: "photos/memories/img_4221.jpg", caption: "Holding your hand is one of my favourite things to do. But now I'm pretty sure you hold my hand more than I hold yours." },
+            { src: "photos/memories/img_7856.jpg", caption: "If one of us is smiling, the other one has to make sure everyone knows we are not here to play. Thank you for being that person." },
             { src: "photos/memories/img_6773.jpg", caption: "Matching tops. Proof we came as a set." },
             { src: "photos/memories/img_5984.jpg", caption: "Twinning before it was a trend." },
-            { src: "photos/memories/img_5990.jpg", caption: "Our silver era. We were shining. Literally." },
-            { src: "photos/memories/img_6298.jpg", caption: "Beach bums since forever." },
+            { src: "photos/memories/img_5990.jpg", caption: "It's not too late to start modelling as a career." },
+            { src: "photos/memories/img_6298.jpg", caption: "The one time you let me join the pink sister club. Proudly showing off our shells." },
             { src: "photos/memories/img_0022.jpg", caption: "Too cool for school. Too cool for sunscreen." },
-            { src: "photos/memories/img_0021.jpg", caption: "Lick first, questions later." },
+            { src: "photos/memories/img_0021.jpg", caption: "You're the only person I'd share my chocolate spread with." },
             { src: "photos/memories/img_5980.jpg", caption: "Fan club: two members, zero chill." }
           ] },
 
@@ -250,15 +258,15 @@ window.SITE = {
         { type: "origami", title: "Grandma's paper boat",
           text: "Remember how Grandma taught us? Crease the paper, then fold it, one step at a time, until it's a boat." },
 
-        { type: "mines", title: "Bomb Squad", clue: "mask", size: 8, bombs: 10 },
+        { type: "mines", title: "Bomb Squad", clue: "phin", size: 8, bombs: 10 },
 
-        { type: "snakes", title: "Snakes & ladders", clue: "phin", egg: true,
+        { type: "snakes", title: "Snakes & ladders", clue: "pho", egg: true,
           text: "First to square 25 wins. You versus your dog." },
 
-        { type: "farm", title: "Garden Town", clue: "lantern", egg: true, time: 110,
+        { type: "farm", title: "Garden Town", clue: "blue", egg: true, time: 110,
           text: "Plant, grow, harvest and fill 3 orders before the clock runs out." },
 
-        { type: "sus", title: "Sus on the ship", clue: "pho", time: 120,
+        { type: "sus", title: "Sus on the ship", clue: "shell", time: 120,
           text: "Do your tasks, then call a meeting. One of the crew is the impostor. Find them." },
 
         { type: "blocks", title: "Block Quest", time: 90, need: 3,
@@ -270,12 +278,12 @@ window.SITE = {
     },
     {
       title: "Level 3",
-      subtitle: "Level 3 · Somewhere warm…",
+      subtitle: "Level 3 · The last stretch",
       cleared: "Every single one. Of course you did.",
       question: "The last stretch, and the biggest prize. Have you worked it out yet?",
       gift: "trip",
       nodes: [
-        { type: "guess", title: "Name that trend", kind: "trend", clue: "shell", egg: true, time: 100, need: 4,
+        { type: "guess", title: "Name that trend", kind: "trend", clue: "sun", egg: true, time: 100, need: 4,
           text: "Emojis and a clue. Name the trend. Get 4 right before the clock runs out.",
           items: [
             { emoji: "🧊 🪣 🥶", hint: "2014. Everyone got soaked for a good cause.", answer: "The Ice Bucket Challenge",
@@ -298,7 +306,7 @@ window.SITE = {
         { type: "race", title: "Rose Rally", time: 70, length: 7000,
           text: "Four cars, one finish line. Beat Debi Debi, the dog and the boys to win." },
 
-        { type: "catch", title: "Adult life", clue: "passport", time: 30, target: 15,
+        { type: "catch", title: "Adult life", clue: "star", time: 30, target: 15,
           text: "Catch the good things. Dodge the bills. Score 15 before time runs out." },
 
         { type: "memory", title: "Look at you now",
@@ -320,7 +328,7 @@ window.SITE = {
             { src: "photos/memories/img_7614.jpg", caption: "Treat yourself. Then treat me." }
           ] },
 
-        { type: "letter", title: "A note from me", clue: "ticket",
+        { type: "letter", title: "A note from me", clue: "plane",
           greeting: "Rose,",
           paragraphs: [
             "I've known you since the very first day you were here, and watching you grow up has been one of the best parts of my life.",
@@ -329,7 +337,7 @@ window.SITE = {
           ],
           signoff: "Love always," },
 
-        { type: "final", title: "Passport control", boss: true, gift: "trip",
+        { type: "final", title: "The big one", boss: true, gift: "trip",
           text: "One question stands between you and your biggest present." }
       ]
     }
@@ -338,15 +346,15 @@ window.SITE = {
   /* The clues she collects. Each one also makes something new
      appear in the garden, slowly turning it Vietnamese. */
   clues: {
-    lotus:    { name: "A lotus flower",  clue: "It blooms clean out of muddy water, and a whole country calls it its national flower." },
-    hat:      { name: "A woven hat",     clue: "Palm leaves, a perfect cone, made for long days under a bright sun." },
-    phin:     { name: "A coffee filter", clue: "Drip… drip… drip. Strong, slow, sweetened with condensed milk over ice." },
-    lantern:  { name: "A silk lantern",  clue: "Picture an old river town where silk lanterns glow every night." },
-    pho:      { name: "A steaming bowl", clue: "Broth, rice noodles, a pile of fresh herbs. Slurping is a compliment here." },
-    mask:     { name: "A snorkel mask",  clue: "You'll want to see what's under the water. It's very, very blue." },
-    shell:    { name: "A seashell",      clue: "An island of white sand, warm sea and pink sunsets." },
-    passport: { name: "A passport",      clue: "You'll need this. The visa? Already sorted." },
-    ticket:   { name: "A ticket stub",   clue: "Three letters: P · Q · C. Already paid for." }
+    lotus: { name: "A lotus flower", clue: "It grows up out of the mud and still comes out beautiful." },
+    red:   { name: "The colour red", clue: "Bold, bright and lucky. Hold on to it." },
+    phin:  { name: "Drip, drip, drip", clue: "Slow, strong and very sweet." },
+    pho:   { name: "Something steaming", clue: "Slurping is allowed. Encouraged, even." },
+    blue:  { name: "Something blue", clue: "Very, very blue." },
+    shell: { name: "A seashell", clue: "Hold it up to your ear." },
+    sun:   { name: "Sunshine", clue: "Lots and lots of it." },
+    star:  { name: "A yellow star", clue: "Put it next to the red." },
+    plane: { name: "A plane", clue: "Yes, a plane. Where do you think it's going?" }
   },
 
   /* A guess must mention one of these to count. */

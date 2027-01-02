@@ -64,23 +64,12 @@ input { font: inherit; }
 .orb--2 { width: 110px; height: 110px; left: -30px; top: 58%; animation-delay: -3s; }
 .orb--3 { width: 54px; height: 54px; right: 16%; top: 6%; animation-delay: -5s; opacity: .9; }
 .orb--4 { width: 160px; height: 160px; left: 12%; bottom: -70px; animation-delay: -1.5s; }
-.squiggle {
-  position: absolute; right: 6%; bottom: 14%;
-  width: 180px; height: 46px;
-  background:
-    radial-gradient(circle at 25% 100%, transparent 14px, #f38dbb 15px, #f38dbb 27px, transparent 28px) 0 0 / 60px 46px repeat-x;
-  filter: drop-shadow(0 12px 14px rgba(210, 64, 127, .35));
-  transform: rotate(-12deg);
-  opacity: .85;
-  animation: float 11s ease-in-out infinite -2s;
-}
-.dots {
-  position: absolute; width: 130px; height: 130px;
-  background: radial-gradient(circle, rgba(255, 255, 255, .9) 1.6px, transparent 2.2px) 0 0 / 18px 18px;
-}
-.dots--1 { left: 6%; top: 14%; }
-.dots--2 { right: 10%; bottom: 30%; }
-@keyframes float { 50% { transform: translateY(-18px) rotate(4deg); } }
+.orb--5 { width: 70px; height: 70px; left: 8%; top: 12%; animation-duration: 12s; animation-delay: -4s; }
+.orb--6 { width: 36px; height: 36px; left: 30%; top: 80%; animation-duration: 8s; animation-delay: -2s; opacity: .85; }
+.orb--7 { width: 90px; height: 90px; right: 9%; bottom: 14%; animation-duration: 13s; animation-delay: -6s; }
+.orb--8 { width: 28px; height: 28px; right: 30%; bottom: 8%; animation-duration: 7s; animation-delay: -1s; opacity: .8; }
+.orb--9 { width: 46px; height: 46px; left: 40%; top: 4%; animation-duration: 10s; animation-delay: -7s; opacity: .75; }
+@keyframes float { 33% { transform: translate(8px, -22px) rotate(4deg); } 66% { transform: translate(-8px, -8px) rotate(-3deg); } }
 
 .confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 200; pointer-events: none; }
 
@@ -1518,3 +1507,76 @@ body[data-screen="game"] .decor { display: none; }
 
 /* ---------- The runaway "No" ---------- */
 .modal__alt.is-runaway { position: relative; min-width: 0; width: 110px; transition: transform .25s var(--ease); }
+
+/* ---------- Parchment scrolls that unroll ---------- */
+.scroll__rod { display: none; }
+.scroll { position: relative; width: min(600px, calc(100vw - 40px)); margin: 0 auto; }
+.scroll .scroll__rod, .modal--scroll .scroll__rod {
+  display: block; position: absolute; left: -22px; right: -22px; z-index: 3; height: 24px; border-radius: 12px;
+  background: linear-gradient(180deg, #e7c08a, #b9824a 45%, #8a5a2e 80%, #6b4322);
+  box-shadow: 0 8px 14px -6px rgba(70, 40, 20, .55);
+  transition: top 1.1s cubic-bezier(.6, .05, .25, 1), bottom 1.1s cubic-bezier(.6, .05, .25, 1);
+}
+.scroll__rod::before, .scroll__rod::after { content: ""; position: absolute; top: -5px; width: 20px; height: 34px; border-radius: 9px; background: radial-gradient(circle at 35% 30%, #f7dca8, #c48a47 55%, #7a4a22); }
+.scroll__rod::before { left: -12px; } .scroll__rod::after { right: -12px; }
+.scroll .scroll__rod--top { top: calc(50% - 12px); } .scroll .scroll__rod--bot { bottom: calc(50% - 12px); }
+.scroll.is-open .scroll__rod--top { top: -12px; } .scroll.is-open .scroll__rod--bot { bottom: -12px; }
+.scroll__paper {
+  position: relative; padding: 46px 40px 44px;
+  background: radial-gradient(ellipse at 50% 40%, #fffaf0 0 40%, transparent 80%), linear-gradient(90deg, #efdcb6, #fbf2df 12%, #fdf7ea 50%, #fbf2df 88%, #efdcb6);
+  box-shadow: inset 0 0 40px rgba(170, 120, 60, .22), 0 30px 60px -30px rgba(120, 60, 30, .45);
+  clip-path: inset(calc(50% - 2px) 0 calc(50% - 2px) 0);
+  transition: clip-path 1.1s cubic-bezier(.6, .05, .25, 1);
+}
+.scroll.is-open .scroll__paper { clip-path: inset(0 0 0 0); }
+.scroll__paper::before, .scroll__paper::after { content: "✦"; position: absolute; color: #e8a94a; font-size: 18px; opacity: 0; animation: twinkle 2.6s ease-in-out infinite; }
+.scroll__paper::before { left: 18px; top: 22px; } .scroll__paper::after { right: 20px; bottom: 24px; animation-delay: -1.3s; }
+.scroll.is-open .scroll__paper::before, .scroll.is-open .scroll__paper::after { opacity: 1; }
+@keyframes twinkle { 0%, 100% { transform: scale(.6) rotate(0); opacity: .3; } 50% { transform: scale(1.2) rotate(45deg); opacity: 1; } }
+.scroll .intro__bday { margin-top: 0; }
+.intro__text.type + .intro__text.type { margin-top: .9rem; min-height: 3.2em; }
+.intro__text.type { min-height: 1.6em; }
+
+.modal.modal--scroll {
+  width: min(560px, calc(100vw - 56px)); overflow: visible; border-radius: 4px; padding: 2.4rem 2.2rem 2rem;
+  background: radial-gradient(ellipse at 50% 40%, #fffaf0 0 40%, transparent 80%), linear-gradient(90deg, #efdcb6, #fbf2df 12%, #fdf7ea 50%, #fbf2df 88%, #efdcb6);
+  box-shadow: inset 0 0 40px rgba(170, 120, 60, .22), 0 40px 80px -30px rgba(80, 40, 20, .6);
+  clip-path: inset(calc(50% - 14px) -40px calc(50% - 14px) -40px);
+  transition: clip-path 1.1s cubic-bezier(.6, .05, .25, 1);
+  animation: none;
+}
+.modal.modal--scroll.is-open { clip-path: inset(-40px -40px -40px -40px); }
+.modal--scroll .scroll__rod--top { top: calc(50% - 12px); } .modal--scroll .scroll__rod--bot { bottom: calc(50% - 12px); }
+.modal--scroll.is-open .scroll__rod--top { top: -12px; } .modal--scroll.is-open .scroll__rod--bot { bottom: -12px; }
+.modal--scroll .modal__title { font-family: var(--story); font-style: italic; font-weight: 600; color: var(--ink-brown); }
+.modal--scroll .modal__text { font-family: var(--story); font-size: 1.08rem; line-height: 1.6; color: #5b4038; text-align: left; }
+.modal--scroll .modal__btn { min-width: 50%; }
+.rules { list-style: none; margin: 1rem 0 0; padding: 0; text-align: left; display: grid; gap: .8rem; }
+.rules li { display: flex; gap: .8rem; align-items: flex-start; font-size: 1rem; line-height: 1.45; color: #5b4038; }
+.rules__ico { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--glossy); color: #fff; box-shadow: inset -5px -6px 12px rgba(169, 45, 99, .35); }
+.rules__ico .ico { width: 24px; height: 24px; }
+
+/* Level 1: Yes and No side by side, and No never lets you catch it */
+.modal--yesno { min-height: 330px; padding-bottom: 2.4rem; }
+.modal--yesno .modal__title { margin-bottom: 1rem; }
+.modal--yesno .modal__btn, .modal--yesno .modal__alt { display: inline-flex; justify-content: center; width: 130px; min-width: 0; margin: 1.6rem 10px 0; vertical-align: top; }
+.modal__alt.is-runaway { position: relative; transition: transform .22s var(--ease); }
+
+/* Climber's rope ladder */
+.fig__ladder { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.char.is-moving[data-motion="climb"] .fig { animation: none; }
+.char.is-moving[data-motion="climb"] .fig__img { animation: m-climb2 1.3s ease-in-out; }
+@keyframes m-climb2 { 0% { transform: none; } 25% { transform: translateY(-22px) rotate(-3deg); } 50% { transform: translateY(-47px) rotate(2deg); } 70% { transform: translateY(-47px); } 100% { transform: none; } }
+
+/* Which one is my favourite? */
+.fav__ask { font-family: var(--story); font-size: 1.4rem; margin: .4rem 0 1rem; }
+.fav__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; max-width: 620px; margin: 0 auto; }
+.fav__pic { padding: 0; border: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 1; cursor: pointer; box-shadow: var(--shadow); transition: transform .25s var(--bounce), box-shadow .25s; }
+.fav__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fav__pic:hover { transform: translateY(-4px) rotate(-1.5deg); }
+.fav__pic.is-chosen { box-shadow: 0 0 0 4px var(--ink), var(--shadow-lg); transform: scale(1.05); }
+.is-picked .fav__pic:not(.is-chosen) { opacity: .55; }
+.fav__msg { min-height: 1.6em; margin-top: 1rem; font-weight: 800; font-size: 1.15rem; color: var(--pink-600); }
+.fav__win { position: relative; width: min(360px, 80vw); margin: 0 auto 1.2rem; animation: pop-in .8s var(--bounce); }
+.fav__win img { width: 100%; border-radius: 18px; border: 6px solid #fff; box-shadow: var(--shadow-lg); transform: rotate(-2deg); }
+.devnext { position: fixed !important; right: 16px; bottom: 16px; left: auto !important; top: auto !important; width: auto !important; z-index: 80; }

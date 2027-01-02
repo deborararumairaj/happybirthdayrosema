@@ -450,18 +450,6 @@
       s += lotusFlower(70, 58, 1.2) + lotusFlower(150, 68, 1.5) + lotusFlower(210, 60, 1.1);
       return s;
     } },
-    hat: { w: 110, h: 118, y: 458, dx: 72, svg: function () {
-      var sk = "#c98e6a";
-      return leaf(8, 108, 30, -60, "#5f9a5c") + leaf(22, 110, 24, -110, "#6aa866") + leaf(96, 110, 26, -70, "#5f9a5c") +
-        P("M40 58Q30 72 36 88L62 88Q64 72 56 58Z", "#8fb8de") +
-        P("M36 88L33 112L42 112L48 94L53 112L62 112L62 88Z", "#2f2a33") +
-        C(48, 50, 8, sk) +
-        P("M22 46L48 20L74 46Z", "#ecd49f", ' stroke="#b89560" stroke-width="2" stroke-linejoin="round"') +
-        P("M30 40L66 40M38 32L58 32", null, ' stroke="#c9a56a" stroke-width="1.4"') +
-        P("M56 64L72 78", null, ' stroke="' + sk + '" stroke-width="5" stroke-linecap="round"') +
-        '<rect x="70" y="74" width="20" height="14" rx="3" fill="#7fb9a8"/>' + P("M90 78L102 70", null, ' stroke="#7fb9a8" stroke-width="3" stroke-linecap="round"') +
-        C(104, 80, 2, "#9fd6e6") + C(100, 88, 1.6, "#9fd6e6") + C(106, 92, 1.8, "#9fd6e6");
-    } },
     phin: { w: 150, h: 112, y: 455, dx: 52, svg: function () {
       return '<rect x="92" y="2" width="54" height="22" rx="5" fill="#f6c667"/><text x="119" y="17" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="11" fill="#3b1f33">Cà phê</text>' +
         P("M119 24L119 44", null, ' stroke="#8a6a4a" stroke-width="2"') +
@@ -472,11 +460,11 @@
         '<rect x="61" y="32" width="16" height="13" rx="2" fill="#c9ccd1" stroke="#9aa0a8"/><rect x="56" y="43" width="26" height="3" rx="1" fill="#b2b7bf"/>' +
         P("M64 28q-4 -6 0 -12M72 28q4 -6 0 -12", null, ' class="steam" stroke="#fff" stroke-width="2" stroke-linecap="round"');
     } },
-    lantern: { w: 330, h: 190, y: 452, dx: -38, svg: function () {
+    red: { w: 330, h: 190, y: 452, dx: -38, svg: function () {
       var s = '<rect x="6" y="10" width="9" height="180" rx="3" fill="#c9a56a"/><rect x="315" y="10" width="9" height="180" rx="3" fill="#c9a56a"/>' +
         P("M6 40h9M6 90h9M6 140h9M315 40h9M315 90h9M315 140h9", null, ' stroke="#a8844c" stroke-width="2"') +
         P("M11 22Q165 90 319 22", null, ' stroke="#6b4a3a" stroke-width="2"');
-      ["gLantR", "gLantY", "gLantP", "gLantO", "gLantR", "gLantY"].forEach(function (g, i) {
+      ["gLantR", "gLantR", "gLantR", "gLantR", "gLantR", "gLantR"].forEach(function (g, i) {
         var t = (i + 1) / 7, x = (1 - t) * (1 - t) * 11 + 2 * (1 - t) * t * 165 + t * t * 319, y = (1 - t) * (1 - t) * 22 + 2 * (1 - t) * t * 90 + t * t * 22;
         s += lantern(x, y + 14, g);
       });
@@ -493,15 +481,13 @@
         P("M48 46q-5 -7 0 -14q5 -7 0 -14M60 46q-5 -7 0 -14q5 -7 0 -14", null, ' class="steam" stroke="#fff" stroke-width="2.4" stroke-linecap="round"');
       return s;
     } },
-    mask: { w: 270, h: 120, y: 482, dx: -8, svg: function () {
+    blue: { w: 270, h: 120, y: 482, dx: -8, svg: function () {
       var s = E(135, 66, 132, 44, "#e8dcc6") + E(135, 62, 122, 36, "url(#gReef)");
       [[70, 80, "#f36fa0"], [110, 84, "#f89545"], [170, 82, "#ef5f7a"], [205, 76, "#f7b24a"]].forEach(function (c) {
         s += P("M" + c[0] + " " + c[1] + "l0 -20m0 8l-9 -10m9 4l8 -12m-8 20l12 -6", null, ' stroke="' + c[2] + '" stroke-width="4.5" stroke-linecap="round"');
       });
       s += '<g class="fish">' + E(140, 52, 9, 5, "#f89545") + P("M131 52l-8 -5l0 10z", "#f89545") + C(144, 51, 1.2, "#333") + "</g>";
       s += '<g class="fish fish--2">' + E(92, 60, 7, 4, "#f7d14a") + P("M85 60l-6 -4l0 8z", "#f7d14a") + "</g>";
-      s += '<rect x="214" y="22" width="40" height="22" rx="9" fill="#bfe9f3" stroke="#e8559a" stroke-width="5"/>' + P("M234 22v22", null, ' stroke="#e8559a" stroke-width="3"') +
-        P("M254 30q14 -2 12 -26", null, ' stroke="#1e1a1f" stroke-width="5" stroke-linecap="round"') + P("M214 33q-16 6 -20 20", null, ' stroke="#1e1a1f" stroke-width="3"');
       return s;
     } },
     shell: { w: 230, h: 200, y: 472, dx: 12, svg: function () {
@@ -511,18 +497,18 @@
       s += P("M128 176l4 -9 4 9 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6z", "#f89545");
       return s;
     } },
-    passport: { w: 230, h: 190, y: 452, dx: 12, svg: function () {
-      var s = '<rect x="32" y="74" width="166" height="108" fill="#f4c95d"/>' +
-        P("M14 82Q115 56 216 82L198 42Q115 20 32 42Z", "#a8543a") +
-        P("M44 44L38 78M64 38L60 72M86 34L84 68M108 32L108 66M130 33L132 67M152 36L156 70M174 40L180 76M194 44L202 80", null, ' stroke="#7f3a24" stroke-width="2"') +
-        '<rect x="96" y="116" width="38" height="66" fill="#6b3f2a"/><rect x="100" y="122" width="13" height="26" fill="#7c4a33"/><rect x="117" y="122" width="13" height="26" fill="#7c4a33"/>' +
-        '<rect x="46" y="100" width="32" height="38" fill="#3f8f6e"/>' + P("M62 100v38M46 112h32M46 125h32", null, ' stroke="#2c6a50" stroke-width="2"') +
-        '<rect x="152" y="100" width="32" height="38" fill="#3f8f6e"/>' + P("M168 100v38M152 112h32M152 125h32", null, ' stroke="#2c6a50" stroke-width="2"') +
-        lantern(88, 100, "gLantR") + lantern(142, 100, "gLantR") +
-        '<rect x="186" y="164" width="18" height="18" rx="2" fill="#c0704a"/>' + bush(195, 164, 14, "gDeep");
-      return s;
+    sun: { w: 130, h: 130, y: 40, dx: 20, svg: function () {
+      var s = "";
+      for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; s += P("M" + n(65 + Math.cos(a) * 40) + " " + n(65 + Math.sin(a) * 40) + "L" + n(65 + Math.cos(a) * 58) + " " + n(65 + Math.sin(a) * 58), null, ' stroke="#f7b733" stroke-width="6" stroke-linecap="round"'); }
+      return s + C(65, 65, 34, "#ffd45a", ' stroke="#f7b733" stroke-width="3"') + C(54, 60, 3.2, "#7a4a22") + C(76, 60, 3.2, "#7a4a22") + P("M52 74q13 11 26 0", null, ' stroke="#7a4a22" stroke-width="3" stroke-linecap="round"') + C(46, 70, 5, "#f79a8a", ' opacity=".6"') + C(84, 70, 5, "#f79a8a", ' opacity=".6"');
     } },
-    ticket: { w: 300, h: 80, y: 110, dx: -40, cls: "feature--fly", svg: function () {
+    star: { w: 120, h: 190, y: 452, dx: 30, svg: function () {
+      var st = "";
+      for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 7 : 17; st += (i ? "L" : "M") + n(70 + Math.cos(a) * r) + " " + n(38 + Math.sin(a) * r); }
+      return '<rect x="14" y="6" width="6" height="184" rx="3" fill="#8a6a4a"/>' + C(17, 6, 5, "#f6c667") +
+        '<g class="sway">' + P("M20 12Q60 4 112 14L112 64Q60 56 20 62Z", "#da2c3a") + P(st + "Z", "#ffd93b") + "</g>";
+    } },
+    plane: { w: 300, h: 80, y: 110, dx: -40, cls: "feature--fly", svg: function () {
       return P("M0 22L160 18L160 56L0 52L14 37Z", "#fff", ' stroke="#f29ab9" stroke-width="2"') +
         '<text x="86" y="44" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="900" font-size="19" fill="#d2407f">✈ PQC</text>' +
         P("M160 37L204 38", null, ' stroke="#9aa0a8" stroke-width="1.5"') +

@@ -23,9 +23,11 @@
     <span class="orb orb--2"></span>
     <span class="orb orb--3"></span>
     <span class="orb orb--4"></span>
-    <span class="squiggle squiggle--1"></span>
-    <span class="dots dots--1"></span>
-    <span class="dots dots--2"></span>
+    <span class="orb orb--5"></span>
+    <span class="orb orb--6"></span>
+    <span class="orb orb--7"></span>
+    <span class="orb orb--8"></span>
+    <span class="orb orb--9"></span>
   </div>
 
   <canvas class="confetti" aria-hidden="true"></canvas>
@@ -62,11 +64,18 @@
   <!-- ================= Intro ================= -->
   <section class="screen screen--intro" id="intro">
     <div class="intro">
-      <p class="intro__bday">Happy Birthday</p>
-      <h1 class="intro__title type" data-type="intro.title"></h1>
-      <p class="intro__lyric" aria-live="polite"></p>
-      <p class="intro__text type" data-type="intro.text"></p>
-      <button class="btn btn--lg intro__go" type="button" data-go="select" data-text="intro.button"></button>
+      <div class="scroll">
+        <span class="scroll__rod scroll__rod--top"></span>
+        <div class="scroll__paper"><div class="scroll__inner">
+          <p class="intro__bday">Happy Birthday</p>
+          <h1 class="intro__title type" data-type="intro.title"></h1>
+          <p class="intro__lyric" aria-live="polite"></p>
+          <p class="intro__text type" data-type="intro.text"></p>
+          <p class="intro__text type" data-type="intro.text2"></p>
+          <button class="btn btn--lg intro__go" type="button" data-go="select" data-text="intro.button"></button>
+        </div></div>
+        <span class="scroll__rod scroll__rod--bot"></span>
+      </div>
     </div>
   </section>
 
@@ -143,6 +152,7 @@
 
   <!-- ================= Dialogs ================= -->
   <dialog class="modal" id="reward">
+    <span class="scroll__rod scroll__rod--top"></span>
     <div class="modal__art"></div>
     <p class="kicker modal__kicker"></p>
     <h3 class="modal__title"></h3>
@@ -150,6 +160,7 @@
     <div class="modal__extra"></div>
     <button class="btn modal__btn" type="button">Continue</button>
     <button class="btn btn--ghost modal__alt" type="button" hidden></button>
+    <span class="scroll__rod scroll__rod--bot"></span>
   </dialog>
 
   <dialog class="modal modal--wide" id="bag">

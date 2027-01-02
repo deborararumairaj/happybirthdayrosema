@@ -18,6 +18,12 @@
     shell: '<path d="M24 38.5 7.5 20.5C10.6 13.6 16.8 9.5 24 9.5s13.4 4.1 16.5 11z"/><path d="M24 38.5 14.6 12.6M24 38.5v-29M24 38.5l9.4-25.9M24 38.5 8.8 18.8M24 38.5l15.2-19.7"/><path d="M19 38.5h10l-2 4h-6z"/>',
     passport: '<rect x="12" y="5.5" width="24" height="37" rx="2.6"/><circle cx="24" cy="20.5" r="6.2"/><path d="M17.8 20.5h12.4M24 14.3c-2.2 2-2.2 10.4 0 12.4M24 14.3c2.2 2 2.2 10.4 0 12.4"/><path d="M18 33h12M20.5 37h7"/>',
     ticket: '<path d="M5.5 15h37v6.2a2.8 2.8 0 0 0 0 5.6V33h-37v-6.2a2.8 2.8 0 0 0 0-5.6z"/><path d="M32 15v18" stroke-dasharray="2 2.6"/><path d="M11 24h14M21 20l4 4-4 4"/>',
+    red: '<path d="M24 6C18 15 12 21.5 12 29a12 12 0 0 0 24 0C36 21.5 30 15 24 6z" fill="#e0354f" stroke="#b0223a"/><path d="M18.5 28.5c0 3.2 1.8 5.6 4.5 6.6" stroke="#fff" opacity=".7"/>',
+    blue: '<path d="M5 17c3.2-3 6.3-3 9.5 0s6.3 3 9.5 0 6.3-3 9.5 0 6.3 3 9.5 0"/><path d="M5 26c3.2-3 6.3-3 9.5 0s6.3 3 9.5 0 6.3-3 9.5 0 6.3 3 9.5 0"/><path d="M5 35c3.2-3 6.3-3 9.5 0s6.3 3 9.5 0 6.3-3 9.5 0 6.3 3 9.5 0"/>',
+    sun: '<circle cx="24" cy="24" r="8.5"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.6 10.6l3.5 3.5M33.9 33.9l3.5 3.5M37.4 10.6l-3.5 3.5M14.1 33.9l-3.5 3.5"/>',
+    keys: '<rect x="17" y="8" width="14" height="13" rx="3"/><rect x="3" y="26" width="13" height="13" rx="3"/><rect x="17.5" y="26" width="13" height="13" rx="3"/><rect x="32" y="26" width="13" height="13" rx="3"/><path d="M24 17.5v-6M21.5 14 24 11.5 26.5 14M12.5 32.5h-6M9 30l-2.5 2.5L9 35M35.5 32.5h6M39 30l2.5 2.5L39 35M24 29.5v6M21.5 33 24 35.5 26.5 33"/>',
+    mouse: '<rect x="13" y="6" width="22" height="36" rx="11"/><path d="M24 6v11M13 17h22"/>',
+    bag: '<path d="M11 16h26l2 26H9z"/><path d="M18 16v-3a6 6 0 0 1 12 0v3"/>',
     heart: '<path d="M24 40S7 30 7 18.5C7 13 11 9 16 9c3.6 0 6.5 2 8 5 1.5-3 4.4-5 8-5 5 0 9 4 9 9.5C41 30 24 40 24 40z"/>',
     bomb: '<circle cx="22" cy="28" r="13"/><path d="M30 18l5-5"/><path d="M36 8l2 2M40 12l2-1M38 5l1-2"/>',
     cake: '<path d="M9 40h30V27H9z"/><path d="M9 32c3 2.5 6 2.5 7.5 0s4.5-2.5 7.5 0 6 2.5 7.5 0 4.5-2.5 7.5 0"/><path d="M17 27v-6M24 27v-6M31 27v-6"/><path d="M17 17c-1.5-1.5 0-3.5 0-5M24 17c-1.5-1.5 0-3.5 0-5M31 17c-1.5-1.5 0-3.5 0-5"/>',
@@ -139,7 +145,34 @@
       var dx = e.clientX - x0; x0 = null;
       if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); else show(i + 1);
     });
-    el.querySelector(".viewer__go").addEventListener("click", function () { api.win(); });
+    var go = el.querySelector(".viewer__go"), fav = api.node.favourite, asked = false;
+    if (fav) go.textContent = "I've seen them all";
+    go.addEventListener("click", function () {
+      if (!fav || asked) return api.win();
+      asked = true; api.sfx("tap");
+      var v = el.querySelector(".viewer");
+      v.innerHTML =
+        '<h3 class="fav__ask">' + esc(api.node.favAsk) + "</h3>" +
+        '<div class="fav__grid">' + photos.map(function (p, k) { return '<button class="fav__pic" type="button" data-k="' + k + '"><img src="' + p.src + '" alt=""></button>'; }).join("") + "</div>" +
+        '<p class="fav__msg" aria-live="polite"></p>';
+      v.querySelectorAll(".fav__pic").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (v.classList.contains("is-picked")) return;
+          v.classList.add("is-picked"); b.classList.add("is-chosen"); api.sfx("good");
+          var msg = v.querySelector(".fav__msg");
+          msg.textContent = api.node.favTrick;
+          setTimeout(function () {
+            var p = photos.filter(function (x) { return x.src === fav; })[0] || { src: fav };
+            v.innerHTML =
+              '<h3 class="fav__ask">' + esc(api.node.favReveal) + "</h3>" +
+              '<figure class="fav__win"><span class="reveal__spark s1"></span><span class="reveal__spark s2"></span><span class="reveal__spark s3"></span><img src="' + p.src + '" alt="My favourite"></figure>' +
+              '<button class="btn btn--lg viewer__go" type="button">Collect this memory</button>';
+            api.sfx("win");
+            v.querySelector(".viewer__go").addEventListener("click", function () { api.win(); });
+          }, 2400);
+        });
+      });
+    });
   };
 
   Games.video = function (el, api) {
@@ -292,8 +325,7 @@
         svg.classList.add("is-finished");
         status.textContent = "Look at that. A real painting.";
         api.sfx("good");
-        setTimeout(function () { status.textContent = "Now close your eyes… there's a surprise."; }, 1800);
-        setTimeout(function () { api.win(); }, 3400);
+        setTimeout(function () { api.win(); }, 1900);
       }
     }
     svg.addEventListener("pointerdown", function (e) { painting = true; paintRegion(e.target, true); });
@@ -527,7 +559,7 @@
             return move("dog", d);
           }).then(function (note) {
             if (!alive) return;
-            if (note) status.textContent = api.dogName + ": " + note;
+            if (note) status.textContent = note.replace("Up to", api.dogName + " goes up to").replace("Down to", api.dogName + " slides down to");
             if (dog >= 25) { api.lose(api.dogName + " got there first! Rematch?"); return; }
             setTimeout(function () { status.textContent = (note ? status.textContent + " " : "") + "Your turn."; busy = false; roll.disabled = false; }, 500);
           });
@@ -781,7 +813,7 @@
           '<div class="guess__dots">' + items.map(function (_, k) { return '<i class="' + (results[k] === true ? "is-right" : results[k] === false ? "is-miss" : k === i ? "is-now" : "") + '"></i>'; }).join("") + "</div>" +
           '<p class="guess__count">' + (word === "song" ? "Song " : "Trend ") + (i + 1) + " · " + got + " of " + need + " so far</p>" +
           '<div class="guess__emoji" aria-label="Emoji clue">' + it.emoji + "</div>" +
-          '<p class="guess__hint">' + it.hint + "</p>" +
+          (it.hint ? '<p class="guess__hint">' + it.hint + "</p>" : "") +
           '<form class="field guess__form" autocomplete="off"><input type="text" placeholder="Name the ' + word + '…" aria-label="Your answer" spellcheck="false"><button class="btn" type="submit">Answer</button></form>' +
           '<div class="guess__opts"' + (showing ? "" : " hidden") + ">" + shuffle(it.options).map(function (o) { return '<button class="opt opt--sm" type="button">' + esc(o) + "</button>"; }).join("") + "</div>" +
           '<p class="msg guess__msg" aria-live="polite"></p>' +
@@ -2115,7 +2147,7 @@
     el.innerHTML =
       '<div class="final card">' +
         '<div class="final__dog">' + DOG + "</div>" +
-        '<p class="final__speech"><b>' + esc(api.dogName) + ':</b> "Passport, please. And tell me: where are we going?"</p>' +
+        '<p class="final__speech">So. What do you think your big present is?</p>' +
         '<p class="final__clues">You have ' + api.clueCount + " of " + Object.keys(S.clues).length + " clues. Open your backpack to read them.</p>" +
         '<button class="linkish final__bag" type="button">Open my backpack</button>' +
         '<form class="field guess-form" data-context="final" autocomplete="off">' +
@@ -2129,7 +2161,7 @@
       e.preventDefault();
       var r = api.judge(el.querySelector("input").value);
       var fb = el.querySelector(".guess-feedback");
-      if (r.ok) { fb.textContent = "Stamp!"; fb.classList.add("is-good"); api.sfx("win"); setTimeout(api.win, 600); return; }
+      if (r.ok) { fb.textContent = "Yes!"; fb.classList.add("is-good"); api.sfx("win"); setTimeout(api.win, 600); return; }
       fb.classList.remove("is-good");
       fb.textContent = r.msg;
       var f = el.querySelector("form"); f.classList.remove("is-wrong"); void f.offsetWidth; f.classList.add("is-wrong");

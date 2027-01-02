@@ -188,6 +188,53 @@
         th.connect(tg); tg.connect(sfxGain); th.start(t0); th.stop(t0 + 0.3);
         return;
       }
+      if (kind === "unroll") {
+        // paper unrolling: a rustle of filtered noise with little crackles
+        var ul = Math.floor(ctx.sampleRate * 1.1), ub = ctx.createBuffer(1, ul, ctx.sampleRate), ud = ub.getChannelData(0);
+        for (var u = 0; u < ul; u++) {
+          var env = Math.sin(Math.PI * u / ul) * (0.55 + 0.45 * Math.sin(u / ctx.sampleRate * 38));
+          ud[u] = (Math.random() * 2 - 1) * env * (Math.random() < 0.004 ? 3 : 0.5);
+        }
+        var us = ctx.createBufferSource(), uf = ctx.createBiquadFilter(), ug = ctx.createGain();
+        us.buffer = ub; uf.type = "bandpass"; uf.Q.value = 0.7;
+        uf.frequency.setValueAtTime(1800, t0); uf.frequency.linearRampToValueAtTime(3400, t0 + 1.1);
+        ug.gain.value = 0.35;
+        us.connect(uf); uf.connect(ug); ug.connect(sfxGain); us.start(t0);
+        return;
+      }
+      if (kind === "magic" || kind === "sparkle") {
+        // a harp glissando up a pentatonic scale, then twinkling bells
+        var scale = [0, 2, 4, 7, 9], notes = [];
+        var count = kind === "magic" ? 14 : 6, base = kind === "magic" ? 67 : 84;
+        for (var q = 0; q < count; q++) notes.push(base + scale[q % 5] + 12 * Math.floor(q / 5));
+        notes.forEach(function (m, q) {
+          var tt = t0 + q * (kind === "magic" ? 0.055 : 0.07);
+          [1, 2, 3.01].forEach(function (h, hi) {
+            var o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "sine"; o.frequency.value = freq(m) * h;
+            g.gain.setValueAtTime(0.0001, tt);
+            g.gain.exponentialRampToValueAtTime([0.13, 0.05, 0.025][hi], tt + 0.005);
+            g.gain.exponentialRampToValueAtTime(0.0001, tt + 1.4 - hi * 0.4);
+            o.connect(g); g.connect(sfxGain); if (reverb) g.connect(reverb);
+            o.start(tt); o.stop(tt + 1.5);
+          });
+        });
+        if (kind === "magic") [96, 100, 103, 108].forEach(function (m, q) {
+          var tt = t0 + 0.8 + q * 0.12 + Math.random() * 0.05, o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle"; o.frequency.value = freq(m);
+          g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.06, tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.9);
+          o.connect(g); g.connect(sfxGain); if (reverb) g.connect(reverb); o.start(tt); o.stop(tt + 1);
+        });
+        return;
+      }
+      if (kind === "tick") {
+        // a soft quill tick while the words appear
+        var ko = ctx.createOscillator(), kg = ctx.createGain();
+        ko.type = "sine"; ko.frequency.value = 1800 + Math.random() * 500;
+        kg.gain.setValueAtTime(0.0001, t0); kg.gain.exponentialRampToValueAtTime(0.025, t0 + 0.002); kg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.04);
+        ko.connect(kg); kg.connect(sfxGain); ko.start(t0); ko.stop(t0 + 0.05);
+        return;
+      }
       if (kind === "whoosh") {
         // a swept burst of noise: into a new zone
         var len = Math.floor(ctx.sampleRate * 0.7), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);

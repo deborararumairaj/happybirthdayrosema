@@ -98,11 +98,14 @@
   var typed = false;
   function typeIntro() {
     if (typed) return; typed = true;
-    var els = $$("#intro [data-type]"), go = $(".intro__go");
+    var els = $$("#intro [data-type]"), go = $(".intro__go"), sc = $("#intro .scroll");
     go.classList.add("is-waiting");
     els.forEach(function (el) { el.textContent = ""; });
-    var k = 0;
-    (function next() {
+    var k = 0, ticks = 0;
+    sc.classList.remove("is-open"); void sc.offsetWidth;
+    setTimeout(function () { sfx("unroll"); sc.classList.add("is-open"); }, 350);
+    setTimeout(function () { sfx("magic"); next(); }, reduceMotion ? 400 : 1700);
+    function next() {
       if (k >= els.length) { go.classList.remove("is-waiting"); return; }
       var el = els[k++], text = get(el.getAttribute("data-type")) || "", i = 0;
       if (reduceMotion) { el.textContent = text; return next(); }
@@ -112,12 +115,14 @@
         el.textContent = text.slice(0, i);
         if (i < text.length) {
           var ch = text[i - 1];
+          if (ch !== " " && ++ticks % 2 === 0) sfx("tick");
           return setTimeout(step, /[.!?]/.test(ch) ? 320 : ch === "," ? 160 : 38);
         }
         el.classList.remove("is-typing");
+        if (k >= els.length) sfx("sparkle");
         setTimeout(next, 450);
       })();
-    })();
+    }
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-go]");
@@ -197,10 +202,16 @@
      Character select: full-body, and each one has a move
      ============================================================ */
   var charsEl = $(".chars"), goBtn = $(".select__go"), picked = null;
+  var LADDER = (function () {
+    var rope = function (x) { return '<path d="M' + x + ' -60V236" stroke="#b98a55" stroke-width="4.5" stroke-linecap="round"/><path d="M' + x + ' -60V236" stroke="#8a5f33" stroke-width="4.5" stroke-dasharray="2 5" opacity=".55"/>'; };
+    var rungs = "";
+    for (var y = 228; y > -60; y -= 47) rungs += '<rect x="12" y="' + (y - 3) + '" width="94" height="7" rx="3.5" fill="#c99a62" stroke="#8a5f33" stroke-width="1.2"/>';
+    return '<svg class="fig__ladder" viewBox="0 0 122 232" aria-hidden="true">' + rungs + rope(19) + rope(99) + "</svg>";
+  })();
   charsEl.style.setProperty("--count", S.characters.length);
   charsEl.innerHTML = S.characters.map(function (c) {
     return '<button class="char" type="button" role="radio" aria-checked="false" data-id="' + c.id + '" data-motion="' + (c.motion || "hop") + '">' +
-      '<span class="char__stage"><span class="char__glow"></span>' + Wd.figureHTML(c) + "</span>" +
+      '<span class="char__stage"><span class="char__glow"></span>' + (c.motion === "climb" ? Wd.figureHTML(c).replace('<span class="fig">', '<span class="fig">' + LADDER) : Wd.figureHTML(c)) + "</span>" +
       '<span class="char__name">' + c.name + "</span>" +
       "</button>";
   }).join("");
@@ -266,9 +277,9 @@
     return { W: W, levels: levels, pos: pos, path: smooth(pts), nodeXs: NODES.map(function (n) { return pos[n.id].x; }), fountainX: pos["1-1"].x + 127 };
   })();
 
-  var TYPE_ICON = { memory: "photo", video: "play", letter: "letter", paint: "brush", quiz: "quiz", scramble: "letters", snakes: "ladder", simon: "pattern", match: "cards", catch: "bills", final: "plane", farm: "sprout", shooter: "target", guess: "note", race: "race", blocks: "pick", whatwas: "play", cakes: "cake", origami: "boat", mines: "bomb", sus: "sus", diner: "diner" };
+  var TYPE_ICON = { memory: "photo", video: "play", letter: "letter", paint: "brush", quiz: "quiz", scramble: "letters", snakes: "ladder", simon: "pattern", match: "cards", catch: "bills", final: "gift", farm: "sprout", shooter: "target", guess: "note", race: "race", blocks: "pick", whatwas: "play", cakes: "cake", origami: "boat", mines: "bomb", sus: "sus", diner: "diner" };
   var GIFT_ICON = { shoes: "shoe", dress: "dress", trip: "plane" };
-  var FEATURE_NAMES = { lotus: "a lotus pond", hat: "someone gardening in a conical hat", phin: "a little coffee stall", lantern: "silk lanterns", pho: "a noodle cart", mask: "a coral pond", shell: "a beach", passport: "a little yellow house", ticket: "a plane" };
+  var FEATURE_NAMES = { lotus: "a lotus pond", red: "a string of red lanterns", phin: "a little coffee stall", pho: "a noodle cart", blue: "a little blue pond", shell: "a patch of sand", sun: "that big sun", star: "a red flag with a yellow star", plane: "a plane" };
 
   var sceneKey = null, sceneArt = null, bfHTML = null, newFeatures = [], scale = 1;
 
@@ -456,7 +467,7 @@
     memory: "A memory! Tap it to take a look.",
     video: "Ooh, a video. Press play!",
     letter: "There's a letter here for you.",
-    paint: "Press Enter, or tap the circle, to go in.",
+    paint: "Press Enter, or click the circle, to go in.",
     quiz: "Pop quiz time. I believe in you!",
     guess: "Name that song! Show me what you've got.",
     trend: "Trends! You're chronically online, this is your moment.",
@@ -475,14 +486,14 @@
     sus: "Something's sus on the ship. Do your tasks, then find the impostor.",
     diner: "Lunch rush at the diner. Keep the guests happy!",
     catch: "Catch the good stuff, dodge the bills.",
-    final: "Last one. Where do you think we're going?"
+    final: "Last one. What do you think your big present is?"
   };
   function tipFor(n) { return TIPS[n.type === "guess" && n.kind === "trend" ? "trend" : n.type]; }
   var bubbleTimer;
   function bubble(text, ms) {
     var b = $(".bubble");
     if (!text) { b.classList.remove("is-on"); return; }
-    b.innerHTML = (state.dogName ? "<b>" + esc(dogName()) + ":</b> " : "") + text;
+    b.innerHTML = text;
     b.classList.add("is-on");
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(function () { b.classList.remove("is-on"); }, ms || 7000);
@@ -808,10 +819,10 @@
       peeEl.className = "pee"; peeEl.hidden = false;
       tip.hidden = true;
       btn.textContent = "Skip";
-      line("Uh oh… " + d + " needs to pee.");
+      line("I need to pee. I need to pee.");
       try { if (BirthdaySong.isPlaying()) { BirthdaySong.stop(); updateSound(); } } catch (e) {}
       requestAnimationFrame(function () { peeEl.classList.add("is-on"); });
-      later(function () { peeEl.classList.add("is-peeing"); line(PEE_WAIT[Math.floor(Math.random() * PEE_WAIT.length)]); }, 2600);
+      later(function () { peeEl.classList.add("is-peeing"); say.classList.remove("is-on"); }, 2600);
       later(function () {
         peeEl.classList.add("has-phone");
         v.poster = clipSrc(c, "jpg"); v.src = clipSrc(c, "mp4");
@@ -827,7 +838,7 @@
       function finish(natural) {
         if (finished) return; finished = true;
         peeEl.classList.remove("is-peeing"); peeEl.classList.add("is-done");
-        line(natural ? PEE_DONE[Math.floor(Math.random() * PEE_DONE.length)].replace("{dog}", d) : d + " is done. Finally.");
+        say.classList.remove("is-on");
         btn.textContent = "Back to the garden";
       }
       btn.onclick = function () {
@@ -842,12 +853,6 @@
       }
     });
   }
-  var PEE_WAIT = [
-    "Hey, I know you're bored. But don't worry, I'm your companion. I got you.",
-    "This might take a minute. Don't worry, I got you. Watch this.",
-    "Still going… I know, I know. Here, I got you."
-  ];
-  var PEE_DONE = ["All done! {dog} feels much better.", "{dog} is finished. Back to winning.", "Finally! {dog} says thanks for waiting."];
 
   /* ============================================================
      Finishing a node: the dog, clues, prizes, stars
@@ -863,6 +868,9 @@
       $(".modal__text", rewardEl).innerHTML = o.text || "";
       $(".modal__extra", rewardEl).innerHTML = o.extra || "";
       var btn = $(".modal__btn", rewardEl), alt = $(".modal__alt", rewardEl);
+      rewardEl.classList.toggle("modal--scroll", !!o.scroll);
+      rewardEl.classList.toggle("modal--yesno", !!o.runaway);
+      if (o.scroll) { rewardEl.classList.remove("is-open"); setTimeout(function () { rewardEl.classList.add("is-open"); }, 60); sfx("unroll"); setTimeout(function () { sfx("magic"); }, 500); }
       btn.textContent = o.button || "Continue";
       alt.hidden = !o.alt;
       alt.textContent = o.alt || "";
@@ -881,21 +889,31 @@
       function onAlt(e) { if (o.runaway) { e.preventDefault(); runAway(); return; } done(e, "alt"); }
       /* the "No" button that never lets itself be clicked */
       alt.style.transform = ""; alt.classList.toggle("is-runaway", !!o.runaway);
+      var lastP = null, home = null, off = [0, 0];
       function runAway() {
-        var box = rewardEl.getBoundingClientRect(), r = alt.getBoundingClientRect();
-        var m = /translate\((-?\d+)px,\s*(-?\d+)px\)/.exec(alt.style.transform) || [0, 0, 0];
-        var homeL = r.left - +m[1], homeT = r.top - +m[2];
-        var minX = box.left + 14 - homeL, maxX = box.right - 14 - r.width - homeL;
-        var minY = -70, maxY = box.bottom - 12 - r.height - homeT;
-        var x, y, tries = 0;
-        do { x = minX + Math.random() * (maxX - minX); y = minY + Math.random() * (maxY - minY); tries++; }
-        while (tries < 12 && Math.abs(x - +m[1]) < r.width * .8);
-        alt.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+        var box = rewardEl.getBoundingClientRect(), y0 = btn.getBoundingClientRect();
+        if (!home) { var h = alt.getBoundingClientRect(); home = [h.left - off[0], h.top - off[1], h.width, h.height]; }
+        var r = { left: home[0] + off[0], top: home[1] + off[1], width: home[2], height: home[3] }, homeL = home[0], homeT = home[1];
+        var pad = 18, best = null, bestScore = -1;
+        for (var t = 0; t < 40; t++) {
+          var L = box.left + pad + Math.random() * (box.width - pad * 2 - r.width);
+          var T = box.top + pad + Math.random() * (box.height - pad * 2 - r.height);
+          if (L < y0.right + 14 && L + r.width > y0.left - 14 && T < y0.bottom + 14 && T + r.height > y0.top - 14) continue;
+          var cx = L + r.width / 2, cy = T + r.height / 2;
+          var far = lastP ? Math.hypot(cx - lastP[0], cy - lastP[1]) : 999;
+          var moved = Math.hypot(L - r.left, T - r.top);
+          var score = Math.min(far, 260) + Math.min(moved, 140) * .5;
+          if (score > bestScore) { bestScore = score; best = [L, T]; }
+        }
+        if (!best) return;
+        off = [Math.round(best[0] - homeL), Math.round(best[1] - homeT)];
+        alt.style.transform = "translate(" + off[0] + "px," + off[1] + "px)";
       }
       function near(e) {
         if (!o.runaway || alt.hidden) return;
-        var r = alt.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        if (Math.hypot(e.clientX - cx, e.clientY - cy) < Math.max(r.width, r.height) * .9) runAway();
+        lastP = [e.clientX, e.clientY];
+        var r = home ? { left: home[0] + off[0], top: home[1] + off[1], width: home[2], height: home[3] } : alt.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        if (Math.hypot(e.clientX - cx, e.clientY - cy) < Math.max(r.width, r.height) * .85) runAway();
       }
       rewardEl.onpointermove = near;
       alt.onpointerdown = function (e) { if (o.runaway) { e.preventDefault(); runAway(); } };
@@ -923,8 +941,8 @@
 
   function complete(n, pts) {
     var first = !isDone(n);
-    if (first && n.gift !== "trip" && (state.done.length + 1) % 2 === 0) pendingPee = true;
     if (first) state.done.push(n.id);
+    if (first && state.dogName && n.gift !== "trip" && state.done.length % 2 === 0) pendingPee = true;
     var prev = state.best[n.id] || 0, newHigh = false;
     if (pts > prev) { state.best[n.id] = pts; newHigh = prev > 0; }
     var steps = Promise.resolve();
@@ -933,11 +951,11 @@
     floatPoints(pts);
     if (newHigh) setTimeout(function () { toast("New high score: " + pts + " points!"); }, 400);
 
-    if (n.type === "paint" && !state.dogName) {
+    if (state.done.length === 3 && first && !state.dogName) {
       steps = steps.then(function () {
         return reward({
           art: A.DOG, artClass: "modal__art--dog",
-          kicker: "You won your first present",
+          kicker: "A surprise for you",
           title: "It's a dog!",
           text: "You've asked for one every birthday for as long as I can remember. So here it is: your very own (virtual) puppy. It'll come with you for the rest of the adventure.",
           extra: '<label class="name-label" for="dog-name">What will you call your dog?</label><input id="dog-name" class="name-input" type="text" maxlength="18" placeholder="' + esc(S.dog.defaultName) + '" autocomplete="off">',
@@ -1013,8 +1031,13 @@
       chain = chain.then(function () {
         var count = lv.nodes.length;
         if (li === 0) return reward({
-          art: starsArt(0), artClass: "modal__art--stars",
-          title: S.story.title, text: S.story.text, button: S.story.button
+          scroll: true, title: S.story.title, text: S.story.text, button: S.story.button
+        }).then(function () {
+          var R = S.story.rules;
+          return reward({
+            scroll: true, title: R.title, button: R.button,
+            extra: '<ul class="rules">' + R.items.map(function (it) { return '<li><span class="rules__ico">' + icon(it[0]) + "</span><span>" + it[1] + "</span></li>"; }).join("") + "</ul>"
+          });
         }).then(function () {
           return reward({ kicker: "Level 1", title: S.story.level1, text: "", button: "Yes", alt: "No", runaway: true });
         });
@@ -1065,9 +1088,9 @@
     if (has(g, ["phone", "iphone", "laptop", "car", "money", "cash", "bag", "watch", "ring", "necklace", "jewellery", "jewelry", "makeup", "perfume", "shoes", "dress", "puppy", "dog", "cat"]))
       return { ok: false, msg: "Lovely… but no. Think bigger. Think further away." };
     if (has(g, ["idk", "no idea", "dont know", "don t know", "not sure", "help", "hint"]))
-      return { ok: false, msg: "Look at your clues: a hat, a lantern, noodles… where would you find all of them?" };
+      return { ok: false, msg: "Look at your clues again: a lotus, the colour red, a yellow star… where would you find all of them?" };
     state.wrong++; save();
-    if (state.wrong >= 6) return { ok: false, msg: "Big hint: the ticket stub says PQC. Look it up if you have to!" };
+    if (state.wrong >= 6 && state.clues.indexOf("plane") !== -1) return { ok: false, msg: "Big hint: look at the plane in the sky. PQC. Look it up if you have to!" };
     return { ok: false, msg: NOS[state.wrong % NOS.length] };
   }
 
@@ -1086,7 +1109,7 @@
     }).join("");
     var fb = $(".guess-feedback", bag); fb.textContent = ""; fb.className = "msg guess-feedback";
     $("input", bag).value = "";
-    $(".bag__guess", bag).hidden = n < 3 || state.gifts.indexOf("trip") !== -1;
+    $(".bag__guess", bag).hidden = state.gifts.indexOf("trip") !== -1;
     bag.showModal();
   }
   $(".hud__bag").addEventListener("click", function () { sfx("tap"); openBag(); });
