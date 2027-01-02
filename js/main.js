@@ -949,7 +949,7 @@
   function complete(n, pts) {
     var first = !isDone(n);
     if (first) state.done.push(n.id);
-    if (first && n.gift !== "trip" && !n.boss && state.done.length >= 3 && state.done.length % 2 === 1 && state.done.length < NODES.length - 1) pendingPee = true;
+    if (first && n.gift !== "trip" && state.done.length >= 3 && state.done.length % 2 === 1 && state.done.length < NODES.length - 1) pendingPee = true;
     var prev = state.best[n.id] || 0, newHigh = false;
     if (pts > prev) { state.best[n.id] = pts; newHigh = prev > 0; }
     var steps = Promise.resolve();
