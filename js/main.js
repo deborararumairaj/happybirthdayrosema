@@ -88,10 +88,36 @@
     $$(".screen").forEach(function (s) { s.classList.toggle("is-active", s.id === id); });
     document.body.setAttribute("data-screen", id);
     window.scrollTo(0, 0);
+    if (id === "intro") typeIntro();
     if (id === "game") {
       refreshHud();
-      requestAnimationFrame(function () { renderWorld(); placeToken(currentNode(), false); scrollToToken(false); });
+      requestAnimationFrame(function () { renderWorld(); placeToken(here(), false); scrollToToken(false, here()); });
     }
+  }
+  /* The first screen types itself out, as if she's reading along */
+  var typed = false;
+  function typeIntro() {
+    if (typed) return; typed = true;
+    var els = $$("#intro [data-type]"), go = $(".intro__go");
+    go.classList.add("is-waiting");
+    els.forEach(function (el) { el.textContent = ""; });
+    var k = 0;
+    (function next() {
+      if (k >= els.length) { go.classList.remove("is-waiting"); return; }
+      var el = els[k++], text = get(el.getAttribute("data-type")) || "", i = 0;
+      if (reduceMotion) { el.textContent = text; return next(); }
+      el.classList.add("is-typing");
+      (function step() {
+        i++;
+        el.textContent = text.slice(0, i);
+        if (i < text.length) {
+          var ch = text[i - 1];
+          return setTimeout(step, /[.!?]/.test(ch) ? 320 : ch === "," ? 160 : 38);
+        }
+        el.classList.remove("is-typing");
+        setTimeout(next, 450);
+      })();
+    })();
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-go]");
@@ -176,11 +202,12 @@
     return '<button class="char" type="button" role="radio" aria-checked="false" data-id="' + c.id + '" data-motion="' + (c.motion || "hop") + '">' +
       '<span class="char__stage"><span class="char__glow"></span>' + Wd.figureHTML(c) + "</span>" +
       '<span class="char__name">' + c.name + "</span>" +
-      '<span class="char__tag">' + c.tagline + "</span>" +
-      '<span class="char__perk">' + icon("star") + "<span>" + c.perk + "</span></span>" +
       "</button>";
   }).join("");
   $$(".char", charsEl).forEach(function (b) {
+    function move() { b.classList.toggle("is-moving", false); void b.offsetWidth; b.classList.toggle("is-moving", true); }
+    b.addEventListener("mouseenter", move);
+    b.addEventListener("focus", move);
     b.addEventListener("click", function () {
       picked = b.getAttribute("data-id");
       $$(".char", charsEl).forEach(function (x) {
@@ -192,7 +219,7 @@
       b.classList.add("is-moving");
       var c = S.characters.filter(function (x) { return x.id === picked; })[0];
       goBtn.disabled = false;
-      goBtn.textContent = "Play as " + shortName(c);
+      goBtn.textContent = "Play";
       sfx("good");
     });
   });
@@ -239,7 +266,7 @@
     return { W: W, levels: levels, pos: pos, path: smooth(pts), nodeXs: NODES.map(function (n) { return pos[n.id].x; }), fountainX: pos["1-1"].x + 127 };
   })();
 
-  var TYPE_ICON = { memory: "photo", video: "play", letter: "letter", paint: "brush", quiz: "quiz", scramble: "letters", snakes: "ladder", simon: "pattern", match: "cards", catch: "bills", final: "plane", farm: "sprout", shooter: "target", guess: "note", race: "race", blocks: "pick", whatwas: "play", cakes: "cake", origami: "boat", solitaire: "cards", sus: "sus", diner: "diner" };
+  var TYPE_ICON = { memory: "photo", video: "play", letter: "letter", paint: "brush", quiz: "quiz", scramble: "letters", snakes: "ladder", simon: "pattern", match: "cards", catch: "bills", final: "plane", farm: "sprout", shooter: "target", guess: "note", race: "race", blocks: "pick", whatwas: "play", cakes: "cake", origami: "boat", mines: "bomb", sus: "sus", diner: "diner" };
   var GIFT_ICON = { shoes: "shoe", dress: "dress", trip: "plane" };
   var FEATURE_NAMES = { lotus: "a lotus pond", hat: "someone gardening in a conical hat", phin: "a little coffee stall", lantern: "silk lanterns", pho: "a noodle cart", mask: "a coral pond", shell: "a beach", passport: "a little yellow house", ticket: "a plane" };
 
@@ -334,6 +361,8 @@
     resizeT = setTimeout(function () { if ($("#game").classList.contains("is-active")) { applyScale(); scrollToToken(false); } }, 120);
   });
 
+  var at = 0;   // the node the token is standing on
+  function here() { return NODES[at]; }
   function placeToken(n, animate) {
     var tk = $(".token", scene);
     if (!tk) return;
@@ -384,15 +413,50 @@
       bubble("That one's locked. Finish the glowing one first!");
       return;
     }
+    if (n.index !== at) {
+      if (n.index === at + 1) { walk(1, function () { sfx("tap"); openStage(n, b.querySelector(".node__orb")); }); return; }
+      b.classList.remove("is-shake"); void b.offsetWidth; b.classList.add("is-shake");
+      bubble("Walk there first. Use the arrow keys.");
+      return;
+    }
     sfx("tap");
     openStage(n, b.querySelector(".node__orb"));
+  });
+
+  /* Walking: right arrow to the next stop, left arrow back, Enter to go in */
+  var walking = false;
+  function walk(dir, then) {
+    if (walking || returning || !stage.hidden || $(".pee.is-on") || document.querySelector("dialog[open]")) return;
+    var to = at + dir;
+    if (to < 0 || to >= NODES.length) return;
+    if (dir > 0 && !isOpen(NODES[to])) { bubble("Finish this one first!"); sfx("wrong"); return; }
+    walking = true; at = to; sfx("tap");
+    placeToken(here(), true); scrollToToken(true, here());
+    setTimeout(function () {
+      walking = false;
+      if (dir > 0 && peeDue()) { pendingPee = false; peeBreak().then(function () { if (then) then(); }); return; }
+      if (then) then(); else if (!isDone(here())) bubble(tipFor(here()));
+    }, 1400);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!$("#game").classList.contains("is-active") || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); walk(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); walk(-1); }
+    else if (e.key === "Enter" && stage.hidden && !walking && !document.querySelector("dialog[open]") && !$(".pee.is-on")) {
+      var b = scene.querySelector('.node[data-node="' + at + '"]'); if (b) { e.preventDefault(); sfx("tap"); openStage(here(), b.querySelector(".node__orb")); }
+    }
+  });
+  $(".walkpad__l").addEventListener("click", function () { walk(-1); });
+  $(".walkpad__r").addEventListener("click", function () { walk(1); });
+  $(".walkpad__go").addEventListener("click", function () {
+    var b = scene.querySelector('.node[data-node="' + at + '"]'); if (b && !walking) { sfx("tap"); openStage(here(), b.querySelector(".node__orb")); }
   });
 
   var TIPS = {
     memory: "A memory! Tap it to take a look.",
     video: "Ooh, a video. Press play!",
     letter: "There's a letter here for you.",
-    paint: "Tap the glowing circle to start your adventure.",
+    paint: "Press Enter, or tap the circle, to go in.",
     quiz: "Pop quiz time. I believe in you!",
     guess: "Name that song! Show me what you've got.",
     trend: "Trends! You're chronically online, this is your moment.",
@@ -405,9 +469,9 @@
     race: "A race! Arrow keys or the buttons. Don't let the dog win.",
     blocks: "Block Quest! Dig for diamonds. Stay away from the lava.",
     whatwas: "A clip from the vault. Do you remember what this was about?",
-    cakes: "Boss level! Bake the cakes exactly like the orders.",
-    origami: "Grandma's paper boat. Crease first, then fold.",
-    solitaire: "Solitaire, like the old days. No rush.",
+    cakes: "Boss level! The palace bakery is open.",
+    origami: "Grandma's paper boat.",
+    mines: "Careful where you step. Bombs everywhere.",
     sus: "Something's sus on the ship. Do your tasks, then find the impostor.",
     diner: "Lunch rush at the diner. Keep the guests happy!",
     catch: "Catch the good stuff, dodge the bills.",
@@ -467,7 +531,7 @@
      ============================================================ */
   var ZONES = {
     memory: "Memory Lane", video: "The Cinema", letter: "The Writing Desk", paint: "The Studio", song: "The Stage", trend: "The Feed",
-    quiz: "The Quiz Show", match: "The Card Room", snakes: "The Game Room", farm: "Garden Town", shooter: "The Firing Range", race: "The Racetrack", blocks: "The Mines", whatwas: "The Screening Room", cakes: "The Palace Bakery", origami: "Grandma's Table", solitaire: "The Card Table", sus: "The Space Station", diner: "Rosie's Diner",
+    quiz: "The Quiz Show", match: "The Card Room", snakes: "The Game Room", farm: "Garden Town", shooter: "The Firing Range", race: "The Racetrack", blocks: "The Mines", whatwas: "The Screening Room", cakes: "The Palace Bakery", origami: "Grandma's Table", mines: "Bomb Squad", sus: "The Space Station", diner: "Rosie's Diner",
     "catch": "The Real World", final: "Passport Control", scramble: "The Word Lab", simon: "The Light Room"
   };
   function zoneKey(n) { return n.type === "guess" ? (n.kind === "trend" ? "trend" : "song") : n.type; }
@@ -513,6 +577,9 @@
     mount(n);
     setTimeout(function () { stage.classList.add("is-entered"); }, reduceMotion ? 0 : 1050);
   }
+  /* TEMPORARY: "Next" skips the current activity while Debi Debi reviews. Delete before the birthday. */
+  $(".devnext").addEventListener("click", function () { var n = stageNode; if (n && stageApi) { stopTimer(); stageApi.win(); } });
+  var stageNode = null, stageApi = null;
   function mount(n) {
     teardown();
     stageBody.innerHTML = "";
@@ -525,6 +592,8 @@
       sfx: sfx, judge: judge, openBag: openBag,
       timer: makeTimer,
       win: function () {
+        if (api.won) return; api.won = true;
+        if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
         var left = activeTimer ? activeTimer.left() : 0;
         stopTimer();
         complete(n, (n.boss ? 300 : 100) + left * 10);
@@ -532,6 +601,7 @@
       lose: function (msg) { stopTimer(); showLose(n, msg); }
     };
     var fn = window.Games[n.type];
+    stageNode = n; stageApi = api;
     cleanup = fn ? fn(box, api) : null;
     box._api = api;
     if (n.egg && !hasEgg("z-" + n.id)) eggTimer = setTimeout(function () { spawnZoneEgg(n); }, 4500 + Math.random() * 7000);
@@ -553,7 +623,7 @@
   }
   $(".stage__back").addEventListener("click", function () {
     sfx("tap");
-    closeStage(function () { renderWorld(); placeToken(currentNode(), false); afterReturn(); });
+    closeStage(function () { renderWorld(); placeToken(here(), false); afterReturn(); });
   });
 
   function showLose(n, msg) {
@@ -570,7 +640,7 @@
         '<button class="btn btn--ghost" type="button" data-leave>Back to the garden</button></div>' +
       "</div></div>";
     $("[data-retry]", stageBody).addEventListener("click", function () { sfx("tap"); mount(n); });
-    $("[data-leave]", stageBody).addEventListener("click", function () { closeStage(function () { renderWorld(); placeToken(currentNode(), false); afterReturn(); }); });
+    $("[data-leave]", stageBody).addEventListener("click", function () { closeStage(function () { renderWorld(); placeToken(here(), false); afterReturn(); }); });
   }
 
   /* ---------- Golden eggs ---------- */
@@ -660,21 +730,26 @@
     var n = vaultOpen();
     $(".vault__title", vaultDlg).textContent = V.title;
     $(".vault__intro", vaultDlg).textContent = n
-      ? n + " of " + V.clips.length + " clips unlocked. Win games and find Debi Debi's notes to open the rest."
-      : "Locked tight. Win a game or find one of Debi Debi's notes to open the first clips.";
+      ? n + " of " + V.clips.length
+      : "Locked.";
     $(".vault__grid", vaultDlg).innerHTML = V.clips.map(function (c, i) {
       var open = i < n;
       return '<li><button class="vclip' + (open ? "" : " is-locked") + (open && i >= vaultPrevSeen ? " is-new" : "") + '" type="button" data-clip="' + i + '"' + (open ? "" : " disabled") + ">" +
         '<span class="vclip__img"' + (open ? ' style="background-image:url(' + clipSrc(c, "jpg") + ')"' : "") + ">" + (open ? icon("play") : icon("lock")) + "</span>" +
-        '<span class="vclip__t">' + (open ? esc(c.title) : "Locked") + "</span>" + (open && c.year ? "<small>" + esc(c.year) + "</small>" : "") + "</button></li>";
+        (open && c.title ? '<span class="vclip__t">' + esc(c.title) + "</span>" : "") + "</button></li>";
     }).join("");
+  }
+  function endCaption(v, c, el) {
+    el.textContent = c.endCaption || ""; el.classList.remove("is-on");
+    v.ontimeupdate = c.endCaption ? function () { el.classList.toggle("is-on", v.duration && v.currentTime >= v.duration - (c.endCaptionFor || 3.5)); } : null;
   }
   function playClip(i) {
     var c = V.clips[i], n = vaultOpen(); vaultAt = i;
     var v = $(".vault__video", vaultDlg);
+    endCaption(v, c, $(".vault__cap", vaultDlg));
     v.poster = clipSrc(c, "jpg"); v.src = clipSrc(c, "mp4");
-    $(".vault__year", vaultDlg).textContent = (c.year ? c.year + " · " : "") + "Clip " + (i + 1) + " of " + V.clips.length;
-    $(".vault__name", vaultDlg).textContent = c.title;
+    $(".vault__year", vaultDlg).textContent = c.year || "";
+    $(".vault__name", vaultDlg).textContent = c.title || "";
     $(".vault__note", vaultDlg).textContent = c.note || "";
     $(".vault__prev", vaultDlg).disabled = i === 0;
     $(".vault__next", vaultDlg).disabled = i + 1 >= n;
@@ -712,6 +787,7 @@
 
   /* ---------- The dog needs to pee: watch a clip on the phone meanwhile ---------- */
   var pendingPee = false, peeEl = $(".pee");
+  function peeDue() { return pendingPee && state.dogName && state.done.length >= 2 && nextUnwatched() >= 0; }
   function nextUnwatched() {
     var w = state.watched || [], n = vaultOpen();
     for (var i = 0; i < n; i++) if (w.indexOf(i) === -1) return i;
@@ -728,24 +804,25 @@
       function later(f, ms) { timers.push(setTimeout(f, ms)); }
       function line(t) { say.classList.remove("is-on"); void say.offsetWidth; say.textContent = t; say.classList.add("is-on"); }
       $(".pee__dog", peeEl).innerHTML = A.DOG;
-      $(".phone__title", peeEl).textContent = c.title;
+      $(".phone__title", peeEl).textContent = "";
       peeEl.className = "pee"; peeEl.hidden = false;
-      tip.hidden = !first; tip.textContent = "Every clip you watch is saved in the Vault (the play button at the top), so you can watch it again.";
+      tip.hidden = true;
       btn.textContent = "Skip";
-      line("Hold on… " + d + " needs to pee.");
+      line("Uh oh… " + d + " needs to pee.");
       try { if (BirthdaySong.isPlaying()) { BirthdaySong.stop(); updateSound(); } } catch (e) {}
       requestAnimationFrame(function () { peeEl.classList.add("is-on"); });
-      later(function () { peeEl.classList.add("is-peeing"); line(PEE_WAIT[Math.floor(Math.random() * PEE_WAIT.length)]); }, 1500);
+      later(function () { peeEl.classList.add("is-peeing"); line(PEE_WAIT[Math.floor(Math.random() * PEE_WAIT.length)]); }, 2600);
       later(function () {
         peeEl.classList.add("has-phone");
         v.poster = clipSrc(c, "jpg"); v.src = clipSrc(c, "mp4");
         v.onloadedmetadata = function () { $(".phone", peeEl).classList.toggle("phone--land", v.videoWidth > v.videoHeight); };
         var pr = v.play();
         if (pr && pr.catch) pr.catch(function () { tap.hidden = false; });
-      }, 3000);
+      }, 6400);
       tap.onclick = function () { tap.hidden = true; v.play(); };
       v.onclick = function () { if (v.paused) v.play(); else v.pause(); };
       v.onended = function () { finish(true); };
+      endCaption(v, c, $(".phone__cap", peeEl));
       var finished = false;
       function finish(natural) {
         if (finished) return; finished = true;
@@ -766,10 +843,9 @@
     });
   }
   var PEE_WAIT = [
-    "This could take a while. Might as well check my phone…",
-    "Still going. How much water did this dog drink?",
-    "Don't look. Give the dog some privacy. Look at this instead…",
-    "We're going to be here a minute. Phone time."
+    "Hey, I know you're bored. But don't worry, I'm your companion. I got you.",
+    "This might take a minute. Don't worry, I got you. Watch this.",
+    "Still going… I know, I know. Here, I got you."
   ];
   var PEE_DONE = ["All done! {dog} feels much better.", "{dog} is finished. Back to winning.", "Finally! {dog} says thanks for waiting."];
 
@@ -795,13 +871,34 @@
         btn.removeEventListener("click", onMain);
         alt.removeEventListener("click", onAlt);
         rewardEl.removeEventListener("cancel", onMain);
+        rewardEl.onpointermove = null; alt.onpointerdown = null; alt.style.transform = ""; alt.classList.remove("is-runaway");
         if (o.onDone) o.onDone(rewardEl);
         rewardEl.close();
         sfx("tap");
         resolve(which);
       }
       function onMain(e) { done(e, "main"); }
-      function onAlt(e) { done(e, "alt"); }
+      function onAlt(e) { if (o.runaway) { e.preventDefault(); runAway(); return; } done(e, "alt"); }
+      /* the "No" button that never lets itself be clicked */
+      alt.style.transform = ""; alt.classList.toggle("is-runaway", !!o.runaway);
+      function runAway() {
+        var box = rewardEl.getBoundingClientRect(), r = alt.getBoundingClientRect();
+        var m = /translate\((-?\d+)px,\s*(-?\d+)px\)/.exec(alt.style.transform) || [0, 0, 0];
+        var homeL = r.left - +m[1], homeT = r.top - +m[2];
+        var minX = box.left + 14 - homeL, maxX = box.right - 14 - r.width - homeL;
+        var minY = -70, maxY = box.bottom - 12 - r.height - homeT;
+        var x, y, tries = 0;
+        do { x = minX + Math.random() * (maxX - minX); y = minY + Math.random() * (maxY - minY); tries++; }
+        while (tries < 12 && Math.abs(x - +m[1]) < r.width * .8);
+        alt.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+      }
+      function near(e) {
+        if (!o.runaway || alt.hidden) return;
+        var r = alt.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        if (Math.hypot(e.clientX - cx, e.clientY - cy) < Math.max(r.width, r.height) * .9) runAway();
+      }
+      rewardEl.onpointermove = near;
+      alt.onpointerdown = function (e) { if (o.runaway) { e.preventDefault(); runAway(); } };
       btn.addEventListener("click", onMain);
       alt.addEventListener("click", onAlt);
       rewardEl.addEventListener("cancel", onMain);
@@ -879,7 +976,7 @@
         state.gifts.push(n.gift);
         steps = steps.then(function () {
           var g = S.gifts[n.gift];
-          return reward({ art: giftReveal(n.gift), artClass: "modal__art--reveal", kicker: g.level, title: g.reveal || g.title, text: "", button: "Keep playing" });
+          return reward({ art: giftReveal(n.gift), artClass: "modal__art--reveal", kicker: "", title: g.reveal || g.title, text: "", button: "Add to my wardrobe" });
         });
       }
     }
@@ -887,23 +984,16 @@
       if (n.gift === "trip") {
         if (state.gifts.indexOf("trip") === -1) state.gifts.push("trip");
         save();
-        closeStage(function () { renderWorld(); placeToken(currentNode(), false); });
+        closeStage(function () { renderWorld(); placeToken(here(), false); });
         refreshHud();
         openTrip(true);
         return;
       }
       closeStage(function () {
-        var from = n, next = currentNode();
         renderWorld();
-        placeToken(from, false);
-        scrollToToken(false, from);
-        requestAnimationFrame(function () {
-          setTimeout(function () {
-            placeToken(next, true);
-            scrollToToken(true, next);
-            setTimeout(afterReturn, 1300);
-          }, 250);
-        });
+        placeToken(here(), false);
+        scrollToToken(false, here());
+        setTimeout(afterReturn, 400);
       });
       refreshHud();
     });
@@ -919,13 +1009,20 @@
     if (!allDone() && state.levelsSeen.indexOf(cur.level) === -1) {
       state.levelsSeen.push(cur.level); save();
       var li = cur.level, lv = S.levels[li];
-      renderWorld(); placeToken(cur, false);
+      renderWorld(); placeToken(here(), false);
       chain = chain.then(function () {
+        var count = lv.nodes.length;
+        if (li === 0) return reward({
+          art: starsArt(0), artClass: "modal__art--stars",
+          title: S.story.title, text: S.story.text, button: S.story.button
+        }).then(function () {
+          return reward({ kicker: "Level 1", title: S.story.level1, text: "", button: "Yes", alt: "No", runaway: true });
+        });
         return reward({
           art: starsArt(stars()), artClass: "modal__art--stars",
           kicker: "Level " + (li + 1) + " of " + S.levels.length,
           title: lv.title,
-          text: lv.question + (li === 0 ? "<br><br><b>Win a level, earn a star.</b> Every star comes with a prize. And " + S.eggs.from + " has left notes all around the garden. Find them." : ""),
+          text: lv.question,
           button: "Let's go"
         });
       });
@@ -935,7 +1032,6 @@
       state.unread = 0; save();
       for (var k = state.eggs.length - unread; k < state.eggs.length; k++) (function (k) { chain = chain.then(function () { return showEggNote(k); }); })(k);
     }
-    if (pendingPee) { pendingPee = false; chain = chain.then(peeBreak); }
     chain.then(function () {
       returning = false;
       refreshHud();
@@ -1097,7 +1193,7 @@
     trip.classList.remove("is-on");
     document.body.classList.remove("is-staged");
     setTimeout(function () { trip.hidden = true; }, 350);
-    renderWorld(); placeToken(currentNode(), false); refreshHud();
+    renderWorld(); placeToken(here(), false); refreshHud();
   });
 
   /* ============================================================

@@ -62,11 +62,10 @@
   <!-- ================= Intro ================= -->
   <section class="screen screen--intro" id="intro">
     <div class="intro">
-      <p class="kicker" data-text="intro.kicker"></p>
       <p class="intro__bday">Happy Birthday</p>
-      <h1 class="display intro__title" data-text="intro.title"></h1>
+      <h1 class="intro__title type" data-type="intro.title"></h1>
       <p class="intro__lyric" aria-live="polite"></p>
-      <p class="sub intro__text" data-text="intro.text"></p>
+      <p class="intro__text type" data-type="intro.text"></p>
       <button class="btn btn--lg intro__go" type="button" data-go="select" data-text="intro.button"></button>
     </div>
   </section>
@@ -76,7 +75,6 @@
     <div class="select">
       <p class="kicker">Choose your player</p>
       <h2 class="display display--md">Which Rose are you today?</h2>
-      <p class="sub">Tap one to see her move. Each one has a secret power.</p>
       <div class="chars" role="radiogroup" aria-label="Characters"></div>
       <button class="btn btn--lg select__go" type="button" disabled>Pick a player</button>
     </div>
@@ -113,7 +111,12 @@
     <div class="world" id="world">
       <div class="world__track"><div class="world__scene"></div></div>
     </div>
-    <p class="scroll-hint" aria-hidden="true">Swipe to explore the garden <span>→</span></p>
+    <p class="scroll-hint" aria-hidden="true">Use → to walk <span>→</span></p>
+    <div class="walkpad" aria-label="Walk">
+      <button class="walkpad__l" type="button" aria-label="Walk back">‹</button>
+      <button class="walkpad__go" type="button">Go in</button>
+      <button class="walkpad__r" type="button" aria-label="Walk on">›</button>
+    </div>
     <div class="bubble" role="status" aria-live="polite"></div>
   </section>
 
@@ -127,6 +130,7 @@
       </button>
       <h2 class="stage__title" id="stage-title"></h2>
       <div class="stage__timer" hidden><span></span></div>
+      <button class="devnext" type="button" title="Temporary: skip this activity">Next ›</button>
     </header>
     <div class="stage__body"></div>
   </section>
@@ -189,7 +193,7 @@
     </div>
     <div class="vault__player" hidden>
       <button class="vault__back" type="button">‹ All clips</button>
-      <div class="vault__screen"><video class="vault__video" controls playsinline preload="metadata"></video></div>
+      <div class="vault__screen"><video class="vault__video" controls playsinline preload="metadata"></video><p class="vault__cap endcap"></p></div>
       <div class="vault__meta"><small class="vault__year"></small><h4 class="vault__name"></h4><p class="vault__note"></p></div>
       <div class="vault__nav"><button class="btn btn--ghost vault__prev" type="button">Previous</button><button class="btn vault__next" type="button">Next clip</button></div>
     </div>
@@ -211,7 +215,7 @@
           <video class="phone__video" playsinline preload="auto"></video>
           <button class="phone__tap" type="button" hidden>Tap to watch</button>
         </div>
-        <div class="phone__cap"><small class="phone__kicker">From the Vault</small><b class="phone__title"></b></div>
+        <b class="phone__title" hidden></b><p class="phone__cap endcap"></p>
       </div>
       <p class="pee__tip" hidden></p>
       <button class="btn pee__btn" type="button">Skip</button>
